@@ -84,7 +84,7 @@ const step = () => STEPS[KF.step - 1];
 function publish(){
   const n = KF.step, r = state.role;
   window.KF = Object.assign({}, KF, {
-    show: {review: false, book: n >= N.review && n <= N.approve, cost: n >= N.review, shop: n >= N.shop},
+    show: {review: false, book: false, cost: n >= N.review, shop: n >= N.shop},
     costEdit: n >= N.review && n <= N.award && r !== 'contractor', canBid: n === N.bidsend && r !== 'contractor', canAward: n === N.award && r !== 'contractor'});
 }
 
