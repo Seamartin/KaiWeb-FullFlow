@@ -10,9 +10,14 @@ const PBF = {
   H:[s => s.upd || s.nb || s.drawer, s => s.tab === 'decide', s => s.decAll, s => s.decDone, s => s.pub]};
 const HX = {
   create:() => '#nbGo', cta:() => '#tbCta',
-  decide:(d, s) => s.decAll ? '#tbCta'
-    : d.querySelector('.rx-body .dc-r:not(.is-done) :is(.dc-a,.dc-opts) button') ? '.rx-body .dc-r:not(.is-done) :is(.dc-a,.dc-opts) button'
-    : d.querySelector('.rx-body .dc-r:not(.is-done)') ? '.rx-body .dc-r:not(.is-done)' : '.rx-row:not(.is-done):not(.is-info) .rx-go',
+  decide:(d, s) => {
+    if(s.decAll) return '#tbCta';
+    /* A budget row: type the amount first, then set it. */
+    const r = d.querySelector('.rx-body .dc-r:not(.is-done)'), amt = r && r.querySelector('.dc-amt input');
+    if(amt && !amt.value) return '#' + amt.id;
+    if(d.querySelector('.rx-body .dc-r:not(.is-done) :is(.dc-a,.dc-opts) button')) return '.rx-body .dc-r:not(.is-done) :is(.dc-a,.dc-opts) button';
+    if(r) return '.rx-body .dc-r:not(.is-done)';
+    return '.rx-row:not(.is-done):not(.is-info) .rx-go'; },
   match:d => { if(d.querySelector('.rv-all')) return '.rv-all';
     const row = d.querySelector('.rv-r:not(.is-done)'); if(!row) return '#tbCta';
     const sel = row.querySelector('.rv-sel');

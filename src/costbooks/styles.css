@@ -1499,3 +1499,6 @@ body:not(.is-lib) .tb-nav::before{display:none}
 .mkt-ed .mkt-sel{padding-top:0;padding-bottom:0;padding-right:28px;background-position:right 10px center}
 .mkt-ed .btn-s{flex:0 0 auto;padding:0 12px}
 .bk-hero-f>div:has(.mkt-ed){grid-column:span 2}
+.dc-amt{display:inline-flex;align-items:center;gap:4px;margin-left:6px;color:var(--t2)}
+.dc-amt input{width:90px;height:32px;padding:0 8px;border:1px solid var(--stroke);font:inherit;color:var(--ink);background:var(--white)}
+.dc-amt input:focus{outline:0;border-color:var(--ink)}

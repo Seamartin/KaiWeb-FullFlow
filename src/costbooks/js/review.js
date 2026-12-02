@@ -33,7 +33,7 @@ function updDec(b, srcName){
     return {id:'f'+i, key:t.key, upd:true, opts:[{lbl:`The book (${b.live||'v1'})`, note:'Current price', price:bk},{lbl:srcName, note:'This scope', price:round2(bk*(1+[.12,-.08,.15][i]))}], res:null}; });
   return {kind:'update', src:srcName, auto:0, co:[], rates:[], cf, nt, prods:[], ns:[], done:false};
 }
-const decItems = D => [...D.co, ...D.rates, ...(D.cf||[]), ...(D.nt||[]), ...D.prods, ...(D.bd||[]), ...(D.mt||[]), ...(D.rc||[]), ...D.ns];
+const decItems = D => [...D.co, ...D.rates, ...(D.cf||[]), ...(D.nt||[]), ...D.prods, ...(D.bd||[]), ...(D.bg||[]), ...(D.mt||[]), ...(D.rc||[]), ...D.ns];
 const decOpen = D => decItems(D).filter(x=>x.res==null).length;
 function renderDecide(b,V){
   const D=b.dec, all=decItems(D), open=decOpen(D), done=all.length-open, T=TASKS.length;
@@ -74,15 +74,15 @@ function renderDecide(b,V){
       return revDone(l, `“${esc(l.raw)}”`, l.res.how==='match'?`Matched to ${esc(taskName(t))}${l.res.price!=null?` · ${fmt(l.res.price)} /${esc(t.n.unit)}`:''}`:l.res.how==='ns'?'Added as a non-standard task':'Left out of the cost book'); }
     if(l.type==='look'){ const t=tk(...l.sug);
       return `<div class="dc-r is-mt" id="row-${l.id}"><span class="dc-n">${lineN(l)}</span>
-        <span class="dc-q"><span class="dc-guess">Kai’s guess <select class="mini-sel rv-sel" id="sel-${l.id}" aria-label="Task">${taskOpt2(t.key)}</select></span>${esc(l.why)}${l.alts.length?` Could also be ${l.alts.map(a=>`<button class="link" type="button" onclick="$('sel-${l.id}').value='${tk(...a).key}'">${esc(taskName(tk(...a)))}</button>`).join(' or ')}.`:''}</span>
+        <span class="dc-q"><span class="dc-guess">${l.pick&&l.pick!==t.key?'Your pick':'Kai’s guess'} <b>${esc(taskName(TASKS.find(x=>x.key===(l.pick||t.key))))}</b> <button class="link" type="button" onclick="pickFor('${b.id}','${l.id}')">Change</button></span>${esc(l.why)}${l.alts.length?` Could also be ${l.alts.map(a=>`<button class="link" type="button" onclick="revLine('${b.id}','${l.id}').pick='${tk(...a).key}';renderBook()">${esc(taskName(tk(...a)))}</button>`).join(' or ')}.`:''}</span>
         <span class="dc-a"><button class="btn-s is-ink" type="button" onclick="revMatch('${b.id}','${l.id}')">Use this match</button><button class="btn-s" type="button" onclick="revNS('${b.id}','${l.id}')">Non-standard</button><button class="rv-q" type="button" onclick="revSkip('${b.id}','${l.id}')">Leave out</button></span></div>`; }
     if(l.type==='unit'){ const t=tk(...l.sug);
       return `<div class="dc-r is-mt" id="row-${l.id}"><span class="dc-n">${lineN(l)}</span>
         <span class="dc-q">Matches <b>${esc(taskName(t))}</b>. ${esc(l.why)} <b>${fmt(l.price)} /${l.unit}</b> becomes <b>${fmt(l.conv)} /${l.to}</b>.</span>
         <span class="dc-a"><button class="btn-s is-ink" type="button" onclick="revUnit('${b.id}','${l.id}')">Convert and use</button><button class="rv-q" type="button" onclick="revSkip('${b.id}','${l.id}')">Leave out</button></span></div>`; }
     return `<div class="dc-r is-mt" id="row-${l.id}"><span class="dc-n">${lineN(l)}</span>
-      <span class="dc-q">Kai doesn’t have this task. Add it as a non-standard task, or pick the task it should be <select class="mini-sel rv-sel" id="sel-${l.id}" aria-label="Match to a task"><option value="">Pick a task…</option>${taskOpt2('')}</select></span>
-      <span class="dc-a"><button class="btn-s is-ink" type="button" onclick="revNS('${b.id}','${l.id}')">Add as non-standard</button><button class="btn-s" type="button" onclick="revMatch('${b.id}','${l.id}')">Match</button><button class="rv-q" type="button" onclick="revSkip('${b.id}','${l.id}')">Leave out</button></span></div>`; };
+      <span class="dc-q">Kai doesn’t have this task. Add it as a non-standard task, or match it to one of Kai’s.</span>
+      <span class="dc-a"><button class="btn-s is-ink" type="button" onclick="revNS('${b.id}','${l.id}')">Add as non-standard</button><button class="btn-s" type="button" onclick="pickMatchFor('${b.id}','${l.id}')">Match to a task</button><button class="rv-q" type="button" onclick="revSkip('${b.id}','${l.id}')">Leave out</button></span></div>`; };
   const rcRow=l=>{ const t=tk(...l.sug), u=l.unit;
     if(l.res) return revDone(l, esc(taskName(t)), `${fmt(l.res.price)} /${esc(u)} · from ${esc(FL(l.srcs[l.res.pick||0].f).name)}`);
     return `<div class="dc-r is-prod" id="row-${l.id}"><span class="dc-n">${esc(taskName(t))}<i>${esc(t.n.trade)}</i></span><span class="dc-q">${l.srcs.length} of your files price this differently. Pick the rate this book should use.</span>
@@ -91,6 +91,11 @@ function renderDecide(b,V){
     return x.res?doneRow(x.id,esc(taskName(t)),x.res==='bid'?`Bid · ${esc(x.gc)} gets the request on each job`:'Fixed price · set the rate in Pricing')
     :`<div class="dc-r"><span class="dc-n">${esc(taskName(t))}<i>${esc(t.n.trade)}</i></span><span class="dc-q">Your files say “${esc(x.said)}”. Bid sends each job’s task to ${esc(x.gc)} for a price before the scope is approved.</span>
       <span class="dc-a"><button class="btn-s is-ink" type="button" onclick="decSet('${x.id}','bid')">Bid · ${esc(x.gc)}</button><button class="btn-s" type="button" onclick="decSet('${x.id}','fixed')">Fixed price</button></span></div>`; };
+  const bgRow=x=>{ const t=TASKS.find(y=>y.key===x.key), u=t.n.unit;
+    return x.res?doneRow(x.id,esc(taskName(t)),x.res==='allow'?`Allowance ${fmt(x.val)} /${esc(u)}`:'Priced on each job')
+    :`<div class="dc-r" id="row-${x.id}"><span class="dc-n">${esc(taskName(t))}<i>${esc(t.n.trade)}${x.labor?' · labor only on your files':''}</i></span>
+      <span class="dc-q">Set the allowance a scope starts from. <span class="dc-amt">$<input id="bg-${x.id}" inputmode="decimal" placeholder="0.00" value="${x.val!=null?x.val:''}" oninput="bgVal('${x.id}',this.value)"> /${esc(u)}</span></span>
+      <span class="dc-a"><button class="btn-s is-ink" type="button" onclick="bgSet('${x.id}')">Set allowance</button><button class="btn-s" type="button" onclick="decSet('${x.id}','job')">Price on each job</button></span></div>`; };
   const guessN=x=>x.filter(l=>l.type!=='none').length;
   const G=[
     {k:'nt', items:D.nt||[], act:'Review', row:ntRow,
@@ -104,6 +109,8 @@ function renderDecide(b,V){
       t:n=>`${n} ${n===1?'product needs':'products need'} a pick`, d:x=>`${names(x,y=>y.noun)}. Kai wasn’t sure which fits best.`, ok:'Products picked'},
     {k:'bd', items:D.bd||[], act:'Choose', row:bdRow,
       t:n=>`${n} ${n===1?'task is':'tasks are'} priced per job`, d:x=>`${names(x,y=>taskName(TASKS.find(t=>t.key===y.key)))}. Your files don’t give a rate. Get a bid on each job, or set one.`, ok:'Price sources set'},
+    {k:'bg', items:D.bg||[], act:'Set', row:bgRow,
+      t:n=>`${n} ${n===1?'task needs':'tasks need'} a budget`, d:x=>`${names(x,y=>taskName(TASKS.find(t=>t.key===y.key)))}. No rate on your files, or labor only. Kai doesn’t have prices.`, ok:'Budgets set'},
     {k:'mt', items:D.mt||[], act:'Match', row:mtRow,
       t:n=>`${n} ${n===1?'line':'lines'} from your files ${n===1?'needs':'need'} a task`,
       d:x=>{ const g=guessN(x), o=x.length-g; return `${names(x,y=>'“'+esc(y.raw)+'”')}. ${g?`Kai has a guess for ${g}`:''}${g&&o?'; ':''}${o?`${o} ${o===1?'isn’t':'aren’t'} a Kai task`:''}.`; },
@@ -123,13 +130,12 @@ function renderDecide(b,V){
       <div class="rx-m"><b>${done?g.ok:g.t(l.length)}</b><span>${done?g.items.length+' decided':g.d(l)}</span></div>
       <button class="${done?'link':'btn-s'} rx-go" type="button" onclick="decOpenSec('${g.k}')">${isOpen?'Close':done?'Change':g.act}</button></div>
       ${isOpen?`<div class="rx-body">${g.top?g.top(l):''}${g.items.map(g.row).join('')}</div>`:''}`; };
-  const info=upd?'':`<div class="rx-row is-info"><span class="rx-b">i</span><div class="rx-m"><b>${kaiBud} ${kaiBud===1?'task uses':'tasks use'} Kai’s budget</b><span>No rate on ${esc(D.src||'your sources')}, or labor only. Scopes use Kai’s budget until you set one. You can do this later in Pricing.</span></div></div>
-    <div class="rx-row is-info"><span class="rx-b">i</span><div class="rx-m"><b>${inB.length} tasks in the book</b><span>${D.src?'From '+esc(D.src)+'. ':''}Tasks you didn’t use stay out; add them anytime. Product prices from ${esc(b.sup||'Home Depot')}.</span></div></div>`;
+  const info=upd?'':`<div class="rx-row is-info"><span class="rx-b">i</span><div class="rx-m"><b>${inB.length} tasks in the book</b><span>${D.src?'From '+esc(D.src)+'. ':''}Tasks you didn’t use stay out; add them anytime. Product prices from ${esc(b.sup||'Home Depot')}.</span></div></div>`;
   const okOpen=D.open==='ok';
   const okInfo=R?`<div class="rx-row is-info${okOpen?' is-open':''}" data-k="ok"><span class="rx-b">i</span><div class="rx-m"><b>${R.ok.length} lines matched to Kai tasks</b><span>Kai was sure about these. Spot-check any you like.</span></div><button class="btn-s rx-go" type="button" onclick="decOpenSec('ok')">${okOpen?'Close':'View'}</button></div>
     ${okOpen?`<div class="rx-body"><div class="rv-ok"><div class="rv-ok-h"><span>What the file says</span><span>Matched to</span><span>Rate</span><span>From</span><span></span></div>
       ${R.ok.slice(0,40).map(x=>{ const t=TASKS.find(y=>y.key===x.key); return `<div class="rv-ok-r"><span>“${esc(x.raw)}”</span><span>${esc(taskName(t))}<i>${esc(t.n.dept)}</i></span><span>${fmt(x.price)} /${x.unit}</span><span class="muted">${esc(FL(x.f).name)}</span>
-        <span><select class="mini-sel" aria-label="Change match" onchange="revRematch('${b.id}','${x.id}',this.value)"><option value="">Change…</option>${taskOpt2('')}</select></span></div>`; }).join('')}
+        <span><button class="link" type="button" onclick="pickRematch('${b.id}','${x.id}')">Change</button></span></div>`; }).join('')}
       ${R.ok.length>40?`<div class="rv-more">Showing 40 of ${R.ok.length}. All of them are on the Pricing tab once review is done.</div>`:''}</div></div>`:''}`:'';
   V.innerHTML=`<div class="ov">
     <header class="art-sec-hdr"><div class="art-sec-hdr-l"><h2 class="art-sec-title">Review</h2>
@@ -155,6 +161,7 @@ function finishDecide(id){
   (D.nt||[]).filter(x=>x.res==='add').forEach(x=>{ const a=d.tasks[x.key]; a.inBook=true; a.answered=true; a.missing=null; a.labor=x.price; });
   D.rates.forEach(x=>{ const a=d.tasks[x.key]; a.answered=true; a.labor = x.res==='yours'?x.yours:x.kai; });
   D.prods.forEach(x=>{ if(x.key){ const a=d.tasks[x.key]; a.product=true; a.pick=x.res; } });
+  (D.bg||[]).forEach(x=>{ if(x.res!=='allow') return; const a=d.tasks[x.key]; a.answered=true; a.missing=null; a.ov.setup='Allowance'; a.allowance=x.val; });
   (D.bd||[]).forEach(x=>{ const a=d.tasks[x.key]; a.inBook=true; a.answered=true; a.missing=null; a.ov.setup = x.res==='bid'?'Bid':'Fixed'; if(x.res==='bid') a.ov.cost=x.gc; });
   D.ns.filter(x=>x.res==='ns').forEach((x,i)=>d.nonstd.push({key:'ns:d'+i, noun:'Mailbox post', verb:'Replace', dept:'Exterior', trade:'Carpentry', unit:'EA', labor:45, mat:60, from:D.src, said:`“${x.said}”`, near:x.near}));
   D.done=true; syncChk(b);
@@ -171,10 +178,15 @@ function toDecide(b){ const R=revData(b), c=revCounts(R), matched=Math.min(c.ok,
   b.chk={trades:[0,TRADES2.length,'No contractors assigned yet'], pricing:[matched,TASKS.length], durations:[0,TASKS.length], shop:matched};
   logChange(b, `Read ${R.files.length} ${R.files.length===1?'file':'files'}`, `${c.ok} lines matched`, []);
   b.dec=makeDec(b,'files','your files'); b.dec.rev=b.id;
-  b.dec.mt=R.lines.filter(l=>l.type!=='conflict'); b.dec.rc=R.lines.filter(l=>l.type==='conflict'); }
+  b.dec.mt=R.lines.filter(l=>l.type!=='conflict');
+  { const d=bookData(b); b.dec.bg=TASKS.filter(t=>d.tasks[t.key].inBook && (!d.tasks[t.key].answered||d.tasks[t.key].missing) && t.verb!=='Document').slice(0,4).map((t,i)=>({id:'g'+i, key:t.key, labor:d.tasks[t.key].missing==='labor', val:null, res:null})); } b.dec.rc=R.lines.filter(l=>l.type==='conflict'); }
 function revPickI(id,lid,j){ const l=revLine(id,lid); l.res={how:'match', key:tk(...l.sug).key, price:l.srcs[j].price, pick:j}; revAfter(id); }
 function revAcceptGuess(id){ const R=revData(BOOKS.find(b=>b.id===id)); let n=0;
-  R.lines.filter(l=>!l.res&&l.type==='look').forEach(l=>{ const v=($('sel-'+l.id)||{}).value||tk(...l.sug).key; l.res={how:'match', key:v, price:l.price}; n++; });
+  R.lines.filter(l=>!l.res&&l.type==='look').forEach(l=>{ const v=l.pick||tk(...l.sug).key; l.res={how:'match', key:v, price:l.price}; n++; });
   R.lines.filter(l=>!l.res&&l.type==='unit').forEach(l=>{ l.res={how:'match', key:tk(...l.sug).key, price:l.conv}; n++; });
   revAfter(id, `${n} of Kai’s guesses used`); }
 
+/* A budget typed on a Review row. */
+function bgItem(id){ const b=BOOKS.find(x=>x.id===L.book); return (b.dec.bg||[]).find(x=>x.id===id); }
+function bgVal(id,v){ const x=bgItem(id), n=parseFloat(String(v).replace(/[^0-9.]/g,'')); x.val = isNaN(n)?null:n; }
+function bgSet(id){ const x=bgItem(id); if(!(x.val>0)) return toast('Enter the allowance first'); decSet(id,'allow'); }

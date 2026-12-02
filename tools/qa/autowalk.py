@@ -32,7 +32,7 @@ async def main():
                 want = next((o for o in ('Bid','Stone Bros','Acquisition','North Carolina','+ New market') if o in (r['opts'] or [])), None) or (r['opts'][2] if len(r['opts'])>2 else r['opts'][-1])
                 await loc.select_option(label=want)
             elif r['tag']=='INPUT':
-                await loc.fill('Wilmington'); await loc.press('Tab')
+                await loc.fill('1200' if (r['id'] or '').startswith('bg-') else 'Wilmington'); await loc.press('Tab')
             else:
                 await loc.click(force=True)
             await pg.wait_for_timeout(1300 if st!=2 else 2500)

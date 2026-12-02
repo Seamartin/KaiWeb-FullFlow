@@ -123,7 +123,7 @@ function revAfter(id,msg){ const b=BOOKS.find(x=>x.id===id);
   const R=revData(b), c=revCounts(R); if(!c.open) toast('Every line is decided. Finish review to set up the book.'); }
 function markEditedQuiet(b){ b.edited='Nov 24, 2026'; b.by='Q. Hoang'; b.time=nowTime(); }
 function revLine(id,lid){ return revData(BOOKS.find(b=>b.id===id)).lines.find(l=>l.id===lid); }
-function revMatch(id,lid){ const l=revLine(id,lid), v=$('sel-'+lid).value; if(!v) return toast('Pick the task it should be first');
+function revMatch(id,lid){ const l=revLine(id,lid), v=l.pick || (l.sug&&(tk(...l.sug)||{}).key) || ($('sel-'+lid)||{}).value; if(!v) return toast('Pick the task it should be first');
   l.res={how:'match', key:v, price:l.price}; revAfter(id); }
 function revPick(id,lid){ const l=revLine(id,lid), i=+(document.querySelector(`input[name="pk-${lid}"]:checked`)||{value:0}).value;
   l.res={how:'match', key:tk(...l.sug).key, price:l.srcs[i].price}; revAfter(id); }
