@@ -338,6 +338,8 @@ function mktSave(id){ const b=BOOKS.find(x=>x.id===id);
   MKT_EDIT=null; b.market=city; try{ markEditedQuiet(b); }catch(e){} toast('Market set to '+city); renderBook(); }
 function openKaiEdit(){
   openNew({files:1}); nb.kaiEdit=true;
+  /* Making the Kai book yours is an upload: starting from scratch doesn't apply. */
+  { const o=document.querySelector('.opt[data-s="tpl"]'); if(o){ o.disabled=true; o.classList.add('is-off'); o.classList.remove('on'); o.title='You’re making the Kai cost book yours from your files'; } }
   { const kb=BOOKS.find(x=>x.id==='kai-base'); if(kb && kb.market!=='No market yet') mktFill(kb.market); }
   const t=document.getElementById('dwTitle'); if(t) t.textContent='Make the Kai cost book yours';
 }
@@ -386,6 +388,7 @@ const title = b => b.label || b.job;
 const citiesAll=()=>marketsAll();
 function marketsAll(){ return [...[...new Set([...(DEMO.mode==='est'?EST_MARKETS:[]), ...DEMO.markets.map(m=>m.name), ...BOOKS.filter(b=>b.id!=='kai-base').map(b=>b.market)])].filter(m=>m!=='No market yet').sort()]; }
 function openNew(o={}){
+  { const t=document.querySelector('.opt[data-s="tpl"]'); if(t){ t.disabled=false; t.classList.remove('is-off'); t.title=''; } }
   if(ROLE!=='admin') return toast('Only admins can create cost books');
   const sel=document.getElementById('nbMkt');
   sel.innerHTML=`<option value="${NEW_MKT}"></option>`; sel.value=NEW_MKT;

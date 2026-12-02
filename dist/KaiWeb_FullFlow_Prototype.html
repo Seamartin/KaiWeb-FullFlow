@@ -57089,6 +57089,8 @@ body.dw-open .dw{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}
 .opts{display:flex;flex-direction:column;gap:8px}
 .opt{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;background:var(--white);border:1px solid var(--stroke);cursor:pointer;text-align:left;font:inherit;color:inherit;transition:border-color .12s}
 .opt:hover{border-color:var(--midtone)}
+.opt.is-off,.opt:disabled{opacity:.45;cursor:not-allowed;background:var(--sunken)}
+.opt.is-off:hover{border-color:var(--stroke)}
 .opt.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .opt-r{flex:0 0 16px;height:16px;margin-top:2px;border:1.5px solid var(--midtone);border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
 .opt.on .opt-r{border-color:var(--ink)}
@@ -58195,30 +58197,32 @@ body:not(.is-lib) .tb-nav::before{display:none}
 .pr-roles .pr-role{flex:1 1 0;min-width:0;padding-right:18px;background-position:right 5px center}
 .pr-dur{width:54px;padding-right:16px;background-position:right 5px center}
 #nmZipRow[hidden]{display:none}
-/* Review, one decision at a time */
-.dc-fx{max-width:860px}
-.dc-fx-nav{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--t3);margin-bottom:18px}
-.dc-fx-hd h2{font-family:var(--display);font-size:26px;font-weight:500;margin:0 0 12px;color:var(--ink)}
-.dc-fx-prog{display:flex;align-items:center;gap:14px;margin-bottom:22px}
-.dc-fx-prog .bar{flex:0 0 280px;height:4px;background:var(--sunken);position:relative}
+/* Review, one decision at a time: a centered column that reads the same on any width */
+.dc-fx{width:100%;max-width:760px;margin:0 auto;padding:8px 0 48px}
+.dc-fx-nav{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;color:var(--t3);margin-bottom:22px}
+.dc-fx-hd{margin-bottom:20px}
+.dc-fx-hd h2{font-family:var(--display);font-size:clamp(20px,2vw,24px);font-weight:500;line-height:1.25;margin:0 0 12px;color:var(--ink)}
+.dc-fx-prog{display:flex;align-items:center;gap:14px}
+.dc-fx-prog .bar{flex:1;max-width:none;height:4px;background:var(--sunken);position:relative}
 .dc-fx-prog .bar i{position:absolute;inset:0 auto 0 0;background:var(--ink);transition:width .25s}
-.dc-fx-prog span{font-size:13px;color:var(--t2)}
+.dc-fx-prog span{flex:0 0 auto;font-size:13px;color:var(--t2);white-space:nowrap}
 .dc-fx .dc-top{padding:0 0 14px}
-.rx-body.dc-card{border:1px solid var(--ink);background:var(--white);padding:26px 30px 28px}
-.dc-card-k{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--t3);margin-bottom:14px}
-.dc-card .dc-r,.dc-card .dc-r.is-prod{display:flex;flex-direction:column;align-items:stretch;gap:16px;padding:0;border:0}
-.dc-card .dc-n{font-family:var(--display);font-size:22px;font-weight:500;gap:4px}
+.rx-body.dc-card{border:1px solid var(--ink);background:var(--white);padding:clamp(18px,3vw,28px) clamp(18px,3vw,32px)}
+.dc-card-k{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--t3);margin-bottom:12px}
+.dc-card .dc-r,.dc-card .dc-r.is-prod{display:flex;flex-direction:column;align-items:stretch;gap:14px;padding:0 !important;border:0}
+.dc-card .dc-n{font-family:var(--display);font-size:20px;font-weight:500;gap:4px}
 .dc-card .dc-n i{font-family:var(--body);font-size:13px}
 .dc-card .dc-q{font-size:15px;line-height:1.55;color:var(--t2)}
-.dc-card .dc-a{justify-content:flex-start;gap:10px}
+.dc-card .dc-a{justify-content:flex-start;gap:10px;flex-wrap:wrap}
 .dc-card .dc-a .btn-s{height:40px;padding:0 18px}
 .dc-card .dc-res{font-size:15px}
 .dc-card .dc-opts{grid-column:auto}
-.dc-fx-ft{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:16px}
+.dc-fx-ft{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:16px;margin-top:16px}
 .dc-dots{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .dc-dots button{width:10px;height:10px;padding:0;border:1px solid var(--stroke-hi,#C9C1B0);background:var(--white);cursor:pointer}
 .dc-dots button.is-done{background:var(--success,#2E9048);border-color:var(--success,#2E9048)}
 .dc-dots button.is-on{outline:2px solid var(--ink);outline-offset:1px}
+@media (max-width:560px){ .dc-fx-ft{grid-template-columns:1fr 1fr} .dc-dots{grid-column:1/-1;grid-row:1} }
 </style>
 </head>
 <body class="gnav-float">
@@ -58383,7 +58387,7 @@ body:not(.is-lib) .tb-nav::before{display:none}
         <button type="button" class="opt" data-s="scan"><span class="opt-r"></span><span><span class="opt-t">A scope you’ve done<span class="opt-sug" id="nbSug" hidden>Suggested</span></span><span class="opt-d">Prices and products from a job you’ve scoped become the book’s. You can also save a scope as a cost book once it’s approved.</span></span></button>
         <button type="button" class="opt" data-s="files"><span class="opt-r"></span><span><span class="opt-t">Partner files</span><span class="opt-d">Upload historical scopes, contractor estimates or cost books.</span></span></button>
         <button type="button" class="opt" data-s="clone"><span class="opt-r"></span><span><span class="opt-t">Clone a cost book</span><span class="opt-d">Copy an existing book, then adjust what differs.</span></span></button>
-        <button type="button" class="opt" data-s="tpl"><span class="opt-r"></span><span><span class="opt-t">From scratch</span><span class="opt-d">Starts empty. Add the tasks you use; Kai’s budget fills in until you set a rate.</span></span></button>
+        <button type="button" class="opt" data-s="tpl"><span class="opt-r"></span><span><span class="opt-t">From scratch</span><span class="opt-d">Starts empty. Add the tasks you use and set their prices.</span></span></button>
       </div>
 
       <div class="from-panel" data-p="scan">
@@ -58833,6 +58837,8 @@ function mktSave(id){ const b=BOOKS.find(x=>x.id===id);
   MKT_EDIT=null; b.market=city; try{ markEditedQuiet(b); }catch(e){} toast('Market set to '+city); renderBook(); }
 function openKaiEdit(){
   openNew({files:1}); nb.kaiEdit=true;
+  /* Making the Kai book yours is an upload: starting from scratch doesn't apply. */
+  { const o=document.querySelector('.opt[data-s="tpl"]'); if(o){ o.disabled=true; o.classList.add('is-off'); o.classList.remove('on'); o.title='You’re making the Kai cost book yours from your files'; } }
   { const kb=BOOKS.find(x=>x.id==='kai-base'); if(kb && kb.market!=='No market yet') mktFill(kb.market); }
   const t=document.getElementById('dwTitle'); if(t) t.textContent='Make the Kai cost book yours';
 }
@@ -58881,6 +58887,7 @@ const title = b => b.label || b.job;
 const citiesAll=()=>marketsAll();
 function marketsAll(){ return [...[...new Set([...(DEMO.mode==='est'?EST_MARKETS:[]), ...DEMO.markets.map(m=>m.name), ...BOOKS.filter(b=>b.id!=='kai-base').map(b=>b.market)])].filter(m=>m!=='No market yet').sort()]; }
 function openNew(o={}){
+  { const t=document.querySelector('.opt[data-s="tpl"]'); if(t){ t.disabled=false; t.classList.remove('is-off'); t.title=''; } }
   if(ROLE!=='admin') return toast('Only admins can create cost books');
   const sel=document.getElementById('nbMkt');
   sel.innerHTML=`<option value="${NEW_MKT}"></option>`; sel.value=NEW_MKT;
