@@ -19,31 +19,32 @@ const S = (n, id, who, role, name, o) => Object.assign({n, id, who, role, name},
 const STEPS = [
   S(1,  'setup',    'Admin',      'admin',      'Make the Kai cost book yours', {pb:{mode:'kai', flow:'C'}}),
   S(2,  'capture',  'Manager',    'manager',    'Walkthrough comes in', {preset:'walkthrough-upload'}),
-  S(3,  'review',   'Manager',    'manager',    'Review the scope', {preset:'populated-draft'}),
-  S(4,  'book',     'Manager',    'manager',    'Apply the cost book', {preset:'populated-draft'}),
-  S(5,  'cost',     'Manager',    'manager',    'Set costs per task', {preset:'populated-draft'}),
-  S(6,  'shop',     'Manager',    'manager',    'Shop', {preset:'populated-draft'}),
-  S(7,  'bidsend',  'Manager',    'manager',    'Send bid request', {preset:'populated-draft'}),
-  S(8,  'bid',      'Contractor', 'contractor', 'Respond to the bid', {preset:'populated-draft'}),
-  S(9,  'award',    'Manager',    'manager',    'Award the bid', {preset:'populated-draft'}),
-  S(10, 'approve',  'Manager',    'manager',    'Approve the scope', {preset:'populated-draft'}),
-  S(11, 'savebook', 'Manager',    'manager',    'Update the cost book', {preset:'construction-labor'}),
-  S(12, 'checkout', 'Manager',    'manager',    'Check out', {preset:'construction-labor'}),
-  S(13, 'send',     'Manager',    'manager',    'Send to contractors', {preset:'construction-labor'}),
-  S(14, 'accept',   'Contractor', 'contractor', 'Accept the terms', {preset:'construction-labor'}),
-  S(15, 'cshop',    'Contractor', 'contractor', 'Shop the allowance', {preset:'construction-labor'}),
-  S(16, 'overage',  'Contractor → Manager', 'contractor', 'Approve the overage', {preset:'construction-labor'}),
-  S(17, 'work',     'Contractor · Manager', 'manager', 'Do the work', {preset:'construction-labor'}),
-  S(18, 'closeout', 'Manager',    'manager',    'Close out', {preset:'closeout'}),
+  S(3,  'review',   'Manager',    'manager',    'Review & edit the scope', {preset:'populated-draft'}),
+  S(4,  'shop',     'Manager',    'manager',    'Shop', {preset:'populated-draft'}),
+  S(5,  'bidsend',  'Manager',    'manager',    'Send bid request', {preset:'populated-draft'}),
+  S(6,  'bid',      'Contractor', 'contractor', 'Respond to the bid', {preset:'populated-draft'}),
+  S(7,  'award',    'Manager',    'manager',    'Award the bid', {preset:'populated-draft'}),
+  S(8,  'approve',  'Manager',    'manager',    'Approve the scope', {preset:'populated-draft'}),
+  S(9,  'savebook', 'Manager',    'manager',    'Update the cost book', {preset:'construction-labor'}),
+  S(10, 'checkout', 'Manager',    'manager',    'Check out', {preset:'construction-labor'}),
+  S(11, 'send',     'Manager',    'manager',    'Send to contractors', {preset:'construction-labor'}),
+  S(12, 'accept',   'Contractor', 'contractor', 'Accept the terms', {preset:'construction-labor'}),
+  S(13, 'cshop',    'Contractor', 'contractor', 'Shop the allowance', {preset:'construction-labor'}),
+  S(14, 'overage',  'Contractor → Manager', 'contractor', 'Approve the overage', {preset:'construction-labor'}),
+  S(15, 'work',     'Contractor · Manager', 'manager', 'Do the work', {preset:'construction-labor'}),
+  S(16, 'closeout', 'Manager',    'manager',    'Close out', {preset:'closeout'}),
 ];
+/* Step numbers by id, so the flow reads by name: N.award is "Award the bid". */
+const N = Object.fromEntries(STEPS.map(s => [s.id, s.n]));
+window.KN = N;
 window.KF_STEPS = STEPS;
-/* Step 11 opens the org's cost book with this job's scope, ready to update or duplicate. */
+/* Update the cost book opens the org's cost book with this job's scope, ready to update or duplicate. */
 const BOOK11 = {mode:'first', flow:'H', atlLive:true, scx:'s2', managerCan:true};
 
 /* ── Flow state. Each step starts from what every earlier step left. ─ */
 const COST0 = {
   'KIT-79B1': {src:'Fixed material budget', amt:'$6,500', sel:'Org', buy:'Org', perf:'Contractor', gc:'Apex Carpentry', start:'Dec 10', end:'Dec 11'},
-  'KIT-F362': {src:'', sel:'Org', buy:'Contractor', perf:'Contractor', gc:''},
+  'KIT-F362': {src:'Bid', sel:'Org', buy:'Contractor', perf:'Contractor', gc:'Stone Bros'},
   'LIV-6075': {src:'Fixed price', amt:'$5,504', sel:'Org', buy:'Contractor', perf:'Contractor', gc:'FloorWorks', start:'Dec 12', end:'Dec 13'},
   'MBA-CD88': {src:'Allowance at cost', amt:'$900', sel:'Contractor', buy:'Contractor', perf:'Contractor', gc:'Stone Bros', start:'Dec 11', end:'Dec 11'},
   'KIT-FL21': {src:'Fixed price', amt:'$1,588', sel:'Org', buy:'Org', perf:'Contractor', gc:'Apex Carpentry', start:'Dec 15', end:'Dec 15'},
@@ -58,32 +59,33 @@ const SENDS = [
   {n:'FloorWorks', tasks:['Living Room · Flooring', 'Living Room · Paint'], amt:'$6,562.00'},
   {n:'Stone Bros', tasks:['Kitchen · Countertops', 'Primary Bath · Double vanity'], amt:'$6,330.00'},
 ];
+/* Costs come from the cost book: confirmed when the walkthrough comes in. */
+const BOOK = 'Wilmington · Acquisition';
 function base(i){
   const cost = JSON.parse(JSON.stringify(COST0));
-  if(i > 5) Object.assign(cost['KIT-F362'], {src:'Bid', gc:'Stone Bros'});
-  if(i > 9) Object.assign(cost['KIT-F362'], {amt:'$3,950', start:'Dec 16', end:'Dec 17'});
+  if(i > N.award) Object.assign(cost['KIT-F362'], {amt:'$3,950', start:'Dec 16', end:'Dec 17'});
   const all = o => Object.fromEntries(o.map(x => [x.k || x.n, 1]));
   return {
-    review: i > 3 ? {jt:'Confirmed', nm:'Mapped to Replace · Door hardware', rm:'Kept Living Room', qt:'Confirmed 154 sqft'} : {},
-    book: i > 4 ? 'Wilmington · Acquisition' : '', cost,
-    shopped: i > 6, bid: i < 8 ? 'none' : i === 8 ? 'sent' : i === 9 ? 'received' : 'awarded',
-    approved: i > 10, pbOpen: false, savedBook: i > 11,
-    checkout: i > 12 ? all(SUPPLIERS) : {}, sent: i > 13 ? all(SENDS) : {},
-    accepted: i > 14, cshop: i > 15, overage: i > 16 ? 'approved' : i === 16 ? 'over' : 'none', modal: ''};
+    review: i > N.review ? {jt:'Confirmed', nm:'Mapped to Replace · Door hardware', rm:'Kept Living Room', qt:'Confirmed 154 sqft'} : {},
+    book: i > N.capture ? BOOK : '', cost, ovr: {},
+    shopped: i >= N.shop, bid: i < N.bid ? 'none' : i === N.bid ? 'sent' : i === N.award ? 'received' : 'awarded',
+    approved: i > N.approve, pbOpen: false, savedBook: i > N.savebook,
+    checkout: i > N.checkout ? all(SUPPLIERS) : {}, sent: i > N.send ? all(SENDS) : {},
+    accepted: i > N.accept, cshop: i > N.cshop, overage: i > N.overage ? 'approved' : i === N.overage ? 'over' : 'none', modal: ''};
 }
 let KF = loadKF();
 function loadKF(){
-  try{ const r = JSON.parse(localStorage.getItem('kai_flow') || 'null'); if(r && r.step) return r; }catch(e){}
+  try{ const r = JSON.parse(localStorage.getItem('kai_flow2') || 'null'); if(r && r.step) return r; }catch(e){}
   return Object.assign({step:1}, base(1));
 }
-function saveKF(){ try{ localStorage.setItem('kai_flow', JSON.stringify(KF)); }catch(e){} }
+function saveKF(){ try{ localStorage.setItem('kai_flow2', JSON.stringify(KF)); }catch(e){} }
 const step = () => STEPS[KF.step - 1];
 /* What the job shows at this moment; read by the panel on every render. */
 function publish(){
   const n = KF.step, r = state.role;
   window.KF = Object.assign({}, KF, {
-    show: {review: n === 3, book: n >= 4 && n <= 10, cost: n >= 5, shop: n >= 6},
-    costEdit: n >= 5 && n <= 9 && r !== 'contractor', canBid: n === 7 && r !== 'contractor'});
+    show: {review: n === N.review, book: n >= N.review && n <= N.approve, cost: n >= N.review, shop: n >= N.shop},
+    costEdit: n >= N.review && n <= N.award && r !== 'contractor', canBid: n === N.bidsend && r !== 'contractor'});
 }
 
 /* ── Applying a step ──────────────────────────────────────────────── */
@@ -106,8 +108,9 @@ function applyStep(n, opts){
   const s = STEPS[n - 1]; if(!s) return;
   const keep = opts.keep;
   KF = Object.assign({step:n}, keep ? KF : base(n), {step:n, modal:''});
-  if(n === 11 && !keep) KF.modal = 'savebook';
-  if(n === 16 && !keep) KF.overage = 'over';
+  if(n === N.capture && !keep) KF.modal = 'usebook';
+  if(n === N.savebook && !keep) KF.modal = 'savebook';
+  if(n === N.overage && !keep) KF.overage = 'over';
   saveKF();
   const role = opts.role || s.role, prevRole = state.role;
   const P = PRESETS.find(p => p.id === s.preset);
@@ -131,9 +134,9 @@ function enter(n, fresh){
   if(s.pb){ openBooks(s.pb); return; }
   whenPanel(w => {
     w.kfDecorate && w.kfDecorate();
-    if(n === 2 || n === 3 || n === 4 || n === 10 || (n >= 11 && n <= 16)) w.kfOpenScope();
-    if(n === 5 || n === 7 || n === 8 || n === 9) w.kfOpenTask('KIT-F362');
-    if(n === 6) w.kfTab('store');
+    if(n === N.capture || n === N.review || n === N.approve || (n >= N.savebook && n <= N.overage)) w.kfOpenScope();
+    if(n >= N.bidsend && n <= N.award) w.kfOpenTask('KIT-F362');
+    if(n === N.shop) w.kfTab('store');
   }, 0, fresh);
 }
 /* The Pricebooks page reads its demo setup when it loads. */
@@ -153,7 +156,7 @@ function whenBooks(fn, tries){
 window.kfFramesTick = 0;
 function kaiFrames(){
   const s = step();
-  const onBooks = !!s.pb || (KF.step === 11 && KF.pbOpen);
+  const onBooks = !!s.pb || (KF.step === N.savebook && KF.pbOpen);
   if(!onBooks && typeof kaiPage === 'function' && kaiPage() !== 'project') kaiShow('project');
   paintPage(); paintModal();
 }
@@ -162,8 +165,7 @@ function kaiFrames(){
 window.kfAct = function(kind, a, b, c){
   if(kind === 'review'){ KF.review = Object.assign({}, KF.review, {[a]: b}); }
   else if(kind === 'modal'){ KF.modal = a; }
-  else if(kind === 'cost'){ KF.cost[a] = Object.assign({}, KF.cost[a], {[b]: c}); }
-  else if(kind === 'applybook'){ KF.book = 'Wilmington · Acquisition'; toast('Costs and products filled from Wilmington · Acquisition'); }
+  else if(kind === 'cost'){ KF.cost[a] = Object.assign({}, KF.cost[a], {[b]: c}); KF.ovr = Object.assign({}, KF.ovr, {[a]: 1}); }
   else if(kind === 'shopped'){ KF.shopped = true; toast('Products picked for the job'); }
   else if(kind === 'award'){ KF.bid = 'awarded'; Object.assign(KF.cost['KIT-F362'], {amt:'$3,950', start:'Dec 16', end:'Dec 17'}); toast('Awarded to Stone Bros · price and dates filled'); }
   saveKF(); publish(); paintModal();
@@ -173,16 +175,13 @@ window.kfAct = function(kind, a, b, c){
 /* ── Modals ──────────────────────────────────────────────────────── */
 function modalHtml(m){
   const x = `<button class="kf-x" onclick="kfAct('modal','')" aria-label="Close"><svg viewBox="0 0 14 14"><path d="M3 3l8 8M11 3l-8 8"/></svg></button>`;
-  if(m === 'book') return `<div class="kf-m">${x}
-    <div class="kf-m-eb">Cost book for this job</div><h2>Wilmington · Acquisition</h2>
-    <p>Kai matches a cost book by the job’s market and job type. The org has one book, and it’s for a different market.</p>
-    <div class="kf-m-k">Cost books</div>
-    <div class="kf-opt is-off"><span class="kf-opt-m"><b>Atlanta · Turn</b><span>v1 · Different market and job type</span></span><button class="kf-b" onclick="kfAct('modal','');toast('Atlanta · Turn applied')">Use anyway</button></div>
-    <div class="kf-m-k">Or products only</div>
-    ${['Standard rental package', 'Premium rental package', 'Mood board · Coastal neutral'].map((p, i) =>
-      `<button class="kf-opt kf-pick${KF._pick === p ? ' on' : ''}" onclick="kfPick(${i})"><span class="kf-opt-m"><b>${p}</b><span>${i === 2 ? 'Finishes and colors. Kai recommends products to match.' : 'Products at Wilmington prices.'}</span></span></button>`).join('')}
-    <div class="kf-m-note">Products only. You set costs on each task, and can save this scope as a cost book at the end.</div>
-    <div class="kf-m-ft"><button class="kf-b" onclick="kfAct('modal','')">Cancel</button><button class="kf-b kf-primary"${KF._pick ? '' : ' disabled'} onclick="kfBookUse()">Use products</button></div></div>`;
+  if(m === 'usebook') return `<div class="kf-m">${x}
+    <div class="kf-m-eb">Walkthrough in · 3484 South Main Street</div><h2>Price this scope with ${BOOK}?</h2>
+    <p>Kai matched the cost book by the job’s market and job type. Every task Kai suggests takes its price, labor, contractor and default products from the book. You can change any of them on the task.</p>
+    <div class="kf-m-k">Cost book</div>
+    ${[[BOOK, 'v1 · matches this job’s market and job type'], ['Kai cost book', 'Nationwide · no prices; you enter them on each task']].map(([b, d], i) =>
+      `<button class="kf-opt kf-pick${(KF._pick || BOOK) === b ? ' on' : ''}" onclick="kfPick(${i})"><span class="kf-opt-m"><b>${b}</b><span>${d}</span></span></button>`).join('')}
+    <div class="kf-m-ft"><button class="kf-primary kf-b" onclick="kfBookUse()">Use ${E(KF._pick || BOOK)}</button></div></div>`;
   if(m === 'bidsend') return `<div class="kf-m is-wide">${x}
     <div class="kf-m-eb">Send for bid</div><h2>Stone Bros</h2>
     <table class="kf-tb"><tr><th>Task</th><th>Qty</th><th>Bid on</th><th>Photos</th></tr>
@@ -232,11 +231,11 @@ function paintModal(){
   const m = KF.modal && !(KF.modal === 'overage' && state.role !== 'manager') ? modalHtml(KF.modal) : '';
   host.innerHTML = m; host.hidden = !m;
 }
-window.kfPick = i => { KF._pick = ['Standard rental package', 'Premium rental package', 'Mood board · Coastal neutral'][i]; paintModal(); };
-window.kfBookUse = () => { KF.book = KF._pick; delete KF._pick; KF.modal = ''; saveKF(); publish(); paintModal();
-  const w = panel(); if(w) w.kfDecorate(); toast('Products filled from ' + KF.book); };
+window.kfPick = i => { KF._pick = [BOOK, 'Kai cost book'][i]; paintModal(); };
+window.kfBookUse = () => { KF.book = KF._pick || BOOK; delete KF._pick; KF.modal = ''; saveKF(); publish(); paintModal();
+  const w = panel(); if(w) w.kfDecorate(); toast('Kai’s suggestions will be priced from ' + KF.book); };
 window.kfBidSend = () => { KF.bid = 'sent'; KF.modal = ''; saveKF(); publish(); paintModal(); const w = panel(); if(w) w.kfDecorate(); toast('Bid request sent to Stone Bros'); };
-window.kfApprove = () => { KF.approved = true; KF.modal = ''; saveKF(); toast('Scope approved'); setTimeout(() => applyStep(11), 400); };
+window.kfApprove = () => { KF.approved = true; KF.modal = ''; saveKF(); toast('Scope approved'); setTimeout(() => applyStep(N.savebook), 400); };
 window.kfMakeBook = () => { KF.modal = ''; KF.pbOpen = true; saveKF(); paintModal();
   openBooks(BOOK11); };
 window.kfCheckout = k => { KF.checkout[k] = 1; saveKF(); paintModal(); toast('Order placed with ' + SUPPLIERS.find(s => s.k === k).n); };
@@ -249,11 +248,11 @@ const KAI_MARK = '<span class="kf-logo">kai</span>';
 function pageHtml(){
   const n = KF.step, r = state.role;
   if(r !== 'contractor') return '';
-  if(n === 8) return bidPageHtml();
-  if(n >= 14 && n <= 16) return portalHtml(n);
-  if(n >= 2 && n <= 13) return `<div class="kf-pg is-empty"><div class="kf-empty">
+  if(n === N.bid) return bidPageHtml();
+  if(n >= N.accept && n <= N.overage) return portalHtml(n);
+  if(n >= N.capture && n <= N.send) return `<div class="kf-pg is-empty"><div class="kf-empty">
     <span class="kf-m-eb">Stone Bros</span><h2>Nothing shared with you yet</h2>
-    <p>${n === 11 || n === 12 || n === 13 ? 'The scope is approved. You’ll see your tasks and their terms once Main St Renovation sends them.' : 'Contractors see a job once tasks are sent to them, or when a bid request comes in.'}</p></div></div>`;
+    <p>${n >= N.savebook ? 'The scope is approved. You’ll see your tasks and their terms once Main St Renovation sends them.' : 'Contractors see a job once tasks are sent to them, or when a bid request comes in.'}</p></div></div>`;
   return '';
 }
 function bidPageHtml(){
@@ -278,9 +277,9 @@ function bidPageHtml(){
 }
 window.kfBidSubmit = () => { KF.bid = 'received'; saveKF(); publish(); paintPage(); toast('Bid submitted'); };
 function portalHtml(n){
-  const tabs = `<div class="kf-pt-tabs"><span class="${n === 14 ? 'on' : ''}">Tasks &amp; terms</span><span class="${n >= 15 ? 'on' : ''}">Shop</span></div>`;
+  const tabs = `<div class="kf-pt-tabs"><span class="${n === N.accept ? 'on' : ''}">Tasks &amp; terms</span><span class="${n >= N.cshop ? 'on' : ''}">Shop</span></div>`;
   const hd = `<div class="kf-pt-hd"><div><span class="kf-m-eb">Stone Bros · invited by Main St Renovation</span><h2>3484 South Main Street</h2><span class="kf-web-sub">Wilmington, NC 28401</span></div>${tabs}</div>`;
-  if(n === 14){
+  if(n === N.accept){
     return `<div class="kf-pg"><div class="kf-pt">${hd}
       <table class="kf-tb"><tr><th>Your task</th><th>Price source</th><th>Selected · Purchased · Performed</th><th>Amount</th><th>Dates</th></tr>
         <tr><td><b>Kitchen · Countertops</b></td><td>Bid · awarded</td><td>Org · You · You</td><td>$3,950.00</td><td>${KF.accepted ? 'Dec 16 – Dec 17' : '<input class="kf-in" value="Dec 16 – Dec 17">'}</td></tr>
@@ -293,7 +292,7 @@ function portalHtml(n){
       <div class="kf-m-ft">${KF.accepted ? '<span class="kf-ok">Accepted · dates confirmed</span>' : '<button class="kf-b">Ask a question</button><button class="kf-b kf-primary" onclick="kfAccept()">Accept and confirm dates</button>'}</div>
     </div></div>`;
   }
-  if(n === 15){
+  if(n === N.cshop){
     return `<div class="kf-pg"><div class="kf-pt">${hd}
       <div class="kf-allow"><span><b>Primary Bath · Double vanity</b> · Allowance at cost</span><span>$900.00 allowance</span></div>
       <div class="kf-shopcard"><span class="kf-m-eb">Shop</span><b>Quinn’s file</b><span>Shopping within the allowance lives in Quinn’s file. Kai recommends vanities that fit the $900.00 allowance.</span></div>
@@ -328,12 +327,12 @@ syncAppApproveBtn = function(){
   const btn = $('appApproveBtn'); if(!btn) return;
   const n = KF.step, tip = $('appApproveTip');
   const set = (label, fn) => { btn.hidden = false; btn.disabled = false; btn.textContent = label; btn.onclick = fn; if(tip) tip.hidden = true; };
-  if(n >= 2 && n <= 9) { btn.hidden = true; return; }
-  if(n === 10) return set(KF.approved ? 'Approved' : 'Approve scope', () => { if(!KF.approved) kfAct('modal', 'approve'); });
-  if(n === 11) { btn.hidden = true; return; }
-  if(n === 12) return set('Check out', () => kfAct('modal', 'checkout'));
-  if(n === 13) return set('Send', () => kfAct('modal', 'send'));
-  if(n >= 14 && n <= 16) { btn.hidden = true; return; }
+  if(n >= N.capture && n <= N.award) { btn.hidden = true; return; }
+  if(n === N.approve) return set(KF.approved ? 'Approved' : 'Approve scope', () => { if(!KF.approved) kfAct('modal', 'approve'); });
+  if(n === N.savebook) { btn.hidden = true; return; }
+  if(n === N.checkout) return set('Check out', () => kfAct('modal', 'checkout'));
+  if(n === N.send) return set('Send', () => kfAct('modal', 'send'));
+  if(n >= N.accept && n <= N.overage) { btn.hidden = true; return; }
 };
 
 /* ── The Demo menu: steps, and Viewing as ─────────────────────────── */
@@ -360,10 +359,10 @@ setRole = function(r){
   _setRole.apply(this, arguments);
   publish();
   const s = step();
-  if(s.pb || (KF.step === 11 && KF.pbOpen)) openBooks(s.pb || BOOK11);
+  if(s.pb || (KF.step === N.savebook && KF.pbOpen)) openBooks(s.pb || BOOK11);
   paintPage(); paintModal();
   /* Same moment, another view: the panel may reload, so put it back on the step's screen. */
-  if(!s.pb && !(KF.step === 11 && KF.pbOpen)) enter(KF.step, true);
+  if(!s.pb && !(KF.step === N.savebook && KF.pbOpen)) enter(KF.step, true);
 };
 const _render = render;
 render = function(){ const r = _render.apply(this, arguments); publish(); paintPage(); paintModal(); return r; };

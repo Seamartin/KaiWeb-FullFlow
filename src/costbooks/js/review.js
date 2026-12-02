@@ -19,7 +19,9 @@ function makeDec(b, kind, srcName){
   const mx=(b.mix&&b.mix.srcs)||[], dl=[0,.16,-.12,.09,.21,-.07];
   const cf = mx.length>1 ? pick(priced, mx.length>2?4:3, 'f').map((t,i)=>{ const k=round2(kaiRec(t,b.market).labor||40);
     return {id:'f'+i, key:t.key, multi:!!b.mix.scopes, opts:mx.map((s,j)=>({lbl:s.lbl, note:s.note, price:round2(k*(1+dl[(i+j)%dl.length]))})), res:null}; }) : [];
-  return {kind, src:srcName||'', auto, co, rates, cf, nt:[], prods, ns, done:false};
+  const ct=tk('Countertop','Replace');
+  const bd = kind==='files' && ct ? [{id:'b0', key:ct.key, said:'Quartz tops – bid per job', gc:'Stone Bros', res:null}] : [];
+  return {kind, src:srcName||'', auto, co, rates, cf, nt:[], prods, bd, ns, done:false};
 }
 /* Saving an approved scope into a book that already covers its market + job type. */
 function updDec(b, srcName){
@@ -31,7 +33,7 @@ function updDec(b, srcName){
     return {id:'f'+i, key:t.key, upd:true, opts:[{lbl:`The book (${b.live||'v1'})`, note:'Current price', price:bk},{lbl:srcName, note:'This scope', price:round2(bk*(1+[.12,-.08,.15][i]))}], res:null}; });
   return {kind:'update', src:srcName, auto:0, co:[], rates:[], cf, nt, prods:[], ns:[], done:false};
 }
-const decItems = D => [...D.co, ...D.rates, ...(D.cf||[]), ...(D.nt||[]), ...D.prods, ...(D.mt||[]), ...(D.rc||[]), ...D.ns];
+const decItems = D => [...D.co, ...D.rates, ...(D.cf||[]), ...(D.nt||[]), ...D.prods, ...(D.bd||[]), ...(D.mt||[]), ...(D.rc||[]), ...D.ns];
 const decOpen = D => decItems(D).filter(x=>x.res==null).length;
 function renderDecide(b,V){
   const D=b.dec, all=decItems(D), open=decOpen(D), done=all.length-open, T=TASKS.length;
@@ -85,6 +87,10 @@ function renderDecide(b,V){
     if(l.res) return revDone(l, esc(taskName(t)), `${fmt(l.res.price)} /${esc(u)} · from ${esc(FL(l.srcs[l.res.pick||0].f).name)}`);
     return `<div class="dc-r is-prod" id="row-${l.id}"><span class="dc-n">${esc(taskName(t))}<i>${esc(t.n.trade)}</i></span><span class="dc-q">${l.srcs.length} of your files price this differently. Pick the rate this book should use.</span>
       <div class="dc-opts">${l.srcs.map((x,j)=>`<button type="button" class="dc-opt" onclick="revPickI('${b.id}','${l.id}',${j})"><span class="dc-rk">${j+1}</span><span class="dc-on"><b>${esc(FL(x.f).name)}</b><i>“${esc(x.raw)}”</i></span><span class="dc-op">${fmt(x.price)} <i>/${esc(u)}</i></span></button>`).join('')}</div></div>`; };
+  const bdRow=x=>{ const t=TASKS.find(y=>y.key===x.key);
+    return x.res?doneRow(x.id,esc(taskName(t)),x.res==='bid'?`Bid · ${esc(x.gc)} gets the request on each job`:'Fixed price · set the rate in Pricing')
+    :`<div class="dc-r"><span class="dc-n">${esc(taskName(t))}<i>${esc(t.n.trade)}</i></span><span class="dc-q">Your files say “${esc(x.said)}”. Bid sends each job’s task to ${esc(x.gc)} for a price before the scope is approved.</span>
+      <span class="dc-a"><button class="btn-s is-ink" type="button" onclick="decSet('${x.id}','bid')">Bid · ${esc(x.gc)}</button><button class="btn-s" type="button" onclick="decSet('${x.id}','fixed')">Fixed price</button></span></div>`; };
   const guessN=x=>x.filter(l=>l.type!=='none').length;
   const G=[
     {k:'nt', items:D.nt||[], act:'Review', row:ntRow,
@@ -96,6 +102,8 @@ function renderDecide(b,V){
     {k:'rates', items:D.rates, act:'Review', row:rateRow, t:n=>`${n} rates differ from Kai’s`, d:x=>names(x,y=>taskName(TASKS.find(t=>t.key===y.key)))+'.', ok:'Rates decided'},
     {k:'prods', items:D.prods, act:'Choose', row:prodRow,
       t:n=>`${n} ${n===1?'product needs':'products need'} a pick`, d:x=>`${names(x,y=>y.noun)}. Kai wasn’t sure which fits best.`, ok:'Products picked'},
+    {k:'bd', items:D.bd||[], act:'Choose', row:bdRow,
+      t:n=>`${n} ${n===1?'task is':'tasks are'} priced per job`, d:x=>`${names(x,y=>taskName(TASKS.find(t=>t.key===y.key)))}. Your files don’t give a rate. Get a bid on each job, or set one.`, ok:'Price sources set'},
     {k:'mt', items:D.mt||[], act:'Match', row:mtRow,
       t:n=>`${n} ${n===1?'line':'lines'} from your files ${n===1?'needs':'need'} a task`,
       d:x=>{ const g=guessN(x), o=x.length-g; return `${names(x,y=>'“'+esc(y.raw)+'”')}. ${g?`Kai has a guess for ${g}`:''}${g&&o?'; ':''}${o?`${o} ${o===1?'isn’t':'aren’t'} a Kai task`:''}.`; },
@@ -147,6 +155,7 @@ function finishDecide(id){
   (D.nt||[]).filter(x=>x.res==='add').forEach(x=>{ const a=d.tasks[x.key]; a.inBook=true; a.answered=true; a.missing=null; a.labor=x.price; });
   D.rates.forEach(x=>{ const a=d.tasks[x.key]; a.answered=true; a.labor = x.res==='yours'?x.yours:x.kai; });
   D.prods.forEach(x=>{ if(x.key){ const a=d.tasks[x.key]; a.product=true; a.pick=x.res; } });
+  (D.bd||[]).forEach(x=>{ const a=d.tasks[x.key]; a.inBook=true; a.answered=true; a.missing=null; a.ov.setup = x.res==='bid'?'Bid':'Fixed'; if(x.res==='bid') a.ov.cost=x.gc; });
   D.ns.filter(x=>x.res==='ns').forEach((x,i)=>d.nonstd.push({key:'ns:d'+i, noun:'Mailbox post', verb:'Replace', dept:'Exterior', trade:'Carpentry', unit:'EA', labor:45, mat:60, from:D.src, said:`“${x.said}”`, near:x.near}));
   D.done=true; syncChk(b);
   logChange(b, `Finished review · ${decItems(D).length} decisions`, `${TASKS.length} tasks`, []);

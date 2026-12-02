@@ -73,9 +73,10 @@ syncAppApproveBtn = function(){
   _sync.apply(this, arguments);
   const btn = $('appApproveBtn'); if(!btn) return;
   const n = (window.KF && window.KF.step) || 0;
-  const stepAction = n === 10 || n === 12 || n === 13 || n === 18;
+  const K = window.KN || {};
+  const stepAction = n === K.approve || n === K.checkout || n === K.send || n === K.closeout;
   /* Review order exists once there's shopping on the job. */
-  const shopped = !!(window.KF && (window.KF.shopped || n > 6));
+  const shopped = !!(window.KF && (window.KF.shopped || (window.KN && n >= window.KN.shop)));
   if(!stepAction && !shopped){ btn.hidden = true; btn.classList.remove('is-order'); return; }
   if(!stepAction){
     btn.hidden = false; btn.disabled = false; btn.classList.add('is-order');

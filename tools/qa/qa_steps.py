@@ -1,6 +1,6 @@
 import asyncio, sys
 from playwright.async_api import async_playwright
-FILE = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/kai/dist/KaiWeb_FullFlow_Prototype.html'
+FILE = sys.argv[1] if len(sys.argv) > 1 else __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.dirname(__import__('os').path.dirname(__import__('os').path.abspath(__file__)))),'dist','KaiWeb_FullFlow_Prototype.html')
 RING = """(()=>{const docs=[document];for(const id of ['iframe','pg-pricebooks']){try{const d=document.getElementById(id).contentDocument;if(d)docs.push(d)}catch(e){}}
 for(const d of docs){const el=d.querySelector('.kf-ring');if(el)return (d===document?'shell':d.title.slice(0,20))+' :: '+el.tagName+'.'+String(el.className).slice(0,60)+' :: '+(el.textContent||'').trim().replace(/\\s+/g,' ').slice(0,50)}return 'none'})()"""
 async def main():

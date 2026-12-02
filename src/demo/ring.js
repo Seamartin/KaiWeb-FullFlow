@@ -31,29 +31,27 @@ const PBH = {
 function pbState(){ try{ const w = $('pg-pricebooks').contentWindow; return w && w.kaiSnap ? w.kaiSnap() : null; }catch(e){ return null; } }
 /* Is this step's action finished? */
 function stepDone(){
-  const n = KF.step;
-  if(n === 1 || n === 11){
-    if(n === 11 && !KF.pbOpen) return false;
-    const st = pbState(), F = PBF[n === 1 ? 'C' : 'H']; if(!st) return false;
+  const n = KF.step, onBook = n === N.setup || n === N.savebook;
+  if(onBook){
+    if(n === N.savebook && !KF.pbOpen) return false;
+    const st = pbState(), F = PBF[n === N.setup ? 'C' : 'H']; if(!st) return false;
     F.forEach((f, i) => { if(i > kfSub && f(st)) kfSub = i; });
-    if(n === 11 && kfSub >= F.length - 1 && !KF.savedBook){ KF.savedBook = true; saveKF(); }
+    if(n === N.savebook && kfSub >= F.length - 1 && !KF.savedBook){ KF.savedBook = true; saveKF(); }
     return kfSub >= F.length - 1;
   }
-  if(n === 2){ const w = panel(); try{ return w && w.eval('CRAWL.synced.size') >= 7; }catch(e){ return false; } }
-  if(n === 3) return ['jt','nm','rm','qt'].every(k => KF.review[k]);
-  if(n === 4) return !!KF.book;
-  /* (Step 4 applies the cost book from its card on the Scope tab.) */
-  if(n === 5){ const c = KF.cost['KIT-F362']; return c.src === 'Bid' && !!c.gc; }
-  if(n === 6) return KF.shopped;
-  if(n === 7) return KF.bid !== 'none';
-  if(n === 8) return KF.bid !== 'sent';
-  if(n === 9) return KF.bid === 'awarded';
-  if(n === 10) return KF.approved;
-  if(n === 12) return SUPPLIERS.every(s => KF.checkout[s.k]);
-  if(n === 13) return SENDS.every(s => KF.sent[s.n]);
-  if(n === 14) return KF.accepted;
-  if(n === 15) return KF.cshop;
-  if(n === 16) return KF.overage === 'approved' || KF.overage === 'declined';
+  if(n === N.capture){ if(!KF.book) return false; const w = panel(); try{ return w && w.eval('CRAWL.synced.size') >= 7; }catch(e){ return false; } }
+  if(n === N.review) return ['jt','nm','rm','qt'].every(k => KF.review[k]);
+  /* Shop is Quinn's file: shown as a step, nothing to do here. */
+  if(n === N.shop) return true;
+  if(n === N.bidsend) return KF.bid !== 'none';
+  if(n === N.bid) return KF.bid !== 'sent';
+  if(n === N.award) return KF.bid === 'awarded';
+  if(n === N.approve) return KF.approved;
+  if(n === N.checkout) return SUPPLIERS.every(s => KF.checkout[s.k]);
+  if(n === N.send) return SENDS.every(s => KF.sent[s.n]);
+  if(n === N.accept) return KF.accepted;
+  if(n === N.cshop) return KF.cshop;
+  if(n === N.overage) return KF.overage === 'approved' || KF.overage === 'declined';
   return false;
 }
 /* What to click next, as [document, selector]. */
@@ -62,29 +60,26 @@ function nextTarget(){
   const P = document, pd = (() => { const w = panel(); return w ? w.document : null; })();
   const menuOpen = $('tbSet').classList.contains('open');
   if(stepDone()){
-    if(n >= 18) return null;
+    if(n >= STEPS.length) return null;
     return menuOpen ? [P, `.tb-preset[data-step="${n + 1}"]`] : [P, '#tbSet .tb-set-btn'];
   }
   /* Someone else's move: point at the person who acts. */
-  const acting = n === 16 ? (KF.overage === 'requested' ? 'manager' : 'contractor') : s.role;
-  if(r !== acting && !(acting === 'manager' && r === 'admin' && n !== 11)){
+  const acting = n === N.overage ? (KF.overage === 'requested' ? 'manager' : 'contractor') : s.role;
+  if(r !== acting && !(acting === 'manager' && r === 'admin' && n !== N.savebook)){
     return $('tbRole').classList.contains('open') ? [P, `#roleMenu .tb-role-opt:nth-child(${['admin','manager','contractor'].indexOf(acting) + 1})`] : [P, '#tbRole .tb-role-btn'];
   }
-  if(KF.modal) return [P, '#kfModal ' + ({book: KF._pick ? '.kf-primary' : '.kf-pick', checkout:'.kf-sup:not(.is-done) .kf-primary'}[KF.modal] || '.kf-primary')];
-  if(n === 1 || (n === 11 && KF.pbOpen)){
+  if(KF.modal) return [P, '#kfModal ' + ({checkout:'.kf-sup:not(.is-done) .kf-primary'}[KF.modal] || '.kf-primary')];
+  if(n === N.setup || (n === N.savebook && KF.pbOpen)){
     const d = docOf('pg-pricebooks'), st = pbState(); if(!d || !st) return null;
-    const H = PBH[n === 1 ? 'C' : 'H'][kfSub + 1]; if(!H) return null;
+    const H = PBH[n === N.setup ? 'C' : 'H'][kfSub + 1]; if(!H) return null;
     try{ return [d, H(d, st)]; }catch(e){ return null; }
   }
-  if(n === 8 || (n >= 14 && n <= 16)) return [P, '#kfPage .kf-primary'];
+  if(n === N.bid || (n >= N.accept && n <= N.overage)) return [P, '#kfPage .kf-primary'];
   if(!pd) return null;
-  if(n === 2){ return [pd, '.grp-new-row.has-ai > :last-child']; }
-  if(n === 3) return [pd, '.kf-review .kf-row:not(.is-done) .kf-btn-primary'];
-  if(n === 4) return [pd, '.kf-book .kf-btn-primary'];
-  if(n === 5){ const c = KF.cost['KIT-F362']; return [pd, c.src !== 'Bid' ? '#kfSrc' : '#kfGc']; }
-  if(n === 6) return [pd, '.kf-shop .kf-btn-primary'];
-  if(n === 7 || n === 9) return [pd, '.kf-bid .kf-btn-primary'];
-  if(n === 10 || n === 12 || n === 13) return [P, '#appApproveBtn'];
+  if(n === N.capture){ return [pd, '.grp-new-row.has-ai > :last-child']; }
+  if(n === N.review) return [pd, '.kf-review .kf-row:not(.is-done) .kf-btn-primary'];
+  if(n === N.bidsend || n === N.award) return [pd, '.kf-bid .kf-btn-primary'];
+  if(n === N.approve || n === N.checkout || n === N.send) return [P, '#appApproveBtn'];
   return null;
 }
 let ringEl = null;
@@ -106,7 +101,7 @@ setInterval(ringTick, 400);
 /* ── Start ─────────────────────────────────────────────────────────── */
 publish();
 renderPresets(); renderRoleMenu();
-if(!localStorage.getItem('kai_flow')) applyStep(1);
+if(!localStorage.getItem('kai_flow2')) applyStep(1);
 else { enter(KF.step); }
 })();
 

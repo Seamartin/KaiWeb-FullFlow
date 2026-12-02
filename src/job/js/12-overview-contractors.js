@@ -493,6 +493,10 @@ function _ovIdentityHtml(P){
               naming the hands is the useful half. The role comes with
               the name — "M. Abbott" alone assumes you know who that is. */ ''}
         ${_ovField('With', _ovWhoHtml(P.with || P.waitingOn), 'ov-id-f')}
+        ${/* The cost book this job is priced from: picked by market and job
+              type, confirmed when the walkthrough came in. */ ''}
+        ${_ovField('Cost book', (() => { let b = ''; try{ b = (window.parent.KF && window.parent.KF.book) || ''; }catch(e){}
+          return b ? esc(b) + ' <span class="ov-id-ver">v1</span>' : '\u2014'; })(), 'ov-id-f ov-id-wide')}
       </div>
     </div>
   </div>`;

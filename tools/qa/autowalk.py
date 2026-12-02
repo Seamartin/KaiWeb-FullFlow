@@ -1,6 +1,6 @@
-import asyncio, sys
+import asyncio, sys, os
 from playwright.async_api import async_playwright
-FILE="/home/claude/kai/dist/KaiWeb_FullFlow_Prototype.html"
+FILE=os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),"dist","KaiWeb_FullFlow_Prototype.html")
 FIND = """(()=>{const docs=[['shell',document]];for(const id of ['iframe','pg-pricebooks']){try{const d=document.getElementById(id).contentDocument;if(d)docs.push([id,d])}catch(e){}}
 for(const [k,d] of docs){const el=d.querySelector('.kf-ring');if(el)return {where:k,tag:el.tagName,id:el.id,txt:(el.textContent||'').trim().replace(/\\s+/g,' ').slice(0,50),opts:el.tagName==='SELECT'?[...el.options].map(o=>o.text):null}}return null})()"""
 async def main():
@@ -9,6 +9,7 @@ async def main():
         pg = await b.new_page(viewport={'width':1440,'height':900})
         errs=[]; pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
         await pg.goto('file://'+FILE); await pg.wait_for_timeout(4000)
+        LAST = await pg.evaluate("KN.work")  # Do the work: the last step with a ring
         last=None; same=0
         for i in range(320):
             st = await pg.evaluate("KF.step")
@@ -24,7 +25,7 @@ async def main():
             else: same=0
             last=key
             print(f"step {st:2d} · {r['where']:13s} · {r['tag']} {r['id']} · {r['txt']}")
-            if st==17: break
+            if st==LAST: break
             fr = pg if r['where']=='shell' else await (await pg.query_selector('#'+r['where'])).content_frame()
             loc = fr.locator('.kf-ring').first
             if r['tag']=='SELECT':

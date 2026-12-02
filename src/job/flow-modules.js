@@ -95,7 +95,7 @@
   function reviewHtml(k){
     const R = k.review || {}, left = REVIEW.filter(r => !R[r.k]).length;
     return `<div class="kf-card kf-review">
-      <div class="kf-hd"><span class="kf-t">Needs review · ${left}</span>${left ? '<span class="kf-k">Before costs</span>' : '<span class="kf-done">Review done</span>'}</div>
+      <div class="kf-hd"><span class="kf-t">Needs review · ${left}</span>${left ? '<span class="kf-k">Before you send it</span>' : '<span class="kf-done">Review done</span>'}</div>
       <div class="kf-rows">${REVIEW.map(r => {
         const done = R[r.k];
         return `<div class="kf-row${done ? ' is-done' : ''}${r.miss ? ' is-miss' : ''}" data-rv="${r.k}">
@@ -106,17 +106,19 @@
         </div>`; }).join('')}</div>
     </div>`;
   }
-  /* ── Step 4 · cost book for this job ─────────────────────────────── */
+  /* ── The cost book this job is priced from (confirmed when the walkthrough came in) ── */
   function bookHtml(k){
+    if(k.book === 'Kai cost book') return `<div class="kf-card is-quiet kf-bookline"><span class="kf-k">Cost book</span>
+      <span class="kf-sub" style="flex:1"><b style="color:var(--ink);font-weight:500">Kai cost book</b> · Nationwide. No prices: enter them on each task.</span></div>`;
     if(k.book) return `<div class="kf-card is-quiet kf-bookline"><span class="kf-k">Cost book</span>
-      <span class="kf-sub" style="flex:1"><b style="color:var(--ink);font-weight:500">${E(k.book)}</b> · v1. Costs and products come from it; anything it doesn’t cover is entered on the task.</span></div>`;
+      <span class="kf-sub" style="flex:1"><b style="color:var(--ink);font-weight:500">${E(k.book)}</b> · v1. Each task’s price, labor, contractor and default products come from it. Change any of them on the task.</span></div>`;
     return `<div class="kf-card kf-book">
       <div class="kf-hd"><span class="kf-t">Cost book</span><span class="kf-k">Matches this job</span></div>
       <div class="kf-sub"><b style="color:var(--ink);font-weight:500">Wilmington · Acquisition</b> · v1 · your cost book for this market and job type. Applying it fills in costs and products; anything it doesn’t cover you enter on the task.</div>
       <div style="margin-top:14px;display:flex;gap:8px"><button class="kf-btn kf-btn-primary" onclick="kfA('applybook')">Apply cost book</button></div>
     </div>`;
   }
-  /* ── Steps 5, 7, 9 · cost setup and the bid ──────────────────────── */
+  /* ── Cost setup and the bid ──────────────────────── */
   const SRC = ['Fixed price', 'Fixed material budget', 'Allowance at cost', 'Bid', 'Document'];
   const CREW = ['Apex Carpentry', 'FloorWorks', 'Stone Bros', 'BrightElectric'];
   function costHtml(k, t){
@@ -128,7 +130,7 @@
     const amtLbl = c.src === 'Allowance at cost' ? 'Allowance' : c.src === 'Fixed material budget' ? 'Material budget' : c.src === 'Fixed price' ? 'Price' : '';
     const bid = c.src === 'Bid' ? bidHtml(k, t, c) : '';
     return `<div class="kf-card kf-cost">
-      <div class="kf-hd"><span class="kf-t">Cost setup</span><span class="kf-k">${k.book ? 'From ' + E(k.book) + ' · this job' : 'This job'}</span></div>
+      <div class="kf-hd"><span class="kf-t">Cost setup</span><span class="kf-k">${k.ovr && k.ovr[t.code] ? 'Changed from the book' : k.book ? 'From ' + E(k.book) : 'This job'}</span></div>
       <div class="kf-grid">
         <label class="kf-f kf-span2"><span class="kf-k">Price source</span>${sel('kfSrc', 'src', SRC, 'Not set')}</label>
         <label class="kf-f"><span class="kf-k">${amtLbl || 'Amount'}</span>${amtLbl && edit
@@ -154,13 +156,12 @@
       <button class="kf-btn kf-btn-primary" onclick="kfA('award')">Award</button></div>`;
     return `<div class="kf-bid"><span class="kf-main"><b>Awarded to ${E(c.gc)} · $3,950.00</b><span>Price and dates filled from the bid: Dec 16 – Dec 17.</span></span><span class="kf-done">Awarded</span></div>`;
   }
-  /* ── Step 6 · Shop ───────────────────────────────────────────────── */
+  /* ── Shop ───────────────────────────────────────────────── */
   function shopHtml(k){
     return `<div class="kf-shop">
       <span class="kf-k">Shop</span>
       <span class="kf-t">Quinn’s file</span>
-      <span class="kf-sub">Shop lives in Quinn’s file. Kai recommends products that fit ${k.book ? 'the cost book' : 'the mood board'} and each task’s allowance.</span>
-      ${k.step === 6 ? (k.shopped ? '<span class="kf-done">Products picked</span>' : `<button class="kf-btn kf-btn-primary" onclick="kfA('shopped')">Products picked</button>`) : ''}
+      <span class="kf-sub">Shop lives in Quinn’s file. Products start from the cost book’s defaults; the manager can swap them, or shop from a mood board instead.</span>
     </div>`;
   }
 

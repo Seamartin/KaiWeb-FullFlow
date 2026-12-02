@@ -21,7 +21,7 @@ One HTML file that walks the whole "Shop with Kai" journey end to end, for demos
   - Every new org starts with one Kai cost book: all tasks, no prices, no labor. Market is **Nationwide** by default.
   - Markets can be Nationwide, a region (Northeast, Southeast, Midwest, Southwest, Northwest; placeholder list) or a city.
   - The admin opens the Kai cost book, uploads their files into it, sets the market and job type, and renames it. In the demo it becomes **Wilmington · Acquisition**. Prices come from their files.
-  - No cost book is created mid-job. On the job, step 4 applies the book. There's no package or mood-board picker.
+  - No cost book is created mid-job, and there's no separate "apply" step: the book is confirmed when the walkthrough arrives (step 2).
   - At the end, after the scope is approved, a prompt offers to update the cost book or save the job's prices as a new one.
 - **Pricing tab:** exists only in the cost book. Per-task cost setup lives in the task detail on the job.
 - **Three separate reviews — never merge them:**
@@ -39,28 +39,28 @@ One HTML file that walks the whole "Shop with Kai" journey end to end, for demos
   - Step 17 of the original flow (scope changes after sending).
 - **Blank Kai cost book:** no "Needs your attention" list. Its setup checklist shows nothing as Ready (Shop and Non-standard included).
 
-## The 18 demo steps
+## The 16 demo steps
 
-1. Make the Kai cost book yours (Admin)
-2. Walkthrough comes in
-3. Review the scope
-4. Apply the cost book
-5. Set costs per task
-6. Shop
-7. Send bid request
-8. Respond to the bid (Contractor)
-9. Award the bid
-10. Approve the scope
-11. Update the cost book
-12. Check out
-13. Send to contractors
-14. Accept the terms (Contractor)
-15. Shop the allowance (Contractor)
-16. Approve the overage
-17. Do the work
-18. Close out
+1. Make the Kai cost book yours (Admin): upload files, then one Review covers contractors per trade, default products, which task is Bid (countertops → Stone Bros), task matches and price conflicts; then Publish.
+2. Walkthrough comes in: a modal confirms the cost book (Wilmington · Acquisition, matched by market + job type) before the suggestions, so they arrive priced.
+3. Review & edit the scope: the review list, the cost book line, and per-task Cost setup prefilled from the book. A task changed on the job shows "Changed from the book".
+4. Shop: Quinn's file. Shown as a step and skipped. Products start from the book's defaults; shopping from a mood board comes later.
+5. Send bid request
+6. Respond to the bid (Contractor)
+7. Award the bid
+8. Approve the scope
+9. Update the cost book (modal right after approval, then the book's update review)
+10. Check out
+11. Send to contractors
+12. Accept the terms (Contractor)
+13. Shop the allowance (Contractor)
+14. Approve the overage
+15. Do the work
+16. Close out
 
-Steps 2–9 and 12–17 are Manager unless marked. The ring-following test runs through to step 17.
+The ring-following test runs through to step 15. In code, steps are referred to by id (`N.award`, `KN.shop`), not number.
+
+**Where the cost book attaches:** at job creation, automatically, by market + job type (outside this prototype). No book for the market → the Kai cost book (no prices); more than one → asked once at job creation. The job's Overview shows the cost book next to Market.
 
 ## Navigation (decided)
 
