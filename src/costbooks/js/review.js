@@ -131,38 +131,59 @@ function renderDecide(b,V){
       <button class="${done?'link':'btn-s'} rx-go" type="button" onclick="decOpenSec('${g.k}')">${isOpen?'Close':done?'Change':g.act}</button></div>
       ${isOpen?`<div class="rx-body">${g.top?g.top(l):''}${g.items.map(g.row).join('')}</div>`:''}`; };
   const info=upd?'':`<div class="rx-row is-info"><span class="rx-b">i</span><div class="rx-m"><b>${inB.length} Kai tasks in the book</b><span>${D.priced!=null?`${D.priced} priced from ${esc(D.src||'your files')}. The rest have no price until you set one in Pricing. `:''}Product prices from ${esc(b.sup||'Home Depot')}.</span></div></div>`;
-  const okOpen=D.open==='ok';
-  const okInfo=R?`<div class="rx-row is-info${okOpen?' is-open':''}" data-k="ok"><span class="rx-b">i</span><div class="rx-m"><b>${R.ok.length} lines matched to Kai tasks</b><span>Kai was sure about these. Spot-check any you like.</span></div><button class="btn-s rx-go" type="button" onclick="decOpenSec('ok')">${okOpen?'Close':'View'}</button></div>
+  const okOpen=!!D.okOpen;
+  const okInfo=R?`<div class="rx-row is-info${okOpen?' is-open':''}" data-k="ok"><span class="rx-b">i</span><div class="rx-m"><b>${R.ok.length} lines matched to Kai tasks</b><span>Kai was sure about these. Spot-check any you like.</span></div><button class="btn-s rx-go" type="button" onclick="decOk()">${okOpen?'Close':'View'}</button></div>
     ${okOpen?`<div class="rx-body"><div class="rv-ok"><div class="rv-ok-h"><span>What the file says</span><span>Matched to</span><span>Rate</span><span>From</span><span></span></div>
       ${R.ok.slice(0,40).map(x=>{ const t=TASKS.find(y=>y.key===x.key); return `<div class="rv-ok-r"><span>“${esc(x.raw)}”</span><span>${esc(taskName(t))}<i>${esc(t.n.dept)}</i></span><span>${fmt(x.price)} /${x.unit}</span><span class="muted">${esc(FL(x.f).name)}</span>
         <span><button class="link" type="button" onclick="pickRematch('${b.id}','${x.id}')">Change</button></span></div>`; }).join('')}
       ${R.ok.length>40?`<div class="rv-more">Showing 40 of ${R.ok.length}. All of them are on the Pricing tab once review is done.</div>`:''}</div></div>`:''}`:'';
-  /* A section opens as cards: one decision at a time, with how many are decided. */
-  const fg = D.open && D.open!=='ok' ? G.find(g=>g.k===D.open) : null;
-  if(fg){
-    const its=fg.items, n=its.length, dn=its.filter(x=>x.res!=null).length;
-    if(D.cur==null || D.cur>=n) D.cur=Math.max(0, its.findIndex(x=>x.res==null));
-    const x=its[D.cur], gi=G.indexOf(fg);
-    V.innerHTML=`<div class="ov dc-fx">
-      <nav class="dc-fx-nav"><button class="link" type="button" onclick="decBack()">← All of Review</button><span>Section ${gi+1} of ${G.length}</span></nav>
-      <header class="dc-fx-hd"><h2>${fg.t(n)}</h2>
-        <div class="dc-fx-prog"><div class="bar"><i style="width:${Math.round(dn/n*100)}%"></i></div><span>${dn} of ${n} decided</span></div></header>
-      ${fg.top?fg.top(left(fg)):''}
-      <div class="rx-body dc-card"><div class="dc-card-k">Decision ${D.cur+1} of ${n}</div>${fg.row(x)}</div>
-      <div class="dc-fx-ft"><button class="btn-s" type="button" ${D.cur===0?'disabled':''} onclick="decGo(-1)">‹ Previous</button>
-        <span class="dc-dots">${its.map((y,i)=>`<button type="button" aria-label="Decision ${i+1}" class="${y.res!=null?'is-done':''}${i===D.cur?' is-on':''}" onclick="decGo(${i},true)"></button>`).join('')}</span>
-        <button class="btn-s" type="button" ${D.cur===n-1?'disabled':''} onclick="decGo(1)">Next ›</button></div>
-    </div>`;
+  /* Review is a run of cards. A bar across the top shows every decision,
+     split into its sections; the current section is highlighted, and hovering
+     a section says what's in it. Below the card: what's left in this section. */
+  const lbl=x=>x.t||x.noun||(x.raw&&'“'+x.raw+'”')||(x.key&&taskName(TASKS.find(t=>t.key===x.key)))||(x.sug&&taskName(tk(...x.sug)))||(x.said&&'“'+x.said+'”')||'';
+  const total=G.reduce((a,g)=>a+g.items.length,0), decided=G.reduce((a,g)=>a+g.items.filter(x=>x.res!=null).length,0);
+  setTimeout(()=>{ const tn=document.querySelector(`[onclick*="'decide'"] .wmode-n`); if(tn) tn.textContent=total-decided; },0);
+  if(!D.open || !G.some(g=>g.k===D.open)){ const f=G.find(g=>left(g).length); D.open=f?f.k:null; D.cur=null; }
+  const fg=G.find(g=>g.k===D.open);
+  let x=null, n=0, dn=0;
+  if(fg){ n=fg.items.length; dn=fg.items.filter(y=>y.res!=null).length; if(D.cur==null||D.cur>=n) D.cur=Math.max(0, fg.items.findIndex(y=>y.res==null)); x=fg.items[D.cur]; }
+  const nm=g=>DEC_NM[g.k]||g.k;
+  const segs=G.map(g=>{ const gn=g.items.length, gd=g.items.filter(y=>y.res!=null).length, ls=g.items.slice(0,6).map(lbl).join(', ')+(gn>6?` and ${gn-6} more`:'');
+    return `<button type="button" class="rv-seg${g.k===D.open?' is-on':''}${gd===gn?' is-done':''}" style="flex:${Math.max(gn,3)}" onclick="decOpenSec('${g.k}')" aria-label="${nm(g)}: ${gd} of ${gn} decided">
+      <span class="rv-seg-n">${nm(g)}</span><span class="rv-seg-b"><i style="width:${Math.round(gd/gn*100)}%"></i></span>
+      <span class="rv-tip"><b>${nm(g)} · ${gn} ${gn===1?'decision':'decisions'}</b><span>${g.t(gn)}</span><em>${esc(ls)}</em><i>${gd} of ${gn} decided</i></span></button>`; }).join('');
+  const bar=`<div class="rv-bar">
+    <div class="rv-bar-l">${total-decided
+      ? `<b class="rv-left">${total-decided} ${total-decided===1?'decision':'decisions'} left</b><span>${fg?`${nm(fg)} · ${lbl(x)}`:''}</span>`
+      : `<b class="rv-left is-done">Every decision is made</b><span>Finish review to open the book.</span>`}</div>
+    <div class="rv-bar-r"><div class="rv-bar-n"><b>${decided} of ${total}</b> decided</div><div class="rv-segs">${segs}</div></div></div>`;
+  const later=`<div class="rv-later"><span class="rv-later-h">Kai already did</span><div class="rx">${info}${okInfo}</div></div>`;
+  if(!fg){
+    V.innerHTML=`${bar}<div class="ov dc-fx"><div class="rx-body dc-card dc-done"><div class="dc-card-k">Review</div>
+      <div class="dc-r"><span class="dc-n">Every decision is made</span><span class="dc-q">${total} decisions across ${G.length} sections. Finish review to open the book; you can change any of them later.</span>
+      <span class="dc-a"><button class="btn-s is-ink" type="button" onclick="finishDecide('${b.id}')">Finish review</button></span></div></div>${later}</div>`;
     return;
   }
-  V.innerHTML=`<div class="ov">
-    <header class="art-sec-hdr"><div class="art-sec-hdr-l"><h2 class="art-sec-title">Review</h2>
-      <p class="art-sec-desc">${upd?`What ${esc(D.src)} would change in this book. Your picks go into ${esc(b.draft)}; open scopes keep ${esc(b.live||'v1')} until they choose.`:`Kai set up the book${D.src?` from ${esc(D.src)}`:''}. Here’s what needs you before it’s ready. Everything else you can change later.`}</p></div>
-      <div class="rv-prog"><div class="rv-prog-l"><b>${G.filter(g=>!left(g).length).length} of ${G.length} done</b></div><div class="bar${open?' is-build':' is-done'}"><i style="width:${Math.round(G.filter(g=>!left(g).length).length/Math.max(1,G.length)*100)}%"></i></div></div></header>
-    <div class="rx">${G.map(rowHtml).join('')}${info}${okInfo}</div>
-  </div>`;
+  const gl=left(fg).length;
+  V.innerHTML=`${bar}<div class="ov dc-fx">
+      <header class="dc-fx-hd"><span class="dc-card-k">${nm(fg)} · decision ${D.cur+1} of ${n}</span><h2>${fg.t(n)}</h2></header>
+      ${fg.top?fg.top(left(fg)):''}
+      <div class="rx-body dc-card">${fg.row(x)}</div>
+      <div class="dc-fx-ft"><button class="btn-s" type="button" ${D.cur===0?'disabled':''} onclick="decGo(-1)">‹ Previous</button>
+        <span class="dc-sec-left">${gl?`<b>${gl} of ${n}</b> left in ${nm(fg)}`:`${nm(fg)} done`}${x.res==null&&total-decided>1?` · <button class="link" type="button" onclick="decSkip()">Skip for now</button>`:''}</span>
+        <button class="btn-s" type="button" ${D.cur===n-1?'disabled':''} onclick="decGo(1)">Next ›</button></div>
+      ${later}
+    </div>`;
 }
-function decOpenSec(k){ const b=BOOKS.find(x=>x.id===L.book); b.dec.open = b.dec.open===k?null:k; b.dec.cur=null; renderBook(); if(b.dec.open && k!=='ok'){ const v=document.getElementById('vBook'); if(v) v.scrollTop=0; return; }
+const DEC_NM={co:'Contractors',prods:'Products',bd:'Price sources',bg:'Budgets',mt:'Task matches',rc:'Price conflicts',ns:'Non-standard',rates:'Rates',cf:'Price conflicts',nt:'New tasks'};
+/* Skip: the next open decision in this section, then the next section. */
+function decSkip(){ const b=BOOKS.find(x=>x.id===L.book), D=b.dec, its=D[D.open]||[], n=its.length;
+  for(let k=1;k<n;k++){ const i=(D.cur+k)%n; if(its[i].res==null){ D.cur=i; return renderBook(); } }
+  const order=['nt','cf','co','rates','prods','bd','bg','mt','rc','ns'], at=order.indexOf(D.open);
+  const nx=[...order.slice(at+1),...order.slice(0,at)].find(k=>Array.isArray(D[k])&&D[k].some(y=>y.res==null));
+  if(nx){ D.open=nx; D.cur=null; } renderBook(); }
+function decOk(){ const b=BOOKS.find(x=>x.id===L.book); b.dec.okOpen=!b.dec.okOpen; renderBook(); }
+function decOpenSec(k){ const b=BOOKS.find(x=>x.id===L.book); b.dec.open = k; b.dec.cur=null; renderBook(); if(b.dec.open && k!=='ok'){ const v=document.getElementById('vBook'); if(v) v.scrollTop=0; return; }
   const el=document.querySelector(`.rx-row[data-k="${k}"]`); if(el && b.dec.open) el.scrollIntoView({block:'start',behavior:'smooth'}); }
 function decSet(id,v){ const b=BOOKS.find(x=>x.id===L.book), D=b.dec, x=decItems(D).find(y=>y.id===id); x.res=v; markEditedQuiet(b);
   if(v!=null) decAdvance(D);
@@ -215,7 +236,7 @@ function decAdvance(D){
   const its=D.open&&Array.isArray(D[D.open])?D[D.open]:null; if(!its) return;
   if(!its.some(y=>y.res==null)){
     /* Section finished: straight into the next one with decisions left, or back to Review when none are. */
-    const NM={co:'Contractors',prods:'Products',bd:'Price sources',bg:'Budgets',mt:'Task matches',rc:'Prices',ns:'Non-standard',rates:'Rates',cf:'Prices',nt:'New tasks'};
+    const NM=DEC_NM;
     const was=D.open, nx=['nt','cf','co','rates','prods','bd','bg','mt','rc','ns'].find(k=>Array.isArray(D[k])&&D[k].some(y=>y.res==null));
     D.open=nx||null; D.cur=null;
     setTimeout(()=>toast(`${NM[was]||'Section'} done${nx?' · next: '+(NM[nx]||''):''}`),0); return; }
