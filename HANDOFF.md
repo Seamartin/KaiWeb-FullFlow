@@ -40,7 +40,7 @@ One HTML file that walks the whole "Shop with Kai" journey end to end, for demos
   - Step 17 of the original flow (scope changes after sending).
 - **Blank Kai cost book:** no "Needs your attention" list. Its setup checklist shows nothing as Ready (Shop and Non-standard included).
 
-## The 15 demo steps
+## The 14 demo steps
 
 1. Make the Kai cost book yours (Admin): upload files, then one Review covers contractors per trade, default products, which task is Bid (countertops → Stone Bros), task matches and price conflicts; then Publish.
 2. Walkthrough comes in: a modal confirms the cost book (Wilmington · Acquisition, matched by market + job type) before the suggestions, so they arrive priced.
@@ -49,18 +49,17 @@ One HTML file that walks the whole "Shop with Kai" journey end to end, for demos
 5. Send bid request: the task shows only a Bid card (no cost fields on the job).
 6. Respond to the bid (Contractor): web page on the grid background; who's asking (name, role, email, phone); walkthrough video, photo and floor plan; labor + material left blank for the contractor (no org-picked product); the task's budget is shown above them; upload the bid file.
 7. Approve the bid: Approve or Decline (then send to another contractor). The bid file opens in Documents under "Bids".
-8. Shop the allowance (Contractor; they're the ones buying): Quinn's file placeholder + Done shopping.
-9. Approve the scope: the index's pattern — Approve on the JOB row in the navigator (or per group/task), then the toolbar's Approve scope.
-10. Send to contractors
-11. Update the cost book: opens the approved scope so the manager can look it over; Save as cost book then offers Update or Save as new.
-12. Accept the terms (Contractor)
-13. Check out
-14. Do the work
-15. Close out
+8. Approve the scope: the index's pattern — Approve on the JOB row in the navigator (or per group/task), then the toolbar's Approve scope.
+9. Send to contractors
+10. Update the cost book: opens the approved scope so the manager can look it over; Save as cost book then offers Update or Save as new.
+11. Accept the terms (Contractor)
+12. Shop the allowance & check out (Contractor; they're the ones buying): Quinn's file placeholder + Check out.
+13. Do the work
+14. Close out
 
 Approve the overage was removed (shopping, overage included, is Quinn's file).
 
-The ring-following test runs through to step 14 (Do the work). In code, steps are referred to by id (`N.award`, `KN.shop`), not number.
+The ring-following test runs through to step 13 (Do the work). In code, steps are referred to by id (`N.award`, `KN.shop`), not number.
 
 **Where the cost book attaches:** at job creation, automatically, by market + job type (outside this prototype). No book for the market → the Kai cost book (no market, no prices); more than one → asked once at job creation. The job's Overview shows the cost book next to Market; it isn't repeated on the Scope tab.
 

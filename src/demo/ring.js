@@ -52,7 +52,6 @@ function stepDone(){
   if(n === N.bid) return KF.bid !== 'sent';
   if(n === N.award) return KF.bid === 'awarded';
   if(n === N.approve) return KF.approved;
-  if(n === N.checkout) return SUPPLIERS.every(s => KF.checkout[s.k]);
   if(n === N.send) return SENDS.every(s => KF.sent[s.n]);
   if(n === N.accept) return KF.accepted;
   if(n === N.cshop) return KF.cshop;
@@ -85,7 +84,7 @@ function nextTarget(){
   if(n === N.bidsend || n === N.award) return [pd, '.kf-bid .kf-btn-primary'];
   /* Approve the scope the index's way: Approve on the JOB row (every task), then the toolbar's Approve scope. */
   if(n === N.approve && !KF.approved && !(window.__KAI_DECISION || {}).ready) return [pd, '.sb-hdr.is-selscope .ap-ctrl.is-approve, .ap-confirm .is-approve, [class*="ap-"][class*="confirm"] button'];
-  if(n === N.approve || n === N.checkout || n === N.send) return [P, '#appApproveBtn'];
+  if(n === N.approve || n === N.send) return [P, '#appApproveBtn'];
   return null;
 }
 let ringEl = null;
