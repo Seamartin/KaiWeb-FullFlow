@@ -74,7 +74,7 @@ function renderDecide(b,V){
       return revDone(l, `“${esc(l.raw)}”`, l.res.how==='match'?`Matched to ${esc(taskName(t))}${l.res.price!=null?` · ${fmt(l.res.price)} /${esc(t.n.unit)}`:''}`:l.res.how==='ns'?'Added as a non-standard task':'Left out of the cost book'); }
     if(l.type==='look'){ const t=tk(...l.sug);
       return `<div class="dc-r is-mt" id="row-${l.id}"><span class="dc-n">${lineN(l)}</span>
-        <span class="dc-q"><span class="dc-guess">${l.pick&&l.pick!==t.key?'Your pick':'Kai’s guess'} <b>${esc(taskName(TASKS.find(x=>x.key===(l.pick||t.key))))}</b> <button class="link" type="button" onclick="pickFor('${b.id}','${l.id}')">Change</button></span>${esc(l.why)}${l.alts.length?` Could also be ${l.alts.map(a=>`<button class="link" type="button" onclick="revLine('${b.id}','${l.id}').pick='${tk(...a).key}';renderBook()">${esc(taskName(tk(...a)))}</button>`).join(' or ')}.`:''}</span>
+        <span class="dc-q"><span class="dc-guess">${l.pick&&l.pick!==t.key?'Your pick':'Kai’s guess'} <b>${esc(taskName(TASKS.find(x=>x.key===(l.pick||t.key))))}</b> <button class="link" type="button" onclick="pickFor('${b.id}','${l.id}')">Search tasks</button></span>${esc(l.why)}${l.alts.length?` Could also be ${l.alts.map(a=>`<button class="link" type="button" onclick="revLine('${b.id}','${l.id}').pick='${tk(...a).key}';renderBook()">${esc(taskName(tk(...a)))}</button>`).join(' or ')}.`:''}</span>
         <span class="dc-a"><button class="btn-s is-ink" type="button" onclick="revMatch('${b.id}','${l.id}')">Use this match</button><button class="btn-s" type="button" onclick="revNS('${b.id}','${l.id}')">Non-standard</button><button class="rv-q" type="button" onclick="revSkip('${b.id}','${l.id}')">Leave out</button></span></div>`; }
     if(l.type==='unit'){ const t=tk(...l.sug);
       return `<div class="dc-r is-mt" id="row-${l.id}"><span class="dc-n">${lineN(l)}</span>
@@ -135,7 +135,7 @@ function renderDecide(b,V){
   const okInfo=R?`<div class="rx-row is-info${okOpen?' is-open':''}" data-k="ok"><span class="rx-b">i</span><div class="rx-m"><b>${R.ok.length} lines matched to Kai tasks</b><span>Kai was sure about these. Spot-check any you like.</span></div><button class="btn-s rx-go" type="button" onclick="decOk()">${okOpen?'Close':'View'}</button></div>
     ${okOpen?`<div class="rx-body"><div class="rv-ok"><div class="rv-ok-h"><span>What the file says</span><span>Matched to</span><span>Rate</span><span>From</span><span></span></div>
       ${R.ok.slice(0,40).map(x=>{ const t=TASKS.find(y=>y.key===x.key); return `<div class="rv-ok-r"><span>“${esc(x.raw)}”</span><span>${esc(taskName(t))}<i>${esc(t.n.dept)}</i></span><span>${fmt(x.price)} /${x.unit}</span><span class="muted">${esc(FL(x.f).name)}</span>
-        <span><button class="link" type="button" onclick="pickRematch('${b.id}','${x.id}')">Change</button></span></div>`; }).join('')}
+        <span><button class="link" type="button" onclick="pickRematch('${b.id}','${x.id}')">Search tasks</button></span></div>`; }).join('')}
       ${R.ok.length>40?`<div class="rv-more">Showing 40 of ${R.ok.length}. All of them are on the Pricing tab once review is done.</div>`:''}</div></div>`:''}`:'';
   /* Review is a run of cards. A bar across the top shows every decision,
      split into its sections; the current section is highlighted, and hovering
