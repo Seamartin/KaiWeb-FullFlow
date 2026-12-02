@@ -1,0 +1,140 @@
+<style>
+/* Pricebooks + Markets pages: full-region hosts over the app shell, under the demo bar.
+   Each page runs in its own srcdoc iframe so its styles can't collide with the project's. */
+.kpage{position:absolute;inset:0;z-index:400;width:100%;height:100%;border:0;display:block;background:#FFFDF8}
+.kpage[hidden]{display:none}
+</style>
+<style>
+/* ── Nav: tabs in the black bar ── */
+.app-toolbar #stages, .app-toolbar .app-notif{display:none!important}
+.ktabs{flex:1;display:flex;align-items:stretch;justify-content:center;gap:26px;height:100%;min-width:0;align-self:stretch}
+.ktab{position:relative;display:flex;align-items:center;gap:8px;border-bottom:3px solid transparent;padding-top:3px}
+.ktab.on{border-bottom-color:var(--accent,#FDFF86)}
+.ktab-l{background:none;border:0;padding:0;cursor:pointer;font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.62);white-space:nowrap}
+.ktab-l:hover,.ktab.on .ktab-l{color:#fff}
+.ktab-box{width:15px;height:15px;padding:0;border:1.5px solid rgba(255,255,255,.45);background:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.ktab-box:hover{border-color:#fff}
+.ktab-box.on{background:#fff;border-color:#fff}
+.ktab-box.is-lock{cursor:default}
+.ktab-box svg{width:10px;height:10px;fill:none;stroke:var(--ink,#1A1A1A);stroke-width:2}
+.ktab-c{width:18px;height:18px;padding:0;border:0;background:none;cursor:pointer;color:rgba(255,255,255,.7);display:inline-flex;align-items:center;justify-content:center}
+.ktab-c svg{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:1.5}
+.ktab-c.open svg{transform:rotate(180deg)}
+.ktab-menu{position:absolute;top:100%;left:0;margin-top:3px;z-index:950;min-width:200px;background:#fff;border:1px solid var(--stroke,#DDD6C8);box-shadow:0 10px 26px rgba(26,26,26,.18);padding:6px}
+.ktab-mh{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--t3,#8A8470);padding:8px 10px 4px}
+.ktab-mo{display:block;width:100%;text-align:left;background:none;border:0;padding:8px 10px;font-family:var(--body);font-size:13px;color:var(--ink,#1A1A1A);cursor:pointer}
+.ktab-mo:hover,.ktab-mo.on{background:var(--sunken,#F4F0E6)}
+.ktab-mo.on{font-weight:500}
+.ktb-extra{display:flex;align-items:center;gap:10px;margin-right:10px}
+.ktb-turn{height:36px;padding:0 18px;border:1.5px solid var(--accent,#FDFF86);border-radius:999px;background:none;color:var(--accent,#FDFF86);font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;cursor:default;white-space:nowrap}
+.ktb-hand{height:36px;padding:0 18px;border:1px solid rgba(255,255,255,.55);background:none;color:#fff;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;cursor:default;white-space:nowrap}
+#appApproveBtn.is-order{display:inline-flex;align-items:center;gap:10px;cursor:default}
+#appApproveBtn.is-order svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linejoin:round}
+/* Narrow screens: each tab stacks, its box above its name, so the row fits. */
+.ktabs{min-width:0}
+@media (max-width:1480px){
+  .ktabs{gap:16px}
+  .ktab{flex-direction:column;justify-content:center;gap:5px;padding-top:4px}
+  .ktab-box{order:-1;width:13px;height:13px}
+  .ktab-l{font-size:9.5px}
+  .ktb-turn,.ktb-hand{padding:0 12px}
+  .ktb-extra{gap:8px;margin-right:8px}
+}
+@media (max-width:1180px){
+  .ktabs{gap:12px}
+  .ktab-l{font-size:9px;letter-spacing:.05em}
+}
+</style>
+<style>
+/* ── Full-flow demo: Demo nav step button ── */
+#tbSet .tb-set-btn{display:inline-flex;align-items:center;gap:9px;max-width:560px}
+#tbSet .tb-set-btn .kf-stepn{flex:none;min-width:18px;height:18px;padding:0 4px;display:inline-flex;align-items:center;justify-content:center;background:var(--accent,#FDFF86);color:var(--ink,#1A1A1A);font-size:10px}
+#tbSet .tb-set-btn .kf-stepl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-transform:none;letter-spacing:0;font-family:var(--body,inherit);font-size:12px;font-weight:500}
+#tbSet .tb-set-btn svg{width:10px;height:10px;flex:none}
+#setMenu{min-width:440px}
+#setMenu .tb-set-foot{display:flex;gap:8px}
+/* The Demo nav's menus open over the pages and modals below it. */
+header.tb{z-index:900}
+/* ── Modals and pages over the app (below the Demo nav) ── */
+.kf-modal{position:absolute;inset:0;z-index:600;background:rgba(26,26,26,.42);display:flex;align-items:flex-start;justify-content:center;padding:64px 24px;overflow:auto}
+.kf-modal[hidden],.kf-page[hidden]{display:none}
+.kf-m{position:relative;width:520px;max-width:100%;background:var(--white,#fff);border:1px solid var(--ink,#1A1A1A);padding:26px 28px 22px;font-family:var(--body);color:var(--ink,#1A1A1A);box-shadow:0 18px 50px rgba(26,26,26,.25)}
+.kf-m.is-wide{width:680px}
+.kf-m h2,.kf-pg h2{margin:4px 0 8px;font-family:var(--display);font-size:22px;font-weight:700;letter-spacing:-.01em}
+.kf-m p,.kf-pg p{margin:0 0 14px;font-size:13.5px;line-height:1.5;color:var(--t2,#5C5750)}
+.kf-m-eb,.kf-m-k{display:block;font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--t3,#8A8470)}
+.kf-m-k{margin:16px 0 8px}
+.kf-m-p{margin:0!important;color:var(--ink,#1A1A1A)!important}
+.kf-x{position:absolute;right:14px;top:14px;width:30px;height:30px;border:0;background:none;cursor:pointer}
+.kf-x svg{width:14px;height:14px;stroke:var(--ink,#1A1A1A);stroke-width:1.5;fill:none}
+.kf-b{height:36px;padding:0 16px;border:1px solid var(--ink,#1A1A1A);background:var(--white,#fff);color:var(--ink,#1A1A1A);font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
+.kf-b:hover{background:var(--sunken,#F4F0E6)}
+.kf-b.kf-primary{background:var(--ink,#1A1A1A);color:var(--white,#fff)}
+.kf-b:disabled{opacity:.4;cursor:not-allowed}
+.kf-m-ft{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:22px}
+.kf-m-note{margin-top:14px;padding:10px 12px;background:var(--sunken,#F4F0E6);font-size:12.5px;color:var(--t2,#5C5750);line-height:1.45}
+.kf-opt{display:flex;align-items:center;gap:12px;width:100%;margin-bottom:8px;padding:12px 14px;border:1px solid var(--stroke,#DDD6C8);background:var(--white,#fff);text-align:left;cursor:pointer;font:inherit;color:inherit}
+.kf-opt.is-off{cursor:default;background:var(--sunken,#F4F0E6)}
+.kf-opt.on{border-color:var(--ink,#1A1A1A);background:#FDFDD6}
+.kf-opt-m{flex:1;min-width:0}
+.kf-opt-m b{display:block;font-weight:500;font-size:14px}
+.kf-opt-m span{display:block;font-size:12.5px;color:var(--t2,#5C5750);margin-top:2px}
+.kf-tb{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+.kf-tb th{text-align:left;font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--t3,#8A8470);padding:8px 10px;border-bottom:1px solid var(--ink,#1A1A1A)}
+.kf-tb td{padding:11px 10px;border-bottom:1px solid var(--stroke,#DDD6C8);vertical-align:middle}
+.kf-tb td b{font-weight:500}
+.kf-cks{display:flex;flex-direction:column;gap:7px;font-size:13.5px}
+.kf-cks input{accent-color:#1A1A1A;margin-right:6px}
+.kf-m-sum{display:flex;justify-content:space-between;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--stroke,#DDD6C8);font-size:13.5px}
+.kf-m-sum b{font-family:var(--mono);font-size:14px}
+.kf-m-sum.is-over b,.kf-m-sum.is-over span{color:var(--error,#C0443A)}
+.kf-sup{border:1px solid var(--stroke,#DDD6C8);padding:12px 14px;margin-top:10px;background:var(--white,#fff)}
+.kf-sup.is-done{background:var(--sunken,#F4F0E6)}
+.kf-sup-hd{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.kf-sup-hd b{flex:1;font-weight:500;font-size:14.5px}
+.kf-sub2{font-size:12.5px;color:var(--t2,#5C5750)}
+.kf-ln{display:grid;grid-template-columns:1fr 120px 120px;gap:12px;padding:6px 0;font-size:13px;border-top:1px solid var(--stroke,#DDD6C8)}
+.kf-ln span:last-child{text-align:right;font-family:var(--mono);font-size:12.5px}
+.kf-ln1{font-size:13px;color:var(--t2,#5C5750)}
+.kf-flag{margin-top:12px;padding:12px 14px;border:1px dashed var(--error,#C0443A);background:#FDF1EF}
+.kf-flag b{display:block;font-size:13.5px;font-weight:500;color:var(--error,#C0443A);margin-bottom:6px}
+.kf-ok{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--success,#2E9048)}
+.kf-ok.is-wait{color:var(--t2,#5C5750)}
+/* pages: the contractor's bid link (outside the app) and their own view */
+.kf-page{position:absolute;inset:0;z-index:500;background:var(--app-bg,#FFFDF8);overflow:auto;font-family:var(--body);color:var(--ink,#1A1A1A)}
+.kf-pg{min-height:100%;display:flex;justify-content:center;padding:40px 24px}
+.kf-pg.is-web{background:#EEE9DD}
+.kf-pg.is-empty{align-items:center}
+.kf-empty{max-width:420px;text-align:center}
+.kf-web{width:640px;max-width:100%;background:var(--white,#fff);border:1px solid var(--stroke,#DDD6C8);align-self:flex-start}
+.kf-web-hd{display:flex;align-items:center;justify-content:space-between;padding:16px 24px;border-bottom:1px solid var(--stroke,#DDD6C8)}
+.kf-web-hd span:last-child{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--t3,#8A8470)}
+.kf-logo{font-family:var(--display);font-weight:700;font-size:22px;letter-spacing:-.02em}
+.kf-web-b{padding:22px 24px 24px}
+.kf-web-b h1{margin:0 0 6px;font-family:var(--display);font-size:22px;font-weight:700}
+.kf-web-sub{display:block;font-size:13px;color:var(--t2,#5C5750)}
+.kf-ph{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0 12px}
+.kf-ph span{height:96px;display:flex;align-items:center;justify-content:center;background:repeating-linear-gradient(45deg,#F4F0E6 0 8px,#ECE6D8 8px 16px);font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--t3,#8A8470)}
+.kf-web-note{font-size:13px;color:var(--t2,#5C5750)}
+.kf-form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.kf-form label{display:flex;flex-direction:column;gap:5px}
+.kf-form label span{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--t3,#8A8470)}
+.kf-form input,.kf-in{height:36px;border:1px solid var(--stroke,#DDD6C8);padding:0 10px;font:inherit;font-size:14px;border-radius:0;background:var(--white,#fff)}
+.kf-in{height:30px;width:140px;font-size:13px}
+.kf-web-done{margin-top:18px;padding:14px 16px;background:#EAF5EC;border:1px solid var(--success,#2E9048)}
+.kf-web-done b{display:block;font-weight:500;margin-bottom:3px}
+.kf-web-done span{font-size:13px;color:var(--t2,#5C5750)}
+.kf-pt{width:880px;max-width:100%;align-self:flex-start}
+.kf-pt-hd{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid var(--ink,#1A1A1A)}
+.kf-pt-tabs{display:flex;gap:18px}
+.kf-pt-tabs span{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--t3,#8A8470);padding-bottom:6px;border-bottom:2px solid transparent}
+.kf-pt-tabs span.on{color:var(--ink,#1A1A1A);border-bottom-color:var(--ink,#1A1A1A)}
+.kf-terms{margin-top:18px;padding:14px 16px;background:var(--white,#fff);border:1px solid var(--stroke,#DDD6C8);font-size:13px}
+.kf-terms b{font-weight:500}
+.kf-terms ul{margin:8px 0 0;padding-left:18px;color:var(--t2,#5C5750);line-height:1.6}
+.kf-allow{display:flex;justify-content:space-between;padding:12px 14px;background:var(--white,#fff);border:1px solid var(--stroke,#DDD6C8);font-size:13.5px}
+.kf-allow b{font-weight:500}
+.kf-shopcard{margin-top:14px;min-height:240px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;border:1px dashed var(--t3,#8A8470);background:var(--white,#fff);padding:24px}
+.kf-shopcard b{font-family:var(--display);font-size:22px;font-weight:700}
+.kf-shopcard span:last-child{max-width:420px;font-size:13px;color:var(--t2,#5C5750)}
+</style>

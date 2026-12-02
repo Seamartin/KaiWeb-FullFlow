@@ -1,0 +1,968 @@
+/* ══ Activity feed ═════════════════════════════════════════════════
+   A timeline, not a stack of cards. Six bordered boxes for six one-line
+   facts was more chrome than content, at the bottom of an already long
+   page — rows on a continuous hairline say the same thing in half the
+   height, and the line is what makes it read as chronology. */
+/* ══ Task activity ═════════════════════════════════════════════════
+   A table, not a list: date · mark · who · what · artifact, under a
+   labelled header strip, one hairline per row. Unlined columns worked at
+   five rows and stopped working at thirteen — with an artifact column
+   added there are three things per row to line up, and the eye needs the
+   rule to keep its place across a 900px span. */
+.ta-month{display:flex;align-items:center;gap:16px;padding:16px 0 10px}
+.ta-month span{flex:none;font-family:var(--body);font-size:13px;font-weight:700;
+  letter-spacing:.02em;color:var(--ink)}
+.ta-month::after{content:'';flex:1;height:1px;background:var(--ink)}
+.ta-list{list-style:none;margin:0;padding:0}
+/* The box's own padding is dropped for this module: the header strip and
+   the row rules run edge to edge, which is what makes them read as one
+   table rather than as bands inside a card. */
+.sec-taskact.is-table{padding:0;gap:0}
+.sec-taskact.is-table > .pgd-sec-hd{padding:14px 16px 12px;margin:0}
+.sec-taskact .pgd-sec-hd{display:flex;align-items:center;gap:12px}
+.sec-taskact .pgd-sec-hd-r{margin-left:auto}
+.sec-taskact .tup-open{width:auto;height:26px;padding:0 11px;font-family:var(--mono);
+  font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  background:var(--ink);color:var(--white);border:1px solid var(--ink);cursor:pointer}
+.sec-taskact .tup-open:hover{background:var(--white);color:var(--ink)}
+.ta-head,.ta-row{display:grid;grid-template-columns:86px 18px 92px minmax(0,1fr) 118px;
+  column-gap:14px;align-items:start;padding:0 16px}
+.ta-head{background:var(--stroke);padding-top:9px;padding-bottom:9px;
+  font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--t2)}
+.ta-row{position:relative;padding-top:15px;padding-bottom:15px;border-bottom:0;--ta-fill:var(--white)}
+/* The rule between rows is inset to the same 16px the content sits on,
+   rather than bled to the card's edges — it separates the rows, and a
+   rule that touches the border reads as part of the frame. Drawn as a
+   pseudo-element because a border cannot be inset. */
+.ta-row::after{content:'';position:absolute;left:16px;right:16px;bottom:0;height:1px;background:var(--stroke)}
+.ta-row:last-child::after{display:none}
+/* The newest event, marked on the edge rather than by a coloured row —
+   a filled row would compete with the rework colour two rows below it.
+   Painted as a background band so ::after stays free for the rule. */
+/* The timeline is contained to its own row: it starts below the rule above
+   and stops above the rule below, so every row boundary is a clean break
+   rather than a line crossing a line. Within the row the mark's white halo
+   breaks it again, leaving the icon with air on both sides. Centred on the
+   mark column: 16 padding + 86 date + 14 gap + half of 18. */
+.ta-row::before{content:'';position:absolute;left:calc(16px + 86px + 14px + 9px - .5px);
+  top:9px;bottom:9px;width:1px;background:var(--stroke)}
+/* The timeline starts at the first event and ends at the last. Run to the
+   edges and it reads as a column rule with events hung off it, rather than
+   as the span of time the events cover. */
+.ta-row:first-child::before{top:50%}
+.ta-row:last-child::before{bottom:50%}
+/* The mark's cell fills the row so the icon sits on its middle, whatever
+   the row's height — a two-line row and a one-line row put their icon in
+   the same place relative to their own text. */
+.ta-markc{align-self:stretch;display:flex;align-items:center;justify-content:center;
+  position:relative;z-index:1;min-height:18px}
+.ta-when{text-align:right;line-height:1.25}
+.ta-day{display:block;font-family:var(--body);font-size:15px;font-weight:700;color:var(--t2)}
+.ta-day sup{font-size:10px;font-weight:700;top:-.5em}
+/* The month sits with the day but steps back — the day is what you scan,
+   the month is what stops you misreading it. */
+.ta-day em{font-style:normal;font-family:var(--body);font-size:10px;font-weight:700;
+  letter-spacing:.04em;color:var(--t3);margin-right:3px;text-transform:uppercase}
+.ta-time{display:block;margin-top:1px;font-family:var(--body);font-size:13px;color:var(--t3)}
+/* The halo is the padding: a white ring around whatever shape the mark is,
+   which clears the line without the mark having to know how tall the row
+   is or the line having to know what shape it is meeting. */
+/* The halo exists to break the connector line where a mark sits, so it has
+   to be the row's own fill — hardcoded white, it drew a white box on the
+   open row's wash and on the artifact rows' tan. */
+.ta-mark{position:relative;z-index:1;width:18px;height:18px;display:inline-flex;
+  align-items:center;justify-content:center;background:var(--ta-fill);
+  box-shadow:0 0 0 5px var(--ta-fill)}
+/* Created: an empty box — the task exists and holds nothing yet. */
+.ta-mark.is-life{width:11px;height:11px;border:1.5px solid var(--t3);background:var(--ta-fill);
+  box-shadow:0 0 0 6px var(--ta-fill)}
+/* A field filled in — a solid mark, no status meaning of its own. */
+.ta-mark.is-edit{width:9px;height:9px;background:var(--ink);box-shadow:0 0 0 7px var(--ta-fill)}
+.ta-mark.is-sdot .af-sdot{width:18px;height:18px;background:none!important;border:0!important}
+.ta-mark.is-sdot .af-sdot::before{width:10px;height:10px}
+.ta-mark.is-flag{color:#B23A2E;box-shadow:0 0 0 5px var(--ta-fill)}
+.ta-mark.is-flag svg{width:13px;height:13px;fill:currentColor;stroke:currentColor;stroke-width:1.2}
+.ta-main{min-width:0}
+/* 13.5/700 — the product name in the module above. The feed was setting its
+   own 15px, so the two stacked modules disagreed about what a heading is. */
+.ta-name{font-family:var(--body);font-size:13px;font-weight:700;color:var(--ink);line-height:1.3}
+.ta-row.is-rework .ta-name{color:#B23A2E}
+.ta-detail{margin-top:4px;font-family:var(--body);font-size:13px;color:var(--t3);line-height:1.35}
+/* The document an event produced — a highlighter behind the words rather
+   than a chip around them, so it reads as part of the line. A document the
+   event only refers to is set plain: the highlight means "this event made
+   this". */
+/* ── Artifact row ────────────────────────────────────────────────────
+   A document the task produced, and what it was worth. The fill sets it
+   apart from the events around it without a rule or an indent, and the
+   name is a link because that is the one thing on the row you can open. */
+.ta-row.is-artifact{background:var(--sunken);--ta-fill:var(--sunken);padding-top:8px;padding-bottom:8px}
+/* The connector runs between events. It doesn't run through a document. */
+.ta-row.is-artifact::before{display:none}
+/* The marks wear a white halo so the connector line doesn't run through
+   them. On a filled row that halo has to be the row's own fill, or it
+   reads as a white chip behind the diamond. */
+.ta-row.is-artifact .ta-main{display:flex;align-items:baseline;gap:7px;min-width:0}
+.ta-artlbl{font-family:var(--body);font-size:13px;font-weight:700;color:var(--ink);flex:none}
+.ta-amt{font-family:var(--body);font-size:13px;font-weight:700;color:var(--ink);
+  font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;align-self:center}
+
+/* ── Collapsed run of edits ──────────────────────────────────────────── */
+/* ── Status pills ────────────────────────────────────────────────────
+   Two states and the move between them, in the same pills the rest of the
+   app uses, so the change is recognised at a glance rather than read. */
+.ta-trans{display:flex;align-items:center;gap:7px;margin-top:5px;flex-wrap:wrap}
+.ta-pill{font-size:9px;padding:2px 7px}
+.ta-arrow{font-family:var(--body);font-size:13px;color:var(--t3);line-height:1}
+
+/* The caret sat in a gutter at the far left, a column away from the words
+   it belonged to and easy to miss entirely. It rides the count now, with
+   the verb spelled out — the row says what it will do. */
+.ta-view{display:inline-flex;align-items:center;gap:4px;margin-left:9px;
+  font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--t3);vertical-align:1px}
+.ta-row.is-group:hover .ta-view{color:var(--ink)}
+.ta-car{width:11px;height:11px;flex:none;fill:none;stroke:currentColor;stroke-width:2;
+  stroke-linecap:round;stroke-linejoin:round;transition:transform .14s}
+.ta-row.is-group.is-open .ta-car{transform:rotate(180deg)}
+/* display:grid on .ta-row outranks the browser's own [hidden] rule, so a
+   collapsed run rendered in full. */
+.ta-row[hidden]{display:none}
+/* Hover is tan, the way every other row in the app hovers. Open is the
+   wash — the same pale yellow the rail uses for the row you are on, so
+   "this is the one I opened" reads the same in both places. */
+.ta-row.is-group{cursor:pointer}
+.ta-row.is-group:hover{background:var(--sunken);--ta-fill:var(--sunken)}
+.ta-row.is-group.is-open,
+.ta-row.is-group.is-open:hover{background:var(--wash);--ta-fill:var(--wash)}
+.ta-row.is-group:hover .ta-car{stroke:var(--ink)}
+/* A child of an open run sits under its count, quieter than a top-level
+   event — it is detail someone asked to see, not part of the main read. */
+/* The children of an open run are detail someone asked to see. A tan fill
+   and a bracket down their left edge say they belong to the row above
+   rather than sitting beside it as peers. */
+/* No fill behind the children. The bracket and the lighter type already
+   say they belong to the row above, and a third banded surface under the
+   artifact rows and the open row's wash was one tone too many. */
+.ta-row.is-sub::before{background:var(--stroke)}
+.ta-row.is-sub .ta-name{font-size:13px;font-weight:400;color:var(--t2)}
+.ta-row.is-sub .ta-detail{font-size:12px;margin-top:2px}
+.ta-row.is-sub .ta-when,.ta-row.is-sub .ta-who{opacity:.72}
+.ta-row.is-sub .ta-main{position:relative;padding-left:14px}
+.ta-row.is-sub .ta-main::before{content:'';position:absolute;left:0;top:-2px;bottom:50%;
+  width:7px;border-left:1px solid var(--midtone);border-bottom:1px solid var(--midtone);opacity:.5}
+/* The last child closes the bracket rather than trailing past it. */
+.ta-row.is-sub:last-child .ta-main::before{bottom:50%}
+
+.ta-doc{display:inline-block;padding:0;background:none;color:var(--ink);
+  text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px;
+  font-family:var(--body);font-size:14px;line-height:1.35;text-decoration:none}
+.ta-doc:hover{text-decoration:underline}
+/* Nothing in this column, said rather than left blank — an empty cell in a
+   ruled table reads as a rendering fault. */
+.ta-none{font-family:var(--body);font-size:14px;color:var(--t3)}
+.ta-who{font-family:var(--mono);font-size:10px;font-weight:400;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--t3);padding-top:4px}
+.ta-count{margin-left:auto;font-family:var(--body);font-size:13px;color:var(--t3)}
+
+/* ── Task activity: unlined columns ────────────────────────────────
+   Date, event, person. Fixed widths on the outer two so they line up
+   down the feed without rules drawn between them — the alignment is what
+   makes it scannable, not the borders. */
+.sec-act-when{flex:0 0 66px;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.03em;
+  line-height:1.35;color:var(--t3);padding-top:1px}
+.sec-act-main{flex:1;min-width:0}
+.sec-act-name{font-family:var(--body);font-size:13px;font-weight:700;color:var(--ink);line-height:1.3}
+/* The values, under the name. Same shape everywhere: was → now. */
+.sec-act-detail{margin-top:2px;font-family:var(--body);font-size:12px;color:var(--t2);line-height:1.4}
+/* Which task a group row is about, when it is only one. */
+.sec-act-tasks{margin-top:3px;font-family:var(--body);font-size:12px;color:var(--t3)}
+.sec-act-who{flex:0 0 92px;text-align:right;font-family:var(--mono);font-size:9.5px;font-weight:700;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--t3);padding-top:2px}
+/* Rework is the one event worth colouring in the name itself. */
+.sec-taskact-row.is-rework .sec-act-name{color:#9E6B2F}
+
+/* ── Chapters ──────────────────────────────────────────────────────
+   One block per turn. The header is the whole control; the events inside
+   fold away with it. */
+.sec-turn + .sec-turn{margin-top:2px}
+.sec-turn-hd{display:flex;align-items:baseline;gap:10px;width:100%;padding:9px 0;background:none;border:0;
+  border-top:1px solid var(--stroke);cursor:pointer;text-align:left}
+.sec-turn:first-child .sec-turn-hd{border-top:0}
+.sec-turn-caret{width:11px;height:11px;flex:none;color:var(--t3);transform:rotate(0deg);transition:transform .14s;align-self:center}
+.sec-turn.is-open .sec-turn-caret{transform:rotate(90deg)}
+.sec-turn-who{font-family:var(--body);font-size:13px;font-weight:700;color:var(--ink)}
+.sec-turn-span{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.05em;color:var(--t3)}
+.sec-turn-n{margin-left:auto;font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.05em;
+  text-transform:uppercase;color:var(--t3)}
+.sec-turn .sec-taskact-list{display:none;padding:2px 0 10px 4px}
+.sec-turn.is-open .sec-taskact-list{display:flex}
+
+.sec-taskact-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:0}
+.sec-taskact-row{position:relative;display:flex;align-items:flex-start;gap:14px;padding:9px 0}
+/* The rail runs behind the marks and stops at the last entry. Spanning the
+   row plus the list gap keeps it unbroken however tall a card gets. */
+/* The line runs the full height of every row and through the gaps, so it
+   is continuous down the feed rather than a series of stubs. */
+/* Horizontal rules between rows are gone: they crossed the gutter and cut
+   the timeline into segments, so the page had two competing grids. The
+   line and the spacing do the separating. */
+.sec-taskact-row::before{content:'';position:absolute;left:4px;top:0;bottom:0;width:1px;background:var(--midtone);opacity:.35}
+.sec-taskact-row:first-child::before{top:14px}
+.sec-taskact-row:last-child::before{bottom:auto;height:14px}
+/* The mark sits on the line with the page behind it, so the line appears to
+   pass under it rather than stopping short. */
+/* Opaque and on top, so the line runs behind it — no halo needed, and a
+   halo in the wrong colour was what made the line look broken. */
+.sec-taskact-mark{position:relative;z-index:1;flex:0 0 9px;height:9px;margin-top:5px;background:var(--midtone)}
+/* The mark carries the kind, borrowing shapes already in use elsewhere so
+   there is no legend to learn: a diamond for status, matching the pills and
+   the filter; a square for the task's own lifecycle; a hollow dot for an
+   edit, deliberately the quietest because after a handoff there will be
+   many of them. */
+/* The status mark is a real af-sdot, so it inherits every state's colour
+   and fill from one place. Only its size and alignment are set here. */
+/* The real af-sdot nests inside the mark rather than sharing its class —
+   the mark's own background rule is declared later and was painting over
+   every state's tile colour. The wrapper just positions it. */
+.sec-taskact-mark.is-flag{flex:0 0 16px;width:16px;height:16px;margin-top:1px;margin-left:-3px;
+  background:none;display:inline-flex;align-items:center;justify-content:center;color:#B23A2E}
+.sec-taskact-mark.is-flag svg{width:12px;height:12px;fill:currentColor;stroke:currentColor;stroke-width:1.2}
+/* No tile behind the diamond. The filter needs one — a small outline
+   floating in a white menu row has nothing to read against — but here the
+   mark sits on the timeline, which already gives it a place, and the tiles
+   made a column of coloured chips instead of a line of marks. */
+/* A 10px square rotated 45° is 14px across the diagonal, so a 12px box
+   clipped its points — the filled states came out as flat-topped blobs.
+   The box is sized to the diagonal, not the side. */
+/* The tone rules (.is-done / .is-decision) paint the mark's background and
+   outrank the shape rules, so a completed status came out as a green
+   square with the diamond lost inside it. Shape wins over tone here — the
+   diamond already carries the colour. */
+.sec-taskact-row.is-done .sec-taskact-mark.is-sdot,
+.sec-taskact-row.is-decision .sec-taskact-mark.is-sdot,
+.sec-taskact-row.is-done .sec-taskact-mark.is-flag,
+.sec-taskact-row.is-decision .sec-taskact-mark.is-flag,
+.sec-taskact-row.is-done.is-edit .sec-taskact-mark,
+.sec-taskact-row.is-decision.is-edit .sec-taskact-mark{background:none}
+.sec-taskact-mark.is-sdot{flex:0 0 14px;width:14px;height:14px;margin-top:2px;margin-left:-2px;background:none;
+  display:inline-flex;align-items:center;justify-content:center;overflow:visible}
+.sec-taskact-mark.is-sdot .af-sdot{width:14px;height:14px;background:none!important;border:0!important;overflow:visible}
+.sec-taskact-mark.is-sdot .af-sdot::before{width:9px;height:9px}
+.sec-taskact-row.is-life .sec-taskact-mark{background:var(--ink)}
+/* flex-basis as well as width, or the row's flex sizing squashes it into
+   an oval. */
+.sec-taskact-row.is-edit .sec-taskact-mark{flex:0 0 9px;width:9px;height:9px;margin-top:5px;margin-left:0;
+  background:none;border:1.5px solid var(--t3);border-radius:50%;box-sizing:border-box}
+/* Edits read as field · was → now, the same shape the banners and the
+   video record use for a replaced value. */
+.sec-taskact-label em{font-style:normal;font-family:var(--mono);font-size:9.5px;font-weight:700;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--t3);margin-right:8px}
+.sec-taskact-label s{color:var(--t3);margin-right:7px}
+.sec-taskact-label i{font-style:normal;font-weight:700;color:var(--ink)}
+.sec-taskact-row.is-decision .sec-taskact-mark{background:var(--ink)}
+.sec-taskact-row.is-done .sec-taskact-mark{background:var(--success)}
+/* ── The card ── */
+/* No box. The row is the record; a border around each one drew six
+   rectangles where the eye wanted one column. */
+.sec-taskact-card{flex:1;min-width:0;display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:0;background:none;border:0}
+.sec-taskact-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.sec-taskact-kind{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--t3)}
+.sec-taskact-label{font-family:var(--body);font-size:14px;color:var(--ink);line-height:1.35}
+.sec-taskact-label b{font-weight:700}
+/* Date over person, right-aligned against the card's edge — the two read as
+   one stamp rather than a sentence running along the bottom. */
+/* Date and author on one line. Stacked and right-aligned they made a
+   second column the eye had to travel to twice per row. */
+.sec-taskact-meta{flex-shrink:0;display:flex;flex-direction:row;align-items:baseline;gap:8px;text-align:right;font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.sec-taskact-when{color:var(--t3)}
+.sec-taskact-who{color:var(--ink)}
+
+/* ── Drawer photos ───────────────────────────────────────────────────
+   Same tiles as the page strips. The strips scroll sideways because they
+   sit in a wide pane; the drawer is narrow and tall, so these wrap
+   instead — the tile itself is untouched. */
+/* Grid, not a wrapping flex. The tile is a fixed 170px, so flex-wrap left
+   whatever didn't divide evenly as dead space on the right — which read as
+   the images being inset further on one side than the other. Auto-fill
+   columns share the leftover between the gutters instead, so both edges
+   land on .dw-body's padding. */
+/* ── Drop zone ───────────────────────────────────────────────────────
+   Pinned to the foot of the drawer so photos scroll behind it. .dw-body
+   is the scroll container and carries 18px of padding, so the negative
+   bottom offset and margins bleed this to the drawer's edges and sit it
+   flush — sticky rather than fixed, so it stays inside the drawer.
+   A modal over a drawer would be two stacked overlays; this keeps the
+   whole interaction on one surface. */
+/* Same layout the notes tab uses: a flex column filling the body, a
+   scrolling region, and a footer that doesn't shrink. Sticky was the wrong
+   tool — with few photos there's nothing to scroll, so the footer just sat
+   wherever the content ended instead of at the drawer's foot. */
+/* Manage shares the photo-type row, pushed to the right edge and matched to
+   the dropdown's 26px so the two sit on one line. The explainer sentence is
+   gone — three verbs describing a screen you haven't opened yet was a lot of
+   copy for a footer, and they're self-evident once you're in there. */
+/* Light tan on white, matching the note composer's textarea, but dotted so
+   it reads as a target rather than a field. The dots run at --midtone rather
+   than the textarea's --stroke: dotted lays down far less ink than solid, so
+   the same value that reads as a border there all but vanished here. */
+/* Primary action, bottom right — same weight and treatment as the note
+   composer's Save, since it's the same kind of button in the same place. */
+
+/* ── Group notes ─────────────────────────────────────────────────────
+   Same white module box as the task level's, so the two read as one
+   component at different scopes. */
+.pgd-groupnotes{margin-bottom:0}
+.pgd-groupnotes .shop-notes-card{margin:0}
+
+/* ── Task row columns ────────────────────────────────────────────────
+   The two flexible columns (name, product) share what's left after the
+   fixed measures, so narrowing qty and rate hands that width straight to
+   them — which is where truncation actually bites. Rate is capped by the
+   data at three figures ($999), and qty runs to about "22 ea". */
+/* Photos sit before Qty, not between Price and Amount. Qty x Price =
+   Amount is one sentence read left to right, and a count of photographs
+   was a word from another language dropped into the middle of it. */
+.pgd-tk-row,.pgd-tk-head,.pgd-tk-line{grid-template-columns:minmax(0,1.4fr) minmax(0,1.6fr) 139px 112px 52px 48px 80px 84px;gap:12px;padding:10px 12px}
+
+/* ── Line items under a task row ─────────────────────────────────────
+   A task carries several products now, so the row became a parent: it
+   summarises, and the lines sit under it on the same grid, which is what
+   lets a line be read straight down the columns its task heads. */
+/* White, like the task heading them. The lines used to take the sunken
+   fill so a block read as a white row over a tan body — but a screen of
+   open tasks is then a screen of tan with white strips in it, and the
+   products, which are what somebody is actually reading, sit on the
+   darkest surface on the page. Everything in the block is white now and
+   the structure is carried by rules: a hairline between lines, and a
+   darker one where one task ends and the next begins. */
+/* The hairlines inside a block stop short of the edges, so the only rule
+   that runs the full width is the one closing the task — which is what
+   makes an expanded task read as one thing rather than as more rows. A
+   border cannot be inset, so the rule is drawn as a background at the
+   row's bottom and the background COLOUR is set separately, or hover
+   would wipe it out. */
+.pgd-tk-line{display:grid;align-items:center;background-color:var(--white);
+  background-image:linear-gradient(var(--stroke),var(--stroke));
+  background-size:calc(100% - 24px) 1px;background-position:12px 100%;
+  background-repeat:no-repeat;
+  border-bottom:0;padding-top:8px;padding-bottom:8px}
+.pgd-tk-line:hover{background-color:var(--accent)}
+/* Nothing under the last thing in the block: the wrapper's own rule is
+   directly beneath it and two lines would stack. The last thing is a
+   line on a task with no notes and the last NOTE on a task with them,
+   and only the first case was covered — which is why a task ending in a
+   note showed an inset rule with the full-width one right under it. */
+.pgd-tk-lines > :last-child,
+.pgd-tk-lines > :last-child > :last-child{background-image:none}
+/* ── Change order, shown in place ─────────────────────────────────────
+   The approved original is struck and dropped back in weight; the
+   proposal sits directly under it carrying a red edge, because red is
+   this product's change-order colour and nothing else uses it here. The
+   pair is bound by removing the border between them, so two rows read
+   as one before-and-after rather than as two line items. */
+.pgd-tk-line.co-was{border-bottom:0;opacity:.72}
+.pgd-tk-line.co-was .pgd-ln-nm,.pgd-tk-line.co-was .pgd-tk-qty,
+.pgd-tk-line.co-was .pgd-tk-rate,.pgd-tk-line.co-was .pgd-tk-cost{
+  text-decoration:line-through;text-decoration-thickness:1px;color:var(--t3)}
+.pgd-tk-line.co-now{box-shadow:inset 3px 0 0 0 var(--error)}
+.pgd-tk-line.co-now .pgd-tk-cost{font-weight:700;color:var(--ink)}
+.co-tag{display:inline-block;max-width:100%;font-family:var(--mono);font-size:8.5px;
+  font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--error);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.co-tag.is-was{color:var(--t3)}
+/* ── The same diff, inside the change order document ─────────────── */
+/* Both rows carry the change ground, so the pair reads as one object
+   rather than a struck row on the paper with the proposal beside it —
+   the strikethrough is what says which of the two is the old one, and
+   it does not need a different background to say it twice. */
+/* One red, and only one: the change-order fill, the same value the bar at
+   the head of the task carries. The pair used to sit behind a 3px rule in
+   the solid error red, which put a second, darker red on a page whose
+   whole point is that red means one thing. The struck cell is what says
+   which row is the old one; it does not need a bar beside it as well.
+   No opacity either — it lightened the fill off the one value. */
+.atd-was > td{color:var(--t3);background:var(--error-fill,#F5E1DE)}
+/* Only the cell that moved. */
+.atd-was > td.is-x{text-decoration:line-through;text-decoration-thickness:1px}
+.atd-was > td b{font-weight:400;color:var(--t3)}
+/* A task proposed for removal reads struck from top to bottom — the
+   whole thing is going, so saying so in a sentence was describing what
+   the page could show. The photos stay legible: they are evidence of
+   the condition, not part of the proposal. */
+.atd.is-coremoved .atd-hd,.atd.is-coremoved .atd-rows,
+.atd.is-coremoved .atd-mat,.atd.is-coremoved .atd-foot,
+.atd.is-coremoved .atd-co{text-decoration:line-through;
+  text-decoration-thickness:1px;text-decoration-color:var(--midtone);color:var(--t3)}
+.atd.is-coremoved .atd-mat td,.atd.is-coremoved .atd-mat th,
+.atd.is-coremoved .atd-hd b,.atd.is-coremoved .atd-foot .is-total{color:var(--t3)}
+.atd.is-coremoved .atd-pend{text-decoration:none}
+.atd-was{background:transparent}
+.atd-now > td{background:var(--error-fill,#F5E1DE)}
+.atd-now > td.m-amt{font-weight:700;color:var(--ink)}
+.m-sku.co-tag{display:block;margin-top:2px}
+/* Which line the task's out-of-stock flag is about, said on the line
+   itself. Amber rather than red: red on this document means a change
+   order, and a product being out of stock is not one. */
+.atd-oos{display:inline-flex;align-items:center;gap:5px;margin-left:8px;
+  vertical-align:1px;font-family:var(--mono);font-size:8.5px;font-weight:700;
+  letter-spacing:.08em;text-transform:uppercase;color:#9E6B2F;
+  border:1px solid rgba(158,107,47,.45);background:rgba(158,107,47,.08);
+  padding:2px 6px;white-space:nowrap}
+.atd-oos svg{width:9px;height:9px;flex:0 0 auto}
+@media print{.atd-oos{font-size:8px;padding:1px 4px}}
+/* The task's own before-and-after, above its lines. */
+.atd-co{display:flex;flex-direction:column;gap:0;margin:0 0 18px}
+/* ── The change rows, on red ──────────────────────────────────────────
+   These were sunken tan with a red edge, which is the ground every other
+   band in the document already uses — so the one row explaining why the
+   document exists looked like a summary line. Red is this product's
+   change-order colour and nothing else in a document uses it, so the
+   fill is unambiguous: every red row on the page is a proposed change. */
+.atd-codelta,.co-fld{background:var(--error-fill,#F5E1DE);
+  border-bottom:1px solid rgba(192,68,58,.28)}
+.atd-codelta{display:flex;align-items:baseline;gap:10px;padding:9px 14px 9px 16px}
+/* The total sits on the right edge, like every other total on the sheet. */
+.atd-codelta .co-fld-v{margin-left:auto;text-align:right}
+.atd-codelta .co-fld-v{font-variant-numeric:tabular-nums}
+/* A field change is one statement, not a table row, so it spans the grid. */
+.co-fld{grid-column:1/-1;display:flex;align-items:baseline;gap:10px;padding:9px 14px 9px 16px}
+.co-fld .co-tag{flex:0 0 auto}
+.co-fld-v{font-family:var(--body);font-size:12px;color:var(--ink);min-width:0;
+  display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+.co-fld-v s{color:var(--t3);text-decoration-thickness:1px}
+.co-fld-v b{font-weight:700}
+.co-arrow{font-style:normal;color:var(--t3)}
+/* A removal is still a change, so it keeps the red ground; what differs
+   is that its text is going, not arriving. */
+.co-fld.is-gone .co-fld-v{color:var(--error)}
+.co-fld .co-tag{font-size:9px}
+/* The changed task, findable while scrolling past eighteen of them. */
+/* No box. A task with a change order against it is not an error state
+   to outline permanently — it says so in the bar across its head, and
+   under the pointer the task's own box turns red. */
+/* Set in to the status icon's edge, not the task name's: a line row leads
+   with a mark of its own — the supplier square, the labour tie — and those
+   marks line up with the task's diamond, so the column of glyphs runs
+   straight down and the names hang off it. 19px is the gutter mark (11)
+   plus the row's own 8px gap. */
+.pgd-ln-nm{display:flex;align-items:center;gap:8px;min-width:0;padding-right:10px;padding-left:19px;
+  font-family:var(--body);font-size:12px;color:var(--t2);white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+/* An open row is the task's detail, not a second table of tasks. Its text
+   steps back to the midtone so the task names above stay the things you
+   read down the column — all of it except the amount, which is the one
+   figure on a line anybody adds up. */
+.pgd-tk-line .pgd-tk-mod,.pgd-tk-line .pgd-modtag{color:var(--t2)}
+.pgd-tk-line .pgd-tk-cost{color:var(--ink)}
+.pgd-ln-nav,.pgd-ln-flat{min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}
+/* The product name is its own target — it opens the product drawer, the
+   same one the task card opens. Underline on hover says so. */
+.pgd-ln-nav{cursor:pointer;text-decoration-color:transparent;text-underline-offset:3px}
+.pgd-ln-nav:hover{text-decoration:underline;text-decoration-thickness:1.5px;
+  text-decoration-color:var(--ink)}
+
+/* MAT / LAB. The letters carry it, the fill is a second signal, so it still
+   reads with the colour off. */
+/* No chip. The word is the whole content of the column, so an outline round
+   it only fenced off something nothing else competes with. Labour takes the
+   ink, parts the midtone — weight and colour tell them apart at a glance
+   without a shape to parse. */
+/* The supplier mark and the product name share one inline line box — the
+   mark sits inside the name's own span. On the baseline a 26px square
+   rises above the text and lands its bottom edge on the baseline, which
+   is what made the name read as sitting low. middle centres the square
+   on the text instead; the row itself was always centred. */
+.pgd-ty{display:inline-flex;align-items:center;vertical-align:middle;line-height:1;
+  font-family:var(--mono);font-size:8.5px;font-weight:700;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--t3);white-space:nowrap;flex:none;margin-right:7px}
+.pgd-ty .sup-sq{vertical-align:middle}
+.pgd-ty.is-lab{color:var(--midtone)}
+/* Sized and set like the supplier square it stands in for, so the column
+   keeps one left edge whether a row opens with a logo or an elbow. */
+.pgd-lab-tie{display:inline-flex;align-items:center;justify-content:center;
+  flex:none;width:26px;height:20px;margin-right:0;color:var(--t3)}
+.pgd-lab-tie svg{width:12px;height:12px;display:block}
+/* Who the line is bought from, in place of the word "Parts". Parts was
+   true of every material line, so it distinguished nothing; the supplier
+   is the thing that actually varies down the column.
+
+   The supplier's own logo goes in PGD_SUP_LOGOS — point an entry at the
+   image and it replaces the text here. I haven't drawn the retailers'
+   marks: they are registered trademarks and redrawing one is not mine to
+   do, so the slot is sized and the wordmark stays as type until the real
+   asset is dropped in. */
+.pgd-sup{display:inline-flex;align-items:center;gap:5px;max-width:92px;min-width:0}
+.pgd-sup-img{height:12px;width:auto;max-width:92px;object-fit:contain;
+  filter:grayscale(1);opacity:.55}
+.pgd-sup-nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Name over its products, which is how the row reads open — the products
+   are just rolled up instead of listed. Hidden once the row opens, since
+   the lines underneath are then saying it in full. */
+.pgd-tk-prodroll{display:flex;align-items:baseline;gap:5px;min-width:0;
+  font-family:var(--body);font-size:12px;font-weight:400;color:var(--t2);line-height:1.3}
+.pgd-tk-prodroll .nm{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pgd-tk-prodroll b{flex:none;font-family:var(--mono);font-size:8.5px;font-weight:700;color:var(--t3)}
+/* Once the lines are showing, the roll-up is the same names said twice —
+   and so are the quantity and the rate, which are ranges across those very
+   lines. All three stay in place so the columns still line up; they just
+   stop competing with the real figures underneath. */
+.pgd-tk-row.is-open .pgd-tk-prodroll,
+.pgd-tk-row.is-open .pgd-tk-qty,
+.pgd-tk-row.is-open .pgd-tk-rate{opacity:.35}
+.pgd-tk-prod{min-width:0;display:flex;align-items:center;padding-right:10px}
+/* The elbow sits in the Task column, so the line still reads as belonging
+   to the task above it even though its name is a column to the right. */
+
+/* Modifier, as a tag rather than a bare word — a line carries one and the
+   task's roll-up can carry several, so it needs an edge to count by. */
+/* Wraps when it has to, rather than committing to one compromise. At the
+   panel's full width "Resident Responsible" fits on one line and nothing
+   happens; squeezed, it takes a second line instead of becoming
+   "Resident Respo…", which is a tag that has stopped doing a tag's job.
+   The truncation only ever bit in the collapsed panel, so a permanent fix
+   for it would have cost every row height it never needed to. */
+/* inline-block, not inline-flex: a flex box won't wrap its own text, so
+   the chip clipped mid-word instead of taking a second line. */
+/* The rail's tag at row scale: same mono caps, same hairline, so a modifier
+   is the same object wherever it is read. Smaller, because a table row has a
+   column's worth of room and the rail has a card's. */
+.pgd-modtag{display:inline-block;padding:2px 5px;background:var(--white);
+  border:1px solid var(--stroke);border-radius:6px;font-family:var(--mono);font-size:8.5px;
+  font-weight:700;letter-spacing:.055em;text-transform:uppercase;line-height:1.3;
+  color:var(--t2);max-width:100%;min-width:0;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;flex:0 1 auto;text-align:left}
+.pgd-modtag.is-none{display:inline-block;padding:0}
+.pgd-modtag.is-none{border:0;background:none;padding:0;color:var(--t3)}
+/* The count was muted text beside a boxed chip, so it read as a stray
+   superscript rather than the second half of the pair. Same box as the chip
+   it follows — it is saying there are more of those. */
+.pgd-modmore{flex:none;display:inline-flex;align-items:center;padding:1px 4px;
+  background:var(--white);border:1px solid var(--stroke);border-radius:6px;
+  font-family:var(--mono);
+  font-size:9px;font-weight:700;letter-spacing:.02em;color:var(--t2);line-height:1.35}
+.pgd-tk-mod{display:flex;align-items:center;gap:4px;min-width:0}
+
+/* The open row and its lines read as one object. */
+.pgd-tk-row{position:relative}
+/* White, not tan. The open row used to take the sunken fill to say it was
+   open — fine for one row among closed ones, but with every row expanded
+   the task and its line items were the same colour and a screen of them
+   read as one unbroken band. The lines keep the tan; the task heading them
+   stands out of it, so each block starts where the white starts. */
+.pgd-tk-row.is-open{background:var(--white)}
+/* Open, the row's own rule is an INNER boundary — between the heading and
+   the first line under it — so it insets with the rest of the block. Full
+   width it competed with the rule closing the task, and the two together
+   read as the block being fenced twice. */
+.pgd-tk-row.is-open{border-bottom-color:transparent;
+  background-image:linear-gradient(var(--stroke),var(--stroke));
+  background-size:calc(100% - 24px) 1px;background-position:12px 100%;
+  background-repeat:no-repeat}
+.pgd-tk-row.is-open:hover{background-color:var(--accent)}
+/* The row driving the notes module — selected, so the selected yellow. */
+.pgd-tk-row.is-noted,.pgd-tk-row.is-open.is-noted{background-color:var(--sel-wash)}
+/* No edge bar on an open row. It was there to say "this one is open" back
+   when the row only changed its fill from the table's ground to the tan —
+   a difference you had to look for. The white says it outright now, and an
+   accent bar down the left of every row in an expanded table was reading
+   as a selection on all of them at once. A flagged row still carries its
+   flag in the gutter, which is where flags live. */
+/* Only the name navigates; everything else on the row toggles it. */
+.pgd-tk-nav{min-width:0;overflow:hidden;text-overflow:ellipsis;flex:1;cursor:pointer;
+  text-decoration-color:transparent;text-underline-offset:3px}
+.pgd-tk-nav:hover{text-decoration:underline;text-decoration-thickness:1.5px;
+  text-decoration-color:var(--ink)}
+/* Column labels. Shares the row's grid declaration rather than repeating the
+   measures, so the headings can't drift out of alignment with the cells. */
+.pgd-tk-head{display:grid;align-items:center;padding:8px 12px;border-bottom:1px solid var(--stroke);background:var(--app-bg);font-family:var(--mono);font-size:8.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--t3)}
+.pgd-tk-head span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pgd-tk-head .num{text-align:right}
+
+.pgd-tk-name{grid-column:auto}
+.pgd-tk-status{grid-column:auto;justify-self:start}
+.pgd-tk-gc{grid-column:auto}
+.pgd-tk-cost{grid-column:auto}
+.pgd-tk-mod,.pgd-tk-prod{font-family:var(--body);font-size:12px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.pgd-tk-mod.is-none,.pgd-tk-prod.is-none,.pgd-tk-gc.is-none{color:var(--t3)}
+/* Completed reads the same wherever it appears: the darker #1F6034 on #DDF1E1
+   the rows used, rather than the lighter --success the sidebar and header chip
+   had. The dropdown follows so the field still matches the chips beside it —
+   it keeps a border because it's a form field, not a tag. */
+.task-status.s-complete,
+.pgd-tk-status.s-complete{color:#1F6034;background:#DDF1E1;background-color:#DDF1E1}
+.sec-hdr-dd.is-status.s-complete .pgd-filter-btn{color:#1F6034;background-color:#DDF1E1;border-color:rgba(31,96,52,.35)}
+/* ── No status tag carries an outline ────────────────────────────────
+   The pills are fills, not chips with edges. The row family set a --stroke
+   border on its base and per-state colours on top, so the same status showed
+   an outline in a row and none in the sidebar. The attribute selector catches
+   every s-* state at (0,2,0) — matching the per-state rules and declared after
+   them — without listing each one and going stale when a state is added. */
+.task-status,.pgd-tk-status{border-color:transparent}
+.task-status[class*=" s-"],.pgd-tk-status[class*=" s-"]{border-color:transparent}
+/* Reviewed sits between Scoped's light tan and Approved's green: --stroke,
+   a step down from Scoped's --sunken, with --t2 text. A solid --midtone read
+   too heavy next to the other states, which are all tint-plus-dark-text.
+   Its own class rather than borrowing s-inreview, which STATUS.in_review and
+   the status dropdown still use; restyling that would have moved states this
+   change isn't about. Declared for both pill families so the sidebar, the
+   task header chip and the group rows land on the same value. */
+.task-status.s-reviewed,
+.pgd-tk-status.s-reviewed{color:var(--t2);background:var(--stroke);background-color:var(--stroke)}
+/* Scoped matches the sidebar's exactly. The fill and text colour already
+   did — .task-status.s-pending outranks the row's base — but the row's base
+   border (1px solid --stroke) is declared after .task-status's transparent
+   one and won, so the same tan read as a bordered chip here and a flat one
+   there. Covers steps 3 and 4; step 2's Scoped chip is s-ready. */
+.pgd-tk-status.s-pending{color:var(--t2);background:var(--sunken)}
+.pgd-tk-qty,.pgd-tk-rate{font-family:var(--body);font-size:12px;color:var(--t2);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+
+/* ── Group header ────────────────────────────────────────────────────
+   Reuses the task header's row (.sec-taskcard-hdr and its two columns) so
+   the two levels line up: name left, money top-right, the one action under
+   it. Only the pieces the group needs are new. */
+.pgd-grp-meta{margin-top:3px;font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--t3)}
+.pgd-grp-meta .sep{margin:0 5px;color:var(--midtone)}
+/* Contractors and the group action share a line, the way the task header
+   puts approve and delete beside the contractor field. */
+.pgd-grp-field-row{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+.pgd-grp-field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.pgd-grp-field .pgd-detail-val{font-family:var(--body);font-size:14px;color:var(--ink);line-height:1.4}
+.pgd-grp-field-row .pgd-hdr-approve{flex-shrink:0;margin:0}
+/* Confirm step. Cancel is an outline button beside the black confirm, the
+   same pair the task header uses. */
+.pgd-grp-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.pgd-hdr-cancel{padding:9px 14px;background:var(--white);color:var(--ink);border:1px solid var(--stroke);font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:border-color .12s}
+.pgd-hdr-cancel:hover{border-color:var(--ink)}
+
+/* ── One pill, three surfaces ────────────────────────────────────────
+   The sidebar/task-header family (.task-status) and the group-row family
+   (.pgd-tk-status) had drifted: different padding, different letter
+   spacing, and three states carrying different fills. Same declarations
+   for both now, so a status looks identical wherever it appears. */
+.task-status,.pgd-tk-status{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:2.5px 8px;line-height:1.35;white-space:nowrap}
+/* The three that disagreed. Each takes the sidebar's value, since that's
+   the surface these were designed against. */
+.task-status.s-notstarted,.pgd-tk-status.s-notstarted{color:var(--midtone);background:rgba(125,116,105,.08);background-color:rgba(125,116,105,.08)}
+.task-status.s-inreview,.pgd-tk-status.s-inreview{color:var(--midtone);background:rgba(125,116,105,.08);background-color:rgba(125,116,105,.08)}
+.task-status.s-missing,.pgd-tk-status.s-missing{color:var(--error);background:rgba(192,68,58,.06);background-color:rgba(192,68,58,.06)}
+
+/* ── Completeness pills (draft only) ─────────────────────────────────
+   A quiet ramp rather than a traffic light: nothing here is wrong, the
+   rows are just at different stages of being filled in. Flat fills, in
+   keeping with the other status tags. */
+.task-status.s-empty,.pgd-tk-status.s-empty{color:var(--t3);background:var(--app-bg);background-color:var(--app-bg)}
+.task-status.s-started,.pgd-tk-status.s-started{color:var(--t2);background:var(--sunken);background-color:var(--sunken)}
+.task-status.s-ready,.pgd-tk-status.s-ready{color:var(--t2);background:var(--sunken);background-color:var(--sunken)}
+/* The sidebar dimmed incomplete rows with opacity:.6, which took the status
+   pill down with it — so New and Started read paler in the rail than in the
+   group rows, where only the text is muted. Opacity on a parent can't be
+   undone by a child, so the row keeps full opacity and its text is muted
+   instead, matching what the group rows do. */
+.task.is-missing,.task.is-missing:hover,.task.is-missing.sel{opacity:1}
+.task.is-missing>.task-row .task-name,
+.task.is-missing>.task-row .task-gc-line,
+.task.is-missing>.task-row .task-mid-meta,
+.task.is-missing>.task-row .task-amt{color:var(--t3)}
+/* Just-added rows get an edge bar and a cream fill. Not yellow — that means
+   selected everywhere else in the product, and a row can't be both. The bar
+   carries the weight so the fill can stay almost imperceptible; --app-bg is
+   two steps off white, enough to group the rows without striping the table.
+   The hover rule is restated because .pgd-tk-row:hover matches at the same
+   specificity and would otherwise lose to this one. */
+.pgd-tk-row.is-new{position:relative;background:var(--app-bg)}
+/* No left bar on empty rows. It marked the least eventful state in the
+   table with the loudest structural mark it has — an edge bar is what the
+   flagged product rows use to mean "look here", and an empty task is the
+   opposite of that. The Empty pill and the muted row already say it, and
+   the gutter is now the flag's, which shouldn't compete with a stripe that
+   means nothing is wrong. */
+.pgd-tk-row.is-new:hover{background:var(--sunken)}
+/* Only New gets a fill: three tints would stripe the table and leave nothing
+   standing out, which is the thing this is for. */
+/* Rows that aren't ready recede: the finished ones should be the ones that
+   read solid when you scan the list. Scoped to the text so the status pill
+   and the tick keep their own colour. */
+.pgd-tk-row.is-unready .pgd-tk-name,
+.pgd-tk-row.is-unready .pgd-tk-gc,
+.pgd-tk-row.is-unready .pgd-tk-mod,
+.pgd-tk-row.is-unready .pgd-tk-qty,
+.pgd-tk-row.is-unready .pgd-tk-rate,
+.pgd-tk-row.is-unready .pgd-tk-cost{color:var(--t3)}
+/* Reviewed: the same tick, lighter. Approved stays solid green. */
+.pgd-tk-chk.is-light{color:var(--t3);font-weight:400}
+/* Flag marker, left of the tick. Sized to it and set in the attention red the
+   flag filters use, so a row's problem reads before its name does. */
+.pgd-tk-flag,.task-flag{display:inline-flex;align-items:center;flex-shrink:0;color:var(--error)}
+/* Blue when the only thing flagging the row is an AI update. Kai writing a
+   task is news, not a problem, and in the attention red it was indistinguishable
+   from a missing contractor. A row that has both keeps the red — a real
+   problem outranks the news. */
+.pgd-tk-flag.is-info,.task-flag.is-info{color:var(--info,#1F76B8)}
+/* Same gutter and metrics as the flag, in the info blue this fact already
+   uses elsewhere. Not the error red — media arriving isn't a problem. */
+/* Decision tick. Blue at review, green at approve — the same pairing the
+   decision control uses, so the mark and the button that set it agree. */
+.pgd-tk-chk{display:inline-flex;align-items:center;flex-shrink:0}
+.pgd-tk-chk svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.pgd-tk-chk.is-review{color:var(--info,#1F76B8)}
+.pgd-tk-chk.is-approve{color:var(--success,#2E9048)}
+.sec-taskhdr-chk{display:inline-flex;align-items:center;flex-shrink:0;margin-right:9px}
+.sec-taskhdr-chk svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.sec-taskhdr-chk.is-review{color:var(--info,#1F76B8)}
+.sec-taskhdr-chk.is-approve{color:var(--success,#2E9048)}
+.pgd-tk-media,.task-media-mark{display:inline-flex;align-items:center;flex-shrink:0;color:var(--info)}
+/* The dropdown option wears the same glyph the rows do, sized into the slot
+   the colour dots occupy so the list stays aligned. */
+/* Colour dots are hidden throughout this menu (.af-opt .dot{display:none}),
+   so this has to out-specify that rule to appear at all. Being the only
+   marked option is the point: the rest of the list is states you scan for,
+   this one is the residue of something that just happened. */
+.af-opt .dot.af-dot-media{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;background:none;border:0;color:var(--info)}
+.af-opt .dot.af-dot-media svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.pgd-tk-media svg,.task-media-mark svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;overflow:visible}
+.pgd-tk-flag svg,.task-flag svg{width:11px;height:12.5px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linejoin:round;stroke-linecap:square;overflow:visible}
+.pgd-tk-flag svg path:last-of-type,.task-flag svg path:last-of-type{fill:currentColor}
+/* Sidebar rows set the name at 15px against the group table's 13, so the
+   mark steps up with it rather than shrinking away beside the label. */
+.task-flag svg{width:12px;height:14px}
+
+/* ── Re-cut columns ──────────────────────────────────────────────────
+   was: 1.5fr 104 116 92 1.2fr 42 56 82        (562px fixed + gaps)
+   now: 1.5fr  84  84 64 1.2fr 42 54 78 50 28  (556px), so name and
+   product gain ~3px each despite carrying two more columns. */
+/* Every column flexes. The pane is resizable — the sidebar has a drag handle
+   — so fixed pixel columns overflowed as soon as it got narrow. Each column
+   states a floor and a share, in order:
+     task 70/1.55 · contractor 48/.86 · modifier 40/.66 · product 60/1.24
+     qty 26/.43 · rate 32/.56 · files 28/.45 · amount 46/.8
+   Eight tracks for eight cells. There were nine: status kept a column here
+   after it moved to the rail, so every cell from Contractor on sat one
+   track to the left of its own measure — Product squeezed into Modifier's
+   width, Qty given Product's — and the spare track left a band of empty
+   grid down the right-hand edge of every table.
+   Written on one line deliberately: with the values split across lines and
+   annotated inline, the whole declaration was being dropped and the rows fell
+   back to the original four-column rule — which is what stacked Amount onto
+   its own line under Files. */
+/* The live base grid — the one above it is overridden by this and does
+   nothing. Photos moved to position 5 here too; leaving it at 7 kept the
+   34px track under Price, which is why the rate read "$9…". */
+/* Seven columns: Task, Modifier, Contractor, Photos/notes, Qty, Unit
+   price, Amount. Product retired to the open row — the Task column holds
+   its width now (1.3fr + 1.5fr), which is what lets a task name run its
+   length instead of being cut at twenty characters. */
+.pgd-tk-row,.pgd-tk-head,.pgd-tk-line{grid-template-columns:minmax(120px,2fr) 139px minmax(60px,.8fr) 52px minmax(30px,.36fr) minmax(64px,.62fr) minmax(50px,.7fr);gap:12px}
+.pgd-tk-list{container:tklist / inline-size}
+/* Photos/notes goes first. It is a count of attachments — a pointer to
+   something you open elsewhere — where the modifier and the contractor
+   are facts about the work that you scan down the column for. */
+@container tklist (max-width:720px){
+  .pgd-tk-row,.pgd-tk-head,.pgd-tk-line{
+    grid-template-columns:minmax(110px,2.2fr) 139px minmax(60px,.8fr) minmax(30px,.36fr) minmax(64px,.62fr) minmax(50px,.7fr)}
+  /* Photos is the fourth column. */
+  .pgd-tk-row > :nth-child(4),.pgd-tk-head > :nth-child(4),.pgd-tk-line > :nth-child(4){display:none}
+}
+@container tklist (max-width:620px){
+  .pgd-tk-row,.pgd-tk-head,.pgd-tk-line{
+    grid-template-columns:minmax(100px,2.2fr) minmax(60px,.8fr) minmax(30px,.36fr) minmax(64px,.62fr) minmax(50px,.7fr);gap:10px}
+  /* Modifier is the second column. */
+  .pgd-tk-row > :nth-child(2),.pgd-tk-head > :nth-child(2),.pgd-tk-line > :nth-child(2){display:none}
+}
+@container tklist (max-width:520px){
+  .pgd-tk-row,.pgd-tk-head,.pgd-tk-line{
+    grid-template-columns:minmax(90px,2.4fr) minmax(30px,.36fr) minmax(64px,.62fr) minmax(50px,.7fr)}
+  /* Contractor is the third column. */
+  .pgd-tk-row > :nth-child(3),.pgd-tk-head > :nth-child(3),.pgd-tk-line > :nth-child(3){display:none}
+}
+@container tklist (max-width:440px){
+  /* Nothing more comes out — name, quantity, price and amount are the
+     table. It tightens instead. */
+  .pgd-tk-row,.pgd-tk-head,.pgd-tk-line{
+    grid-template-columns:minmax(80px,2.4fr) minmax(26px,.3fr) minmax(60px,.56fr) minmax(46px,.62fr);gap:8px;padding:10px 10px}
+}
+/* Nothing in a row may wrap: a two-line row breaks the scan down the column
+   and the table's whole job is comparison. Every cell clips instead. */
+.pgd-tk-row,.pgd-tk-head,.pgd-tk-line{white-space:nowrap}
+.pgd-tk-row>*,.pgd-tk-head>span,.pgd-tk-line>*{min-width:0;overflow:hidden;text-overflow:ellipsis}
+/* …except the actions cell, whose menu has to escape the row. */
+.pgd-tk-row,.pgd-tk-line{align-items:center}
+.pgd-tk-head{padding-right:12px;background:var(--sunken)}
+/* Photo and note glyphs legend the column in the header, so the rows below
+   can carry bare numbers. Slash between them here and there, so the pairing
+   reads the same in both places. */
+.pgd-tk-head .files-lgd{display:inline-flex;align-items:center;justify-content:flex-end;gap:3px;color:var(--t3)}
+.pgd-tk-head .files-lgd svg{width:10px;height:10px;stroke:currentColor;stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+/* ── Files ───────────────────────────────────────────────────────────
+   Two counts with their own glyphs, so it reads without a tooltip. Zero
+   counts drop to --t3 rather than disappearing: a task with no notes is
+   worth seeing at a glance. */
+/* Reads as data, not as a control: same face and size as qty and rate, with
+   the glyphs dropped. The header names the column and the tooltip says which
+   number is which. */
+/* No justify-self:end. It shrank the button to its text and parked it at
+   the track's right edge, so the slack opened as a hole on its left — the
+   one pair in the table that didn't measure the same as the rest. It fills
+   its track like Qty and Amount do, and text-align puts the digits in the
+   same place anyway. */
+.pgd-tk-files{font-family:var(--body);font-size:12px;color:var(--t2);font-variant-numeric:tabular-nums;white-space:nowrap;background:none;border:0;padding:0;cursor:pointer;text-align:right}
+.pgd-tk-files .sep{margin:0 2px;color:var(--t3)}
+.pgd-tk-files .is-none{color:var(--t3)}
+.pgd-tk-files:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+/* ── Actions ─────────────────────────────────────────────────────────
+   The menu is absolutely positioned against the cell and pulled out of the
+   row's own click handling. Right-aligned so it opens inward from the
+   table's edge. */
+/* The cell fills its column and the button fills the cell, reaching a little
+   into the row's padding and the gap beside it. The visible chip stays 24px —
+   it's the inner .dots that carries the border and hover fill — so the target
+   is roughly three times the area without looking any bigger. Clicking near
+   the glyph opens the menu rather than the task. */
+.pgd-tk-rowwrap{position:relative}
+/* Sits over the row's last column — which is now an empty spacer reserving
+   the width — rather than inside it. */
+/* Same pair as every other menu in the panel (.pgd-filter-item): the current
+   choice sits on the light --sel-wash, hover brightens to --accent. This was
+   hovering to --app-bg, which read as a different component. */
+/* The decision is the menu's headline action at the stages that offer it —
+   the modifier options below sit at normal weight so it reads first. */
+/* The confirm step reads as the committed one — ink, the way the group
+   button's confirm does. */
+/* The modal's confirm is the destructive one, so it takes the error colour
+   rather than the component's usual ink primary. */
+.pgd-del-go{background:var(--error)!important;border-color:var(--error)!important;color:var(--white)!important}
+/* The headline is generic, so the body names the task — the menu has closed
+   by then and nothing else on screen says which row this is. */
+.pgd-del-task{display:block;margin-bottom:6px;font-weight:700;color:var(--ink)}
+.pgd-del-modal{z-index:360}
+/* The modifier is a single word at this width; the cell carries the full
+   label in its tooltip. */
+.pgd-tk-mod{font-size:10px}
+/* The task name matches the other data at 12px. It was 14px, which read as a
+   heading rather than a cell and made every row look top-heavy against the
+   figures beside it. Bold is what keeps it the row's anchor — the size was
+   doing a job the weight already does. The cost followed it down from 13
+   for the same reason: the whole row is one size and weight separates the
+   name (700) from its figure (600) from the detail around them (400). */
+.pgd-tk-name{font-size:12px;font-weight:700}
+
+/* Sits above the delete modal's own layer so a blocked action always reads
+   on top of whatever raised it. */
+.pgd-flagblock .se-modal{z-index:380}
+.pgd-flagblock .se-modal-scrim{z-index:370}
+.pgd-fb-list{margin:14px 0 0;padding:0;list-style:none;border-top:1px solid var(--stroke)}
+.pgd-fb-list li{display:flex;align-items:baseline;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid var(--stroke)}
+.pgd-fb-task{font-weight:700;color:var(--ink);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pgd-fb-flags{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--error);white-space:nowrap;flex-shrink:0}
+
+/* Heading for the run of per-task blocks, so the two halves of the group view
+   read as two things rather than a long list of similar sections. */
+
+/* Rollups sit beside the Contractors field on the same line, separated from
+   it by a rule, and use the same label + value stack — so the row reads as
+   one run of group facts rather than two components that happen to be
+   adjacent. */
+.pgd-grp-rolls{display:flex;align-items:flex-end;gap:22px;flex-wrap:wrap;flex:1;min-width:0;margin-left:20px;padding-left:20px;border-left:1px solid var(--stroke)}
+.pgd-grp-roll{display:flex;flex-direction:column;gap:5px;min-width:0}
+/* Same face and size as the contractor names beside it. */
+.pgd-grp-roll-n{font-family:var(--body);font-size:14px;font-weight:700;color:var(--ink);line-height:1.4;font-variant-numeric:tabular-nums}
+/* A zero is information, not emphasis. */
+.pgd-grp-roll-n.is-zero{color:var(--t3);font-weight:500}
+
+/* The task line under an activity label. On a rollup it carries every task the
+   entry covers, with the count leading so the row reads as one event that
+   happened to several things. */
+.sec-taskact-tasks{margin-top:5px;font-family:var(--body);font-size:12px;color:var(--t2);line-height:1.4}
+/* The pill is a control when it stands for more than one task. */
+/* align-self, or the column layout stretches the pill into a full-width
+   bar — it has to stay the size of its label to read as a count. */
+.sec-taskact-n.is-btn{border:0;cursor:pointer;margin-top:5px;align-self:flex-start;width:auto}
+/* Where a task came from, after the event that created it. Quiet, because
+   the event is the fact and the source is the footnote. */
+.sec-taskact-src{margin-left:8px;font-family:var(--mono);font-size:9.5px;font-weight:700;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--t3)}
+.sec-taskact-n.is-btn:hover{background:var(--ink);color:var(--white)}
+.sec-taskact-n{display:inline-block;margin-right:6px;padding:1px 6px;background:var(--sunken);font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--t2)}
+.pgd-act-more{flex-shrink:0}
+
+/* An empty group is a placeholder, not a section. Headers are --sunken tan,
+   so an empty one drops back to the near-white --app-bg and recedes; the
+   dashed edge echoes the New-task row's solid bar, one level up. Selection
+   uses an inset box-shadow here, so the two marks don't collide. */
+.sidebar .grp.is-empty>.grp-hdr{background:var(--app-bg)}
+/* The dashed rail on empty groups came off — an empty group is a normal
+   state at Step 1, not something to flag on every row. */
+.sidebar .grp.is-empty>.grp-hdr .grp-name{color:var(--t3);font-weight:700}
+.sidebar .grp.is-empty>.grp-hdr .grp-count{color:var(--t3)}
+/* The caret has nothing to expand. */
+/* The caret used to be disabled on empty groups, so at Step 1 — where
+   every group is empty — a group could be opened and never closed. */
+.sidebar .grp.is-empty>.grp-hdr .grp-caret-btn{opacity:.55}
+.sidebar .grp.is-empty>.grp-hdr:hover .grp-caret-btn{opacity:1}
+/* Selected still wins: the yellow wash and edge bar read over the top. */
+.sidebar .grp.is-empty.is-selgrp>.grp-hdr{background:var(--sel-wash)}
+
+/* ── Photo manager ───────────────────────────────────────────────────
+   Full-bleed and dark. The page underneath keeps its scroll position — this
+   is a modal, so closing needs no restoration. */
+/* The gallery lives in the Media tab now; what was an overlay panel is
+   the tab's own body. The panel keeps its internals — sections, grid,
+   stage, bulk bar — and loses the scrim, the fixed frame and the rounded
+   dialog chrome that said "I am on top of something". */
+/* ── Measurements ─────────────────────────────────────────────────── */
+.meas{padding:16px}
+.meas-hdr{background:var(--white);border:1px solid var(--stroke);padding:18px 20px 16px;margin-bottom:16px}
+.meas-hdr-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.meas-ttl{margin:0;font-family:var(--display);font-size:26px;font-weight:700;letter-spacing:-.01em;color:var(--ink)}
+.meas-table-btn{display:inline-flex;align-items:center;gap:7px;padding:5px 10px;background:var(--accent);
+  border:0;color:var(--ink);cursor:pointer;font-family:var(--mono);font-size:9.5px;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;transition:filter .12s}
+.meas-table-btn:hover{filter:brightness(.94)}
+.meas-table-btn svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+.meas-facts{display:flex;align-items:flex-start;gap:34px;margin-top:14px;flex-wrap:wrap}
+.meas-facts-div{width:1px;align-self:stretch;background:var(--stroke)}
+.meas-fact{display:flex;flex-direction:column;gap:5px;min-width:0}
+.meas-fact .k{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.11em;
+  text-transform:uppercase;color:var(--t3);white-space:nowrap}
+.meas-fact .v{font-family:var(--display);font-size:18px;font-weight:700;color:var(--ink);white-space:nowrap}
+.meas-fact .v i{font-style:normal;font-family:var(--body);font-size:12px;font-weight:400;color:var(--t3);margin-left:3px}
+.meas-floorchip{display:inline-block;margin-top:14px;padding:7px 12px;background:var(--sunken);
+  font-family:var(--mono);font-size:8.5px;font-weight:700;letter-spacing:.11em;
+  text-transform:uppercase;color:var(--t3)}
+.meas{container:meas / inline-size}
+.meas-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+@container meas (max-width:640px){
+  .meas-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .meas-card{min-height:150px;padding:11px 12px 10px}
+  .meas-card-nm{font-size:14px}
+  .meas-card-st{font-size:10px}
+  .meas-facts{gap:20px}
+  .meas-ttl{font-size:22px}
+}
+.meas-card{background:var(--white);border:1px solid var(--stroke);padding:14px 16px 12px;
+  display:flex;flex-direction:column;min-height:190px}
+.meas-card.is-done{border-color:var(--midtone)}
+.meas-card-hd{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.meas-card-nm{font-family:var(--display);font-size:15px;font-weight:700;color:var(--ink)}
+.meas-card-st{font-family:var(--mono);font-size:8.5px;font-weight:700;letter-spacing:.11em;
+  text-transform:uppercase;color:var(--t3);white-space:nowrap}
+.meas-card.is-done .meas-card-st{color:var(--success,#2E9048)}
+.meas-card-fig{flex:1;display:flex;align-items:center;justify-content:center;padding:14px 0}
+.meas-ph-box{width:92px;height:52px;border:1px dashed var(--stroke)}
+.meas-dims{display:flex;flex-direction:column;align-items:center;gap:3px;font-family:var(--display);
+  font-size:15px;font-weight:700;color:var(--ink)}
+.meas-dims i{font-style:normal;font-family:var(--mono);font-size:8.5px;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--t3)}
+.meas-card-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+  padding-bottom:7px;border-bottom:1px solid var(--stroke)}
+.meas-card-row .k{font-family:var(--mono);font-size:8.5px;font-weight:700;letter-spacing:.11em;
+  text-transform:uppercase;color:var(--t3)}
+.meas-card-row .v{font-family:var(--body);font-size:13px;font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+.meas-card-floor{margin-top:8px;font-family:var(--mono);font-size:8.5px;font-weight:700;
+  letter-spacing:.11em;text-transform:uppercase;color:var(--t3)}
+.meas-plan-ph{height:60vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  background:var(--white);border:1px dashed var(--stroke)}
+.meas-plan-k{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--t3)}
+

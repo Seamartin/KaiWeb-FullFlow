@@ -1,0 +1,2235 @@
+/* ══ Progress timeline ════════════════════════════════════════════════
+   Dates down the left, scoped tasks across the top. A cell is one task on
+   one date and answers two questions at once: what was photographed, and
+   what the status became. Reading down a column is a task's history;
+   reading across a row is what the whole job looked like that day.
+
+   The old compare-walks view could hold two dates at a time and made you
+   drive a slider to reach a third. This holds every date at once, which is
+   what people were using the slider to reconstruct. */
+.tlg-root{display:flex;flex-direction:column;height:100%;min-height:0;font-family:var(--body);background:var(--app-bg)}
+/* Controls sit above the grid rather than in the tab bar: they act on this
+   view only, and the tab bar is shared with every other tab. */
+/* 44px, the height every header row in both panes uses: the rail's filter
+   bar and scope row sit at 44 and 88, and this row is read straight across
+   from them. */
+.tlg-hdr{flex:none;height:44px;display:flex;align-items:center;gap:14px;padding:0 16px;background:var(--white);border-bottom:1px solid var(--stroke)}
+/* A scope line, not a second page title. "Media" is a 22px display heading
+   sitting directly above it on the same white ground, so this one stays in
+   the body face a clear step down. Display 18 put two titles four pixels
+   apart and they fought. The gallery says the same thing at 18 because it
+   says it on the ink bar, where nothing is competing with it — which is
+   the real inconsistency, and it belongs to the shared header, not here. */
+.tlg-hdr-l{display:flex;align-items:baseline;gap:8px;font-family:var(--body);font-size:14px;font-weight:700;
+  line-height:1.25;color:var(--ink);white-space:nowrap;overflow:hidden;min-width:0}
+.tlg-hdr-l b{font-weight:700;overflow:hidden;text-overflow:ellipsis}
+.tlg-hdr-n{flex:none;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--t3);font-variant-numeric:tabular-nums}
+/* No clear-filter link here: the rail set the filter and the rail clears it,
+   by selecting SCOPE. A second control saying the same thing put the way out
+   somewhere other than the way in. */
+.tlg-hdr-r{margin-left:auto;display:flex;align-items:center;gap:12px}
+/* The date axis's own control, in the corner cell over the column it acts on. The rows
+   are the rail's own selection treatment: full-width, and the chosen one on
+   accent yellow — the one thing in this product that means "this is the
+   selected one". As plain inked text it was a legend, not a control.
+   The label's top edge sits level with the group name on the task cards
+   beside it, so the two headers read as one line. */
+.tlg-when{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:25px 14px 12px}
+.tlg-when-l{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--t3);margin-bottom:6px}
+/* The word is the control, so the highlight is the word's own width. The
+   negative margin pulls its padding back out so the text still starts on the
+   label's left edge. */
+.tlg-when button{border:0;background:none;padding:3px 7px;margin-left:-7px;cursor:pointer;text-align:left;
+  font-family:var(--body);font-size:13px;font-weight:500;color:var(--t2);line-height:1.4}
+/* Selected takes the pale wash the rail's selected rows use; hovering an
+   unselected one brightens to the accent, the same pair the menus follow. */
+.tlg-when button.on{background:var(--sel-wash);color:var(--ink);font-weight:700}
+.tlg-when button:hover:not(.on){background:var(--accent);color:var(--ink)}
+/* Maximized there is no corner cell, so the same control rides in the header
+   on one line. */
+.tlg-when.is-inline{flex-direction:row;align-items:center;gap:4px;padding:0}
+.tlg-when.is-inline .tlg-when-l{margin-bottom:0;padding:0 6px 0 0}
+.tlg-when.is-inline button{padding:3px 8px;margin-left:0}
+
+/* One scroller for both axes, so the header row and the date column can
+   pin against it with position:sticky rather than being cloned. */
+/* One scroller for both axes. Its bars are drawn rather than left to the
+   platform: an overlay scrollbar fades out, and on a grid that runs off the
+   right edge the bar is the only thing saying there is more to see. */
+.tlg-scroll{flex:1;min-height:0;overflow:auto;background:var(--app-bg)}
+@supports (-moz-appearance:none){.tlg-scroll{scrollbar-color:var(--midtone) var(--sunken)}}
+.tlg-scroll::-webkit-scrollbar{width:12px;height:12px}
+.tlg-scroll::-webkit-scrollbar-track{background:var(--sunken)}
+.tlg-scroll::-webkit-scrollbar-thumb{background:var(--midtone);border:3px solid var(--sunken)}
+.tlg-scroll::-webkit-scrollbar-thumb:hover{background:var(--ink)}
+.tlg-scroll::-webkit-scrollbar-corner{background:var(--sunken)}
+.tlg-grid{display:grid;grid-template-columns:var(--tlg-datew) repeat(var(--tlg-n),var(--tlg-colw));
+  width:max-content;min-width:100%;align-items:stretch}
+/* Banded: no date column at all, so the columns start at the left edge. */
+.tlg-grid.is-banded{grid-template-columns:repeat(var(--tlg-n),var(--tlg-colw))}
+.tlg-grid.is-banded .tlg-cell{height:var(--tlg-rowh)}
+/* A scope or group column heads a set of columns rather than naming one
+   task, so it carries its ground rather than a card's outline. */
+.tlg-th-card.tlg-th-scope,.tlg-th-card.tlg-th-group{position:relative;background:var(--sunken);
+  border-color:var(--stroke);text-align:left;font-family:var(--body);cursor:default;width:100%}
+.tlg-th-card.tlg-th-group{cursor:pointer}
+.tlg-th-card.tlg-th-group:hover{border-color:var(--ink)}
+.tlg-th-car{position:absolute;right:11px;top:50%;margin-top:-6px;width:12px;height:12px;
+  fill:none;stroke:var(--t3);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;
+  transform:rotate(90deg);transition:transform .14s}
+.tlg-th-group.is-shut .tlg-th-car{transform:rotate(0deg)}
+.tlg-th-group:hover .tlg-th-car{stroke:var(--ink)}
+.tlg-grid.is-empty{display:block;padding:28px 16px;font-size:13px;color:var(--t3)}
+
+/* The corner pins on both axes, so it has to outrank both. */
+.tlg-corner{position:sticky;left:0;top:0;z-index:6;background:var(--sunken);
+  border-right:1px solid var(--stroke);border-bottom:1px solid var(--stroke)}
+.tlg-th{position:sticky;top:0;z-index:4;background:var(--white);border-bottom:1px solid var(--stroke);padding:12px 12px 14px}
+.tlg-th-card{height:100%;display:flex;flex-direction:column;gap:5px;padding:12px 14px;
+  background:var(--white);border:1px solid var(--stroke)}
+.tlg-th-grp{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--t3)}
+/* 13/700 is what a row's name is everywhere else in the app — the document
+   name in Documents, a task name in a table. A column header is the same
+   role turned on its side, so it takes the same size. */
+.tlg-th-name{font-family:var(--body);font-size:13px;font-weight:700;color:var(--ink);line-height:1.25;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* Two lines each, whatever the name's length: the header row is one row and
+   a 60-character task name was setting its height for every column. */
+.tlg-th-sub{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.tlg-th-sub{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--t3);line-height:1.4}
+.tlg-th-st{margin-top:auto;padding-top:6px}
+
+/* Dates pin to the left edge. White ground, because the cells scrolling
+   under them are on the app's grid and would read straight through. */
+/* Tan, so the axis reads as a margin rather than a first column of cells,
+   and the white cards keep the eye on the grid itself. The whole cell is
+   the toggle — a date with one caret-sized hit area is a worse target than
+   the same date you can click anywhere on. */
+.tlg-date{position:sticky;left:0;z-index:3;background:var(--sunken);border:0;border-right:1px solid var(--stroke);
+  border-bottom:1px solid var(--stroke);padding:16px 14px;display:flex;align-items:flex-start;gap:9px;
+  width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.tlg-date:hover{background:#EDE7DA}
+.tlg-date-tx{display:flex;flex-direction:column;gap:4px;min-width:0}
+/* Same size and weight as a task title in the header card: the two are the
+   grid's axes and neither outranks the other. */
+.tlg-date-d{font-family:var(--body);font-size:15px;font-weight:500;color:var(--ink);line-height:1.25}
+.tlg-date-n{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--t3)}
+/* Points down when the row is open, right when it is shut. */
+.tlg-date-car{flex:none;width:12px;height:12px;margin-top:3px;fill:none;stroke:var(--midtone);stroke-width:1.6;
+  stroke-linecap:square;stroke-linejoin:miter;transform:rotate(90deg);transition:transform .12s}
+.tlg-date.is-shut .tlg-date-car,.tlg-band.is-shut .tlg-date-car{transform:rotate(0deg)}
+.tlg-date.is-shut{align-items:center;padding:12px 14px}
+/* Maximized, the date column goes and each row is introduced by a band
+   across the grid instead. The dates are the row labels and the collapse
+   control, so they move rather than disappear — the band carries both, and
+   the 168px column becomes task columns. */
+body.panel-max .tlg-grid{grid-template-columns:repeat(var(--tlg-n),var(--tlg-colw))}
+body.panel-max .tlg-corner,body.panel-max .tlg-date,body.panel-max .tlg-shut{display:none}
+/* The date cell set the row's height; without it each cell states its own. */
+body.panel-max .tlg-cell{height:var(--tlg-rowh)}
+.tlg-band{grid-column:1/-1;display:flex;align-items:center;gap:9px;width:100%;padding:9px 14px;
+  background:var(--sunken);border:0;border-bottom:1px solid var(--stroke);border-top:1px solid var(--stroke);
+  text-align:left;font:inherit;color:inherit;cursor:pointer}
+.tlg-band:hover{background:#EDE7DA}
+/* The band runs the width of every column, so its text has to stay at the
+   left edge as you scroll across — otherwise the date you are reading
+   leaves the screen and the rows lose their labels. */
+.tlg-band-in{position:sticky;left:14px;display:inline-flex;align-items:center;gap:9px;
+  padding-right:14px}
+/* One band voice in both views: label size, mono, all caps. The DATE is
+   ink because it is the fact; the ordinal and the count are tan because
+   they are scaffolding that repeats down the whole column. The date used
+   to be body 13 here and the gallery had no ordinal at all, so the same
+   bucket read as two different objects depending on the view. */
+.tlg-band-ord{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--t3)}
+.tlg-band-d{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--ink)}
+.tlg-band-n{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--t3)}
+/* The ordinal and the date are one phrase — "Month #3, Mar 2026" — so they
+   sit tight against each other while the count keeps the row's gap. */
+.tlg-band-in{gap:6px}
+.tlg-band-in .tlg-band-n{margin-left:3px}
+.tlg-band .tlg-date-car{margin-top:0}
+/* A shut row keeps its date and gives the space back. The strip is what the
+   row would have held, said in one line. */
+.tlg-shut{border-bottom:1px solid var(--stroke);background:var(--app-bg);display:flex;align-items:center;padding:0 12px;
+  font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--t3)}
+.tlg-cell{border-bottom:1px solid var(--stroke);padding:14px 12px;display:flex;flex-direction:column;gap:6px;min-width:0}
+
+
+/* The photo. Height comes from the row rather than an aspect ratio, so a
+   cell carrying a status bar and one without still line up across the row. */
+.tlg-tile{position:relative;flex:1;min-height:0;width:100%;border:0;padding:0;cursor:pointer;overflow:hidden;
+  background:var(--sunken);transition:box-shadow .12s}
+.tlg-tile:hover{box-shadow:0 0 0 2px var(--ink)}
+.tlg-tile-n{position:absolute;top:8px;right:8px;background:var(--white);color:var(--ink);
+  font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 7px}
+/* What the day's update claimed, sitting in the cell under the photo. It
+   was a filled bar spanning the tile, which put a second block of ground in
+   every cell and made the grid read as rows of two-part cards. The words
+   carry their own colour; they don't need a ground to sit on. */
+/* 2px of left padding, because the diamond is a square turned 45deg: its
+   points reach ~1.5px past the 7px box it is laid out in, and the chip clips
+   its own overflow to keep a long label on one line — which was slicing the
+   left point flat. */
+.tlg-st{flex:none;display:flex;align-items:center;gap:6px;padding:0 0 0 2px;background:transparent;
+  font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.tlg-st::before{content:'';flex:none;width:7px;height:7px;box-sizing:border-box;transform:rotate(45deg);
+  border:1.5px solid currentColor;background:transparent}
+.tlg-st.s-inprogress{color:var(--info,#1F76B8)}
+.tlg-st.s-inprogress::before{background:linear-gradient(to bottom left,transparent 50%,currentColor 50%)}
+.tlg-st.s-complete{color:var(--success,#2E9048)}
+.tlg-st.s-complete::before{background:currentColor}
+.tlg-st.s-rework{color:#A61A0F}
+.tlg-st.s-rework::before{background:currentColor}
+.tlg-st.s-notstarted{color:var(--midtone)}
+/* Kept as an alias: .tlg-st carries no ground of its own any more. */
+.tlg-st-bare{padding:0 0 0 2px;background:transparent}
+
+/* Nothing was posted. Dashed, because the cell is a slot that stayed open
+   rather than a thing with nothing in it. */
+.tlg-none{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;text-align:center;
+  border:1px dashed var(--stroke);background:transparent;
+  font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--t3)}
+/* An update went in but carried no photo — a filled cell, because something
+   did happen here. */
+.tlg-nophoto{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;
+  background:var(--sunken);color:var(--t3);
+  font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;text-align:center}
+.tlg-nophoto svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.2}
+/* Today takes input instead of reporting. */
+.tlg-add{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;
+  border:1px dashed var(--midtone);background:transparent;cursor:pointer;color:var(--t2);
+  font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;transition:background .12s,border-color .12s,color .12s}
+.tlg-add:hover{background:var(--sunken);border-color:var(--ink);color:var(--ink)}
+.tlg-add svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.3}
+
+/* Add-update dialog. Deliberately small: a status, a note, and photos. */
+.tlg-scrim{position:fixed;inset:0;z-index:120;background:rgba(26,26,26,.32);display:flex;align-items:center;justify-content:center;padding:24px}
+.tlg-modal{width:420px;max-width:100%;max-height:100%;overflow:auto;background:var(--white);border:1px solid var(--stroke)}
+.tlg-modal-hd{display:flex;align-items:baseline;gap:8px;padding:14px 16px;border-bottom:1px solid var(--stroke)}
+.tlg-modal-hd b{font-family:var(--body);font-size:15px;font-weight:700;color:var(--ink)}
+.tlg-modal-hd span{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--t3)}
+.tlg-modal-bd{padding:16px;display:flex;flex-direction:column;gap:14px}
+.tlg-lbl{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--t3);margin-bottom:7px;display:block}
+.tlg-sts{display:flex;flex-wrap:wrap;gap:6px}
+.tlg-sts button{background:var(--white);border:1px solid var(--stroke);padding:5px 10px;cursor:pointer;
+  display:inline-flex;align-items:center;gap:6px;
+  font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--t2)}
+.tlg-sts button:hover{border-color:var(--ink)}
+.tlg-sts button.on{border-color:var(--ink);background:var(--sunken);color:var(--ink)}
+.tlg-modal textarea{width:100%;min-height:74px;resize:vertical;padding:9px 10px;border:1px solid var(--stroke);
+  background:var(--white);font-family:var(--body);font-size:13px;color:var(--ink)}
+.tlg-modal textarea:focus{outline:0;border-color:var(--ink)}
+.tlg-modal-ft{display:flex;align-items:center;gap:10px;padding:13px 16px;border-top:1px solid var(--stroke)}
+.tlg-modal-ft .tlg-count{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--t3)}
+.tlg-modal-ft .tlg-right{margin-left:auto;display:flex;gap:8px}
+/* Band is a vertical stack now: horizontal walk picker row on top, then the
+   3-column photo grid full-width below. This lets photos claim the entire
+   right-panel width instead of losing 88px + a gutter to the left aside. */
+.tl-band{display:flex;flex-direction:column;gap:6px}
+.tl-cells{display:grid;grid-template-columns:1fr 1fr 1fr;column-gap:10px}
+/* Horizontal picker row: label + pill options + optional X remove */
+.tl-walks{position:relative}
+/* Walk-picker row — no more boxed bg. Just the label + trigger button
+   sit inline; the button itself carries the visual weight. */
+.tl-walks-row{display:flex;align-items:center;gap:14px;padding:0;background:transparent;border:0;flex-wrap:wrap}
+.tl-walks-row .tl-walks-title{font-size:10px;font-family:var(--mono);color:var(--t3);text-transform:uppercase;letter-spacing:.1em;font-weight:700;flex-shrink:0;margin:0}
+.tl-walk-opts{display:flex;align-items:center;gap:4px;flex-wrap:wrap;flex:1;min-width:0}
+.tl-walks-remove{width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:none;cursor:pointer;color:var(--t3);transition:color .12s,background .12s;padding:0;flex-shrink:0}
+.tl-walks-remove:hover{color:var(--ink);background:rgba(0,0,0,.08)}
+.tl-walks-remove svg{width:10px;height:10px;stroke:currentColor;fill:none;display:block}
+/* Walk pill: dot + short name + date, click to select */
+.tl-walk-opt{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;background:var(--white);border:1px solid var(--stroke);cursor:pointer;transition:background .12s,border-color .12s,color .12s;font-family:var(--body);line-height:1.2;flex-shrink:0}
+.tl-walk-opt:hover{border-color:var(--midtone);background:var(--white)}
+.tl-walk-opt.is-selected{background:var(--ink);border-color:var(--ink);color:var(--white)}
+.tl-walk-opt.is-selected .tl-walk-name{color:var(--white)}
+.tl-walk-opt.is-selected .tl-walk-date{color:rgba(255,255,255,.75)}
+.tl-walk-opt.is-selected .tl-walk-dot{box-shadow:0 0 0 1.5px rgba(255,255,255,.8)}
+.tl-walk-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.tl-walk-name{font-size:10px;font-weight:700;color:var(--ink);white-space:nowrap}
+.tl-walk-date{font-family:var(--mono);font-size:9.5px;color:var(--t3);white-space:nowrap;letter-spacing:.02em}
+/* ── Walk picker: date-based dropdown replaces the chip strip ─────────
+   Trigger button shows the currently-selected walk (dot + short name +
+   date + caret). Click opens a calendar month view where only the
+   configured site-walk dates are pickable. */
+.tl-walk-picker{position:relative;flex:1;min-width:0}
+/* Trigger button — no outline / no bg. The chevron carries the "this
+   opens a picker" signal on its own. Hover / open states add a subtle
+   underline instead of a full border. */
+.tl-walk-picker-btn{display:inline-flex;align-items:center;gap:10px;padding:4px 4px;background:transparent;border:0;cursor:pointer;transition:opacity .12s;font-family:var(--body);line-height:1.2;min-height:0}
+.tl-walk-picker-btn:hover{opacity:.75;border-color:transparent;box-shadow:none}
+.tl-walk-picker-btn.is-open{opacity:1;border:0;box-shadow:none}
+.tl-walk-picker-btn:hover{border-color:var(--ink)}
+.tl-walk-picker-btn.is-open{border-color:var(--ink);box-shadow:0 0 0 2px rgba(26,26,26,.05)}
+.tl-walk-picker-name{font-size:14px;font-weight:700;color:var(--ink);white-space:nowrap}
+.tl-walk-picker-date{font-family:var(--body);font-size:13px;font-weight:500;color:var(--t2);letter-spacing:0;white-space:nowrap;margin-left:4px}
+.tl-walk-picker-caret{width:11px;height:11px;stroke:var(--t2);fill:none;margin-left:auto;flex-shrink:0;transition:transform .12s}
+.tl-walk-picker-btn.is-open .tl-walk-picker-caret{transform:rotate(180deg);stroke:var(--ink)}
+.tl-cal-popover{position:absolute;top:calc(100% + 6px);left:0;z-index:60;width:260px;background:var(--white);border:1px solid var(--ink);box-shadow:0 8px 24px rgba(0,0,0,.14);padding:12px;font-family:var(--body)}
+.tl-cal-hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.tl-cal-month{font-family:var(--display);font-size:14px;font-weight:700;color:var(--ink);letter-spacing:-.005em}
+.tl-cal-nav{width:24px;height:24px;background:none;border:1px solid var(--stroke);cursor:pointer;color:var(--t2);display:inline-flex;align-items:center;justify-content:center;padding:0;transition:color .12s,border-color .12s}
+.tl-cal-nav:hover{color:var(--ink);border-color:var(--ink)}
+.tl-cal-nav svg{width:11px;height:11px}
+.tl-cal-dow{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:4px}
+.tl-cal-dow span{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--t3);text-align:center;padding:4px 0}
+.tl-cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.tl-cal-day{aspect-ratio:1;position:relative;display:flex;align-items:center;justify-content:center;font-family:var(--body);font-size:12px;color:var(--t3);border:1px solid transparent;background:transparent;padding:0}
+.tl-cal-day.is-blank{background:transparent;border:0}
+.tl-cal-day.is-empty{color:var(--t3);opacity:.55}
+.tl-cal-day.is-walk{color:var(--ink);font-weight:700;cursor:pointer;background:var(--sunken);transition:background .12s,border-color .12s,color .12s}
+.tl-cal-day.is-walk:hover{border-color:var(--ink);background:var(--white)}
+.tl-cal-day.is-walk.is-selected{background:var(--ink);color:var(--white);border-color:var(--ink)}
+.tl-cal-day-num{position:relative;z-index:1}
+.tl-cal-day-dot{position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:5px;height:5px;border-radius:50%}
+.tl-cal-day.is-selected .tl-cal-day-dot{box-shadow:0 0 0 1px rgba(255,255,255,.7)}
+.tl-cal-foot{margin-top:10px;padding-top:8px;border-top:1px solid var(--stroke);font-family:var(--body);font-size:10px;color:var(--t3);font-style:italic;line-height:1.4}
+/* Add-date placeholder shown when band B is removed */
+.tl-add-band{display:flex;align-items:center;justify-content:center;gap:6px;height:56px;border:1px dashed var(--midtone);background:transparent;color:var(--t2);font:inherit;font-size:12px;font-weight:500;cursor:pointer;transition:color .12s,background .12s,border-color .12s;font-family:var(--body)}
+.tl-add-band:hover{color:var(--ink);background:var(--sunken);border-color:var(--t3)}
+/* Photo cell — 4/3 aspect, room-tint top stripe, dashed empty state */
+.tl-cell{aspect-ratio:4/3;background:var(--sunken);border:1px solid var(--stroke);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;cursor:pointer;transition:filter .15s}
+.tl-cell:hover{filter:brightness(.94)}
+.tl-cell.current{border-color:var(--midtone);box-shadow:inset 0 0 0 1px var(--midtone)}
+.tl-cell[data-room-id]{box-shadow:inset 0 6px 0 0 var(--room-tint,transparent)}
+.tl-cell[data-room-id].current{box-shadow:inset 0 6px 0 0 var(--room-tint,transparent),inset 0 0 0 1px var(--midtone)}
+/* Empty-cell path: solid cream/tan aligned with the design styleguide (no
+   diagonal stripes). Room-tinted variant lightens the fill with a hint of the
+   room color mixed into --sunken so the room context still reads without
+   overwhelming the empty state. Dashed border stays as the "missing" cue. */
+.tl-cell:has(.tl-cell-empty){background:var(--sunken);border-style:dashed;border-color:var(--stroke)}
+.tl-cell[data-room-id]:has(.tl-cell-empty){background:color-mix(in srgb,var(--room-tint) 10%,var(--sunken));border-color:color-mix(in srgb,var(--room-tint) 35%,var(--stroke));border-style:dashed;box-shadow:inset 0 6px 0 0 var(--room-tint,transparent)}
+.tl-cell-empty{font-family:var(--mono);font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.12em;font-weight:700}
+.tl-cell-img{position:absolute;inset:0;width:100%;height:100%;display:block;background-size:cover;background-position:center}
+/* Green completion badge in top-right of every photo cell */
+.tl-cell-status{position:absolute;top:8px;right:8px;width:22px;height:22px;pointer-events:none;filter:drop-shadow(0 1px 3px rgba(0,0,0,.28))}
+.tl-cell-status svg{width:100%;height:100%;display:block}
+/* Bottom gradient overlay with task name + walk short */
+.tl-cell-label{position:absolute;left:0;right:0;bottom:0;padding:6px 8px 7px;background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.58) 100%);color:#fff;font-size:10px;line-height:1.25;display:flex;flex-direction:column;gap:1px;pointer-events:none}
+.tl-cell-task{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl-cell-walk{font-family:var(--mono);font-size:9.5px;opacity:.85;letter-spacing:.04em;text-transform:uppercase}
+/* Bottom slider — scrub through slot list */
+.tl-nav-slider{flex-shrink:0;padding:8px 18px 10px;border-top:1px solid var(--stroke);background:#F7F5F0;display:flex;flex-direction:column;gap:4px}
+.tl-nav-slider-hdr{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.tl-nav-slider-title{font-family:var(--mono);font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.tl-nav-current-label{font-size:10px;color:var(--ink);font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right;flex:1}
+.tl-nav-idx{font-family:var(--mono);font-size:10px;color:var(--t3);font-weight:400;margin-left:8px}
+.tl-nav-range-wrap{position:relative;padding:6px 0;cursor:pointer;touch-action:none;user-select:none}
+.tl-nav-track{position:relative;height:6px;background:var(--sunken);border:1px solid var(--stroke);overflow:visible}
+.tl-nav-track-fill{position:absolute;left:0;top:0;bottom:0;background:var(--midtone)}
+.tl-nav-thumb{position:absolute;top:50%;width:14px;height:14px;border-radius:50%;background:var(--ink);border:2px solid var(--white);box-shadow:0 0 0 1px var(--ink),0 1px 3px rgba(0,0,0,.25);transform:translate(-50%,-50%);pointer-events:none;z-index:2}
+/* Ticks now live INSIDE the track — vertical hairlines that visually divide
+   the horizontal rail. They straddle the 6px track (top:-3px, height:12px)
+   so they read as demarcations without needing a second row underneath. */
+.tl-nav-tick{position:absolute;top:-3px;width:1.5px;height:12px;background:var(--midtone);transform:translateX(-.75px);z-index:1;pointer-events:none;border-radius:1px}
+.tl-nav-tick.is-current{background:var(--ink)}
+.tl-nav-groups{position:relative;height:22px;margin-top:2px}
+.tl-nav-group-label{position:absolute;top:0;font-size:10px;line-height:22px;color:var(--t3);padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;box-sizing:border-box;border-left:1px solid var(--stroke);letter-spacing:.01em;cursor:pointer;transition:background .12s,color .12s}
+.tl-nav-group-label:first-child{border-left:none}
+.tl-nav-group-label:hover{color:var(--ink);background:rgba(0,0,0,.03)}
+.tl-nav-group-label.is-current{color:var(--ink);font-weight:700;background:var(--sunken)}
+.pano-controls{display:flex;align-items:center;gap:14px;padding:12px 0;flex-wrap:wrap}
+.pano-walk-sel{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;background:var(--white);border:1px solid var(--stroke);cursor:pointer;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);transition:border-color .12s}
+.pano-walk-sel:hover{border-color:var(--ink)}
+.pano-walk-sel select{appearance:none;-webkit-appearance:none;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);background:transparent;border:0;padding:0 18px 0 0;cursor:pointer;outline:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M3 4.5L6 7.5l3-3' stroke='%231A1A1A' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right center}
+.pano-walk-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.pano-walk-lbl{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--t3);margin-right:2px}
+.pano-legend{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-left:auto}
+.pano-legend-item{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--t2)}
+.pano-legend-swatch{width:11px;height:11px;background:currentColor;border-radius:2px;flex-shrink:0}
+.pano-empty{display:flex;align-items:center;justify-content:center;height:56px;font-family:var(--body);font-size:12px;color:var(--t3);font-style:italic;background:var(--app-bg);padding:0 16px}
+/* Task-focused view — big banner header + featured strips. */
+.pano-taskhead{background:var(--white);border:1px solid var(--ink);padding:14px 18px;display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.pano-taskhead-l .eyebrow{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--t3);margin-bottom:4px}
+.pano-taskhead-l .name{font-family:var(--display);font-size:15px;font-weight:700;color:var(--ink);letter-spacing:-.01em}
+.pano-taskhead-r{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--t2);text-align:right}
+
+/* ── PROGRESS view: task activity feed ────────────────────────────────
+   Inspired by the scope-review prototype's Task Activities section. Shows
+   dated progress updates (notes + photos + status changes) chronologically
+   grouped for the selected task, or a project-wide roll-up if no task is
+   selected. Reuses tokens from the design system so it drops in cleanly. */
+.prog{padding:22px 28px 60px;max-width:none;margin:0;display:flex;flex-direction:column;gap:22px}
+/* ── PROGRESS TAB · Task drill-in (pgd) ────────────────────────────────
+   Ported from scope-review.html's task-detail modal and re-laid-out for
+   the tab context: nav row → title → action buttons → photo strip (top)
+   → details grid → task activities feed. Uses the tokens from this file
+   (--ink, --success, --error, --stroke, --sunken, --body, --mono). */
+.pgd{padding:22px 28px 60px;max-width:none;margin:0;display:flex;flex-direction:column;gap:22px}
+/* Prev / next task row */
+.pgd-navrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pgd-nav-btn{display:inline-flex;align-items:center;gap:8px;background:transparent;border:0;padding:4px 6px;font-family:var(--body);font-size:13px;font-weight:500;color:var(--t2);cursor:pointer;transition:color .12s;max-width:45%;min-width:0}
+.pgd-nav-btn:hover:not(:disabled){color:var(--ink)}
+.pgd-nav-btn:disabled{opacity:.35;cursor:not-allowed}
+.pgd-nav-arrow{font-size:18px;line-height:1;color:currentColor;flex-shrink:0;font-weight:700}
+.pgd-nav-text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* Title section */
+.pgd-title-sec{display:flex;flex-direction:column;gap:6px}
+.pgd-subtitle{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--t3)}
+.pgd-subtitle-sep{margin:0 4px;color:var(--midtone)}
+/* Matched to the amount beside it — the two are a pair, and 26px made the
+   name shout over the number people actually came for. */
+.pgd-title{font-family:var(--display);font-size:18px;font-weight:700;color:var(--ink);letter-spacing:-.01em;line-height:1.2}
+/* Action buttons — big colored pills, ported palette */
+.pgd-actions{display:flex;gap:10px;flex-wrap:wrap}
+.pgd-act-btn{border:0;border-radius:8px;padding:11px 18px;font-family:var(--body);font-size:13px;font-weight:700;letter-spacing:.005em;color:var(--white);cursor:pointer;transition:transform .12s,filter .12s;line-height:1.2}
+.pgd-act-btn:hover{transform:translateY(-1px);filter:brightness(1.05)}
+.pgd-act-approve{background:var(--success,#2E9048)}
+.pgd-act-approve.is-done{background:#1F6F45}
+.pgd-act-request{background:#C4600A}
+.pgd-act-request.is-done{background:#8F5A24}
+.pgd-act-delete{background:var(--error,#C0443A)}
+/* Photo strip — horizontal scroll of task + group photos */
+.pgd-photos{display:flex;gap:10px;overflow-x:auto;padding:4px 2px;scrollbar-width:thin}
+/* A populated strip has no dashed tile to light, so the strip itself answers
+   — an outline and a wash across the whole reel, which also says the drop
+   lands here rather than on whichever tile happens to be under the cursor. */
+.pgd-photos[data-tdrop].is-drag{outline:2px dashed var(--midtone);outline-offset:3px;background:rgba(125,116,105,.06)}
+/* The reel while a file is over it. Tiles recede rather than disappear —
+   they're what tells you which reel you're pointed at, and removing them
+   collapses the strip's height so the target moves out from under the
+   cursor mid-drag. */
+.pgd-reel{position:relative}
+/* Hidden rather than faded. At 15% they were still legible enough to read
+   as content behind the label, and any residual repaint on them showed
+   through. visibility keeps their footprint, so the strip holds its height
+   and the target doesn't move out from under the cursor. */
+.pgd-reel.is-drag .pgd-photo-fig,.pgd-reel.is-drag .pgd-up-fig{visibility:hidden}
+/* The strip must keep receiving events while lit. pointer-events:none here
+   meant the moment it lit up it stopped being hit-testable, so the next
+   dragover found nothing, the state cleared, the cursor hit the strip again
+   and it re-lit — the flicker was the zone switching itself off and on many
+   times a second. The tiles are visibility:hidden, which already takes them
+   out of hit-testing, so nothing inside can steal the target anyway. */
+.pgd-drop-hint{display:none;position:absolute;inset:4px 2px;align-items:center;justify-content:center;gap:10px;pointer-events:none;color:var(--ink)}
+.pgd-reel.is-drag .pgd-drop-hint{display:flex}
+.pgd-drop-hint svg{width:26px;height:26px;stroke:currentColor;stroke-width:1.6;fill:none;flex:none}
+.pgd-drop-hint span{font-family:var(--body);font-size:14px;color:var(--t2)}
+.pgd-drop-hint b{font-weight:700;color:var(--ink)}
+/* A file on its way up. Same footprint as the tile it becomes, so the strip
+   doesn't jump when it resolves. Named -tile because .pgd-up was already
+   taken by the inline lemon chip in the group header — the collision made
+   every uploading tile paint solid accent. */
+.pgd-up-tile{display:flex;align-items:flex-end;justify-content:center;background:var(--sunken);border:1px solid var(--stroke)}
+.pgd-up-bar{width:100%;height:3px;background:rgba(125,116,105,.22)}
+.pgd-up-fill{display:block;height:100%;background:var(--ink);transition:width .18s linear}
+.pgd-up-fig .pgd-photo-cap{color:var(--t3)}
+/* Failed in place, with the reason on the tile — you can see which file it
+   was without dismissing anything. */
+.pgd-up-fig.is-error .pgd-up-tile{align-items:center;border-color:var(--error,#C0443A);background:var(--error-fill,#FBEDEB)}
+.pgd-up-why{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--error,#C0443A);text-align:center;padding:0 6px}
+/* Toast action. Lemon on the toast's ink ground — the one thing in it you
+   can press. */
+.toast-msg{margin-right:14px}
+.toast-act{background:none;border:0;padding:0;cursor:pointer;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.toast-act:hover{text-decoration:underline}
+.pgd-photos::-webkit-scrollbar{height:6px}
+.pgd-photos::-webkit-scrollbar-thumb{background:var(--stroke);border-radius:3px}
+/* Photo tile + its date caption. Square corners per the design system. */
+.pgd-photo-fig{flex:0 0 auto;margin:0;display:flex;flex-direction:column;gap:5px}
+/* The still the video is currently passing through. */
+.pgd-photo-fig.is-at .pgd-photo{outline:3px solid var(--ink);outline-offset:-3px}
+/* Shift-click gathers photos already in the reel so they can be dragged
+   onto the rail, the same way pulled frames are. */
+/* The moment a still was taken from, on the stills that came from footage. */
+.pgd-photo-at{position:absolute;left:0;bottom:0;z-index:4;display:inline-flex;align-items:center;gap:4px;transition:opacity .14s ease;
+  padding:3px 6px;background:rgba(26,26,26,.78);color:var(--white);
+  font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.04em}
+.pgd-photo-at svg{width:10px;height:10px}
+.pgd-photo-fig.v2g-psel .pgd-photo{outline:3px solid var(--ink);outline-offset:-3px}
+.pgd-photo-fig.v2g-psel{cursor:grab}
+.v2g-pck{position:absolute;right:6px;bottom:6px;z-index:6;width:20px;height:20px;background:var(--ink);color:var(--white);
+  display:none;align-items:center;justify-content:center}
+.v2g-pck svg{width:12px;height:12px;stroke:currentColor}
+.pgd-photo-fig.v2g-psel .v2g-pck{display:inline-flex}
+.pgd-photo-fig.is-at .pgd-photo-date{color:var(--ink);font-weight:700}
+.pgd-photo{flex:0 0 auto;width:170px;aspect-ratio:4/3;border:0;position:relative;cursor:pointer;overflow:hidden;transition:transform .12s,box-shadow .12s;padding:0}
+/* A photo's date is its walk's date — the walk IS the capture session. */
+.pgd-photo-date{font-family:var(--body);font-size:12px;font-weight:400;letter-spacing:0;color:var(--t2);white-space:nowrap}
+.pgd-photo-date .pgd-photo-date-walk{color:var(--t3)}
+.pgd-photo:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(26,26,26,.14)}
+.pgd-photo-group::after{content:none}
+.pgd-photo-walk{position:absolute;top:6px;left:6px;font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:rgba(26,26,26,.72);padding:2px 6px;backdrop-filter:blur(4px)}
+/* "GROUP" corner badge — surfaced on group-scope photos in the group-page
+   strip so users can distinguish scope photos from task photos at a glance.
+   Same dark ink chip as .pgd-photo-walk, just fixed text. */
+.pgd-photo-groupbadge{position:absolute;top:6px;left:6px;font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:var(--ink);padding:2px 6px}
+/* Always white. Every photo empty is a real drop bar now, so this class is
+   only ever notes, tasks and activity — none of which you can drop on, and
+   none of which should wear the tan-and-dashed treatment that says you can. */
+.pgd-photos-empty{padding:20px;text-align:center;font-family:var(--body);font-size:12px;color:var(--t3);font-style:italic;background:var(--white);border:1px solid var(--stroke)}
+/* Details section (2-col grid) */
+.pgd-details-sec{display:flex;flex-direction:column;gap:12px}
+/* Media is one card: the header sits on it rather than floating above, and
+   the footage and the stills it produced share an edge instead of reading
+   as two unrelated blocks stacked together. */
+.pgd-mediasec{gap:0;border:1px solid var(--stroke);background:var(--app-bg,#FFFDF8)}
+/* No rule under the label. The media sits directly beneath its own heading
+   inside one bordered box — a divider there split the box into two panels
+   and made the heading look like a section of its own. */
+/* No bottom padding on the header. It had 11px and the strip below it had
+   12px of its own, so the gap between the title and the first tile was the
+   sum of the two — twice what either was meant to be. The strip's own
+   padding now sets it, at every level. */
+.pgd-mediasec .v2g{margin:0;border:0;border-bottom:1px solid var(--stroke)}
+.pgd-mediasec .pgd-photos{padding:4px 0 8px}
+/* Task Media and Group & Task Media pin under the tabs. The header scrolls
+   away; notes, options, tasks and activity pass beneath it, so the photos stay in view while
+   the scope is being edited. top:0 is the top of #workBody, the scroller
+   that sits directly below the tab bar. Its fill is already opaque. */
+.pgd-mediasec.is-sticky{position:sticky;top:0;z-index:4}
+/* While the walk menu is open the bar has to out-stack the modules it
+   hangs over, or the menu reads as half a list. */
+body.wk-open .pgd-mediasec.is-sticky{z-index:60}
+/* ── Sticky media bar ────────────────────────────────────────────────
+   One full-width row: what you are looking at on the left, its reel filling
+   the rest. The title block used to be a heading above the strip, which cost
+   a line of height on a bar whose whole job is to stay pinned — beside it,
+   it costs nothing and names the reel at a glance. */
+/* ── Overview tab ────────────────────────────────────────────────────
+   Two kinds of row: a band of facts, and a band of facts with a label in
+   the margin naming what they are about. Same grid under both, so the
+   values line up down the card whichever band they sit in. */
+/* Its own container, because Overview is now a pane: at half width the
+   page has to reflow off its own box, not the window's. */
+.ov{padding:22px 28px 60px;display:flex;flex-direction:column;gap:14px;
+  container:ov / inline-size}
+/* A card like the others on this page, not a bar of its own: it reports
+   which document you are in, which is the same kind of fact as everything
+   below it. The one action it carries is ink, because the ground is
+   light. */
+.ov-outdated{display:flex;align-items:center;gap:18px;padding:16px 18px;
+  background:var(--white);border:1px solid var(--stroke);color:var(--t2);
+  font-family:var(--body);font-size:13px;line-height:1.45}
+.ov-outdated-b{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px}
+.ov-outdated-b b{font-weight:700;color:var(--ink)}
+.ov-outdated-b i{font-style:normal;color:var(--t2)}
+.ov-outdated-btn{flex:none;height:36px;padding:0 16px;background:var(--ink);
+  border:1px solid var(--ink);color:var(--white);font-family:var(--mono);font-size:9px;
+  font-weight:700;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;
+  transition:background .12s,border-color .12s,color .12s}
+.ov-outdated-btn:hover{background:var(--white);color:var(--ink)}
+.ov-outdated-btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@container ov (max-width:620px){
+  .ov-outdated{flex-wrap:wrap;gap:12px}
+  .ov-outdated-b{flex:1 1 100%}
+  .ov-outdated-btn{margin-left:auto}
+}
+/* Section heads on Overview read exactly as they do on Documents: the
+   two tabs are one page split in half, and a different title treatment on
+   each would say they were unrelated. */
+/* Half what it was. 16px of margin on top of the column's own 14px gap
+   put 30px between a description and the thing it describes — enough
+   air for the sentence to read as its own paragraph rather than as the
+   module's first line. The 14px gap carries it alone now, and every
+   head on the page sits the same distance above its module. */
+.ov-hd{margin-top:8px}
+/* Two classes, not one: `.art-sec-hdr{margin-bottom:16px}` is written
+   later in the sheet and wins a tie on specificity, which is why the
+   30px stayed put the first time. */
+.art-sec-hdr.ov-hd{margin-bottom:0}
+/* A title belongs to what is under it. The register's head had 14px
+   above and 26 below, so the words sat nearer the strip they had
+   nothing to do with than the card they name. Flipped to 22 above and
+   16 below — the same pair every other head on this page already
+   uses, so the whole column reads at one rhythm. */
+.ov .art-sec > .art-sec-hdr{margin-top:8px;margin-bottom:4px}
+/* ── Access info ─────────────────────────────────────────────────────
+   A dashed rule above it, because this is the one block on the page that
+   is hidden until somebody asks for it. */
+/* The same four columns the grids above it use, so a gate code's box
+   starts where Job end's value starts. On its own 140px tracks the
+   access row was the one block on the card that did not line up with
+   anything, which editing made obvious: three boxes at three widths
+   none of which matched a column above them. */
+.ov-access{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 22px;
+  margin-top:14px;padding:16px 0 4px;border-top:1px dashed var(--stroke)}
+/* Editing, each field fills its column — capped at 220px the boxes
+   stopped short of their own track and the three left edges lined up
+   over three different right edges. */
+.ov-access .ov-in{max-width:none}
+/* On arrival is a paragraph, so it takes the two columns the codes do
+   not — the row then reads code, code, note, all on one spine. */
+.ov-ac-f.is-wide{grid-column:3 / -1}
+.ov-ac-f{display:flex;flex-direction:column;gap:4px;min-width:0}
+/* The same label and the same value size as every other field on the
+   card — they are facts about the property, not a headline, and at 22px
+   they were competing with the address. */
+.ov-ac-k{font-family:var(--mono);font-size:8.5px;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--t3)}
+/* The codes are data on this card like any other — 13px, the size every
+   other value here is set at. At 14/700 mono they read as a headline on
+   a card whose headline is the address. */
+/* The body face, like every other value on this card. Mono made a gate
+   code look like a document ID — a thing to quote rather than a thing to
+   punch into a keypad. Tabular figures stay: they are still digits being
+   read in a row. */
+.ov-ac-v{font-family:var(--body);font-size:13px;font-weight:500;letter-spacing:0;
+  color:var(--ink);font-variant-numeric:tabular-nums}
+.ov-ac-txt{font-family:var(--body);font-size:13px;font-weight:500;line-height:1.45;
+  color:var(--ink);max-width:68ch}
+@container ov (max-width:700px){
+  .ov-access{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ov-ac-f.is-wide{grid-column:1 / -1}
+}
+/* ── Contractor assignments, inside the job card ─────────────────────
+   Rows, not a chart: no column rules and no box around them. One hairline
+   between entries, and a single thread down the left that each row ticks
+   off — with an L where an override hangs under the trade it belongs to. */
+.ov-as-row{display:grid;align-items:center;gap:14px;padding:12px 16px 12px 34px}
+.ov-as-row{grid-template-columns:minmax(0,160px) 104px minmax(0,1fr) 124px 78px}
+.ov-as-rows{position:relative}
+/* The thread. It stops at the last tick rather than running to the floor. */
+.ov-as-rows::before{content:'';position:absolute;left:12px;top:0;bottom:24px;
+  width:1px;background:var(--stroke)}
+/* No rules between rows. Every row is one line, so the thread and the
+   white space do the separating — a hairline under each was a third
+   horizontal line in a block that already had two. */
+.ov-as-row{position:relative}
+.ov-as-row::before{content:'';position:absolute;left:12px;top:50%;width:11px;height:1px;
+  background:var(--stroke)}
+/* 14px, like every other piece of body copy on this page. These rows
+   were set a point and a half larger than the ledger above them and the
+   activity below, which made the contractor list read as the loudest
+   thing in the card. */
+.ov-as-tr{font-family:var(--body);font-size:14px;font-weight:700;color:var(--ink);
+  min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ov-as-k{text-align:right;min-width:0;overflow:hidden;text-overflow:ellipsis;
+  font-family:var(--mono);font-size:8.5px;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--t3);white-space:nowrap}
+.ov-as-k.is-ovr{color:var(--error)}
+.ov-as-gc{display:flex;align-items:center;gap:10px;min-width:0;
+  font-family:var(--body);font-size:14px;color:var(--ink)}
+.ov-as-gcn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* The chip says how many exceptions the trade has and opens them. */
+.ov-as-ovr{flex:none;display:inline-flex;align-items:center;gap:6px;padding:3px 7px;
+  background:var(--sunken);border:1px solid var(--stroke);cursor:pointer;
+  font-family:var(--mono);font-size:8.5px;font-weight:700;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--t2);white-space:nowrap}
+.ov-as-ovr:hover{border-color:var(--ink);color:var(--ink)}
+.ov-as-ovr svg{width:9px;height:9px;fill:none;stroke:currentColor;stroke-width:1.8;
+  stroke-linecap:round;stroke-linejoin:round;transition:transform .14s}
+.ov-as-ovr.is-open svg{transform:rotate(180deg)}
+.ov-as-gc.is-gc{font-style:italic;color:var(--t2)}
+.ov-as-amt{text-align:right;font-family:var(--body);font-size:14px;font-weight:700;
+  color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ov-as-n{text-align:right;font-family:var(--body);font-size:13px;color:var(--t3);
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.ov-as-n i{font-style:normal}
+/* An override hangs off the trade above it: a drop from that row, then a
+   tick of its own. */
+/* Only the trade name steps in. Shifting the whole row moved every
+   column with it, so the labels and the names stopped lining up with the
+   rows above. */
+.ov-as-row.is-ovr .ov-as-tr{padding-left:24px}
+.ov-as-row.is-ovr::before{left:36px;width:11px}
+/* The drop starts at the middle of the row above — a fixed offset left it
+   hanging in the gap, joined to nothing. */
+.ov-as-row.is-ovr::after{content:'';position:absolute;left:36px;top:-50%;bottom:50%;
+  width:1px;background:var(--stroke)}
+.ov-as-row.is-ovr .ov-as-tr{font-size:13px;font-weight:400;color:var(--t2)}
+.ov-as-row.is-ovr .ov-as-amt{font-weight:400;color:var(--t2)}
+/* The platform's own select brings its rounded corners, its blue focus
+   ring and a caret pinned to the frame. Square, ink-ruled, with the same
+   chevron the rest of the prototype draws, and room between the mark and
+   the edge. */
+.ov-as-sel{appearance:none;-webkit-appearance:none;width:100%;max-width:230px;
+  padding:6px 30px 6px 10px;background-color:var(--white);border:1px solid var(--ink);
+  border-radius:0;font-family:var(--body);font-size:13px;color:var(--ink);cursor:pointer;
+  background-repeat:no-repeat;background-position:right 9px center;background-size:11px 11px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%231A1A1A' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.ov-as-sel:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.ov-as-sel:hover{background-color:var(--sunken)}
+/* A grid of identical boxes gives the eye nothing to sort by, so an
+   empty one has to read as empty — "Not set" in tan and italic, which
+   is how the module writes an absence everywhere else. */
+.ov-as-sel.is-unset{color:var(--t3);border-color:var(--stroke);font-style:italic}
+/* The columns tighten before they stack: at a pane width where one line
+   still fits, stacking threw away the alignment for nothing. */
+@container ov (max-width:800px){
+  .ov-as-row{gap:8px;padding:11px 12px 11px 26px}
+  .ov-as-row{grid-template-columns:minmax(0,92px) 84px minmax(0,1fr) 96px 26px}
+  /* The word goes, the number stays — it is the only thing in that column
+     and the header above it is not there to be missed. */
+  .ov-as-n i{display:none}
+  .ov-as-tr{font-size:14px}
+  .ov-as-gc{font-size:13px}
+  .ov-as-amt{font-size:14px}
+  .ov-as-n{font-size:12px}
+  /* Ticks pull in with the padding, or they run under the words. */
+  .ov-as-row::before{width:8px}
+  .ov-as-row.is-ovr::before{left:26px;width:8px}
+  .ov-as-row.is-ovr::after{left:26px}
+  .ov-as-row.is-ovr .ov-as-tr{padding-left:20px}
+}
+@container ov (max-width:540px){
+  .ov-as-row{grid-template-columns:minmax(0,1fr) auto;gap:3px 14px}
+  .ov-as-tr{grid-column:1;grid-row:1}
+  .ov-as-amt{grid-column:2;grid-row:1}
+  .ov-as-k{grid-column:1;grid-row:2}
+  .ov-as-gc{grid-column:1;grid-row:3}
+  .ov-as-n{grid-column:2;grid-row:3;align-self:end}
+  .ov-as-row::before,.ov-as-rows::before,.ov-as-row.is-ovr::after{display:none}
+  .ov-as-row{padding-left:16px}
+  .ov-as-row.is-ovr{padding-left:30px}
+}
+/* ── Project activity ───────────────────────────────────────────────── */
+.oa-wrap{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.oa-table{align-self:stretch;border:1px solid var(--stroke);background:var(--white)}
+.oa-row{display:grid;
+  grid-template-columns:112px 22px 104px minmax(0,1.5fr) 132px minmax(0,1.5fr) 108px 124px;
+  gap:16px;align-items:start;padding:13px 16px;border-bottom:1px solid var(--stroke)}
+.oa-head{padding-top:9px;padding-bottom:9px;background:var(--sunken);align-items:center;
+  font-family:var(--mono);font-size:8.5px;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--t3)}
+/* The head borrows the body's cells, and four of them set their own body
+   font — an element-level declaration that outranks what the head row
+   passes down. So WHO, NOTE, DIFFERENCE and TOTAL came out at 14px while
+   DOCUMENT and WHAT, which have no size of their own, were correct. The
+   same trap the copies table had. */
+.oa-head .oa-c-date,.oa-head .oa-c-who,.oa-head .oa-c-what,.oa-head .oa-c-art,
+.oa-head .oa-c-note,.oa-head .oa-c-diff,.oa-head .oa-c-tot{
+  font-family:var(--mono);font-size:8.5px;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--t3);line-height:1.2}
+.oa-c-date{display:flex;flex-direction:column;gap:1px;text-align:right}
+.oa-c-date b{font-family:var(--body);font-size:13px;font-weight:400;color:var(--ink);white-space:nowrap}
+.oa-c-date i{font-style:normal;font-family:var(--body);font-size:12px;color:var(--t3)}
+/* The thread the entries hang on. */
+.oa-c-mark{position:relative;display:flex;justify-content:center;padding-top:4px}
+.oa-row:not(.oa-head) .oa-c-mark::before{content:'';position:absolute;top:0;bottom:-26px;
+  width:1px;background:var(--stroke)}
+.oa-dot{position:relative;width:10px;height:10px;background:var(--ink);
+  transform:rotate(45deg);flex:none}
+.oa-dot.is-done{background:var(--success)}
+.oa-dot.is-open{background:var(--white);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.oa-c-who{font-family:var(--body);font-size:14px;font-weight:700;color:var(--ink);white-space:nowrap}
+.oa-c-what{display:flex;flex-direction:column;gap:3px;min-width:0}
+.oa-what{display:flex;align-items:center;gap:6px;font-family:var(--body);font-size:14px;color:var(--ink)}
+.oa-car{flex:none;width:18px;height:18px;padding:0;display:inline-flex;align-items:center;
+  justify-content:center;background:none;border:0;cursor:pointer;color:var(--t3)}
+.oa-car svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:1.7;
+  stroke-linecap:round;stroke-linejoin:round;transition:transform .14s}
+.oa-car.is-open svg{transform:rotate(180deg)}
+.oa-car:hover{color:var(--ink)}
+.oa-hand{font-family:var(--body);font-size:13px;color:var(--t3)}
+.oa-hand b{font-weight:700;color:var(--t2)}
+.oa-c-art{display:flex;flex-direction:column;gap:2px;min-width:0}
+.oa-c-art b{font-family:var(--body);font-size:14px;font-weight:700;color:var(--ink)}
+.oa-c-art i{font-style:normal;font-family:var(--mono);font-size:8.5px;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--t3)}
+.oa-c-note{font-family:var(--body);font-size:13px;line-height:1.45;color:var(--t2);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.oa-c-diff{text-align:right;font-family:var(--body);font-size:14px;font-weight:700;
+  color:var(--t3);font-variant-numeric:tabular-nums;white-space:nowrap}
+.oa-c-diff.is-up{color:var(--error)}
+.oa-c-diff.is-down{color:var(--success)}
+.oa-c-tot{text-align:right;font-family:var(--body);font-size:14px;font-weight:700;color:var(--ink);
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.oa-c-tot i{font-style:normal;font-weight:400;color:var(--t3);margin-right:5px}
+.oa-row.is-open{background:var(--white)}
+/* Indented to the WHO column, so the block hangs off the person it
+   belongs to rather than starting under the date. */
+.oa-detail{padding:4px 16px 16px 186px;background:var(--sunken);
+  border-bottom:1px solid var(--stroke)}
+.oa-grp{padding:14px 0 6px;font-family:var(--body);font-size:14px;font-weight:700;color:var(--ink)}
+.oa-line{display:grid;grid-template-columns:104px minmax(0,auto) minmax(0,1fr);gap:14px;
+  align-items:baseline;padding:5px 0}
+.oa-line-id{font-family:var(--mono);font-size:10px;color:var(--t3);white-space:nowrap}
+.oa-line-nm{font-family:var(--body);font-size:14px;font-weight:700;color:var(--ink);white-space:nowrap}
+.oa-line-tx{font-family:var(--body);font-size:13px;color:var(--t2);min-width:0}
+/* The last row of the table rather than a link under it: it opens more of
+   the same list, so it belongs inside the box the list is in. */
+.oa-more{display:block;width:100%;padding:13px 16px;text-align:left;
+  background:none;border:0;cursor:pointer;
+  font-family:var(--body);font-size:13px;font-weight:700;color:var(--ink);
+  text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--midtone)}
+.oa-more:hover{text-decoration-color:var(--ink)}
+@container ov (max-width:980px){
+  .oa-head{display:none}
+  /* Stacked, an entry is one person's paragraph: who and when on the top
+     line, then what they did, then the document and what it moved, then
+     the note, then where the job landed. */
+  .oa-row{grid-template-columns:22px minmax(0,1fr) auto auto;gap:5px 12px;padding:15px 16px}
+  /* The row sets align-items:start, so the mark cell shrank to its dot
+     and the thread stopped a third of the way down the entry. Stretched,
+     it runs the whole height and joins the next one. */
+  .oa-row > .oa-c-mark{grid-column:1;grid-row:1 / span 4;align-self:stretch;padding-top:5px}
+  .oa-row > .oa-c-who{grid-column:2;grid-row:1}
+  /* One line, not a date over a year: stacked, the year hung off the
+     right edge on its own and read as a second fact. */
+  .oa-row > .oa-c-date{grid-column:3 / span 2;grid-row:1;flex-direction:row;
+    align-items:baseline;gap:5px;text-align:right;white-space:nowrap}
+  .oa-row > .oa-c-date b{font-size:12px}
+  .oa-row > .oa-c-date b::after{content:','}
+  .oa-row > .oa-c-what{grid-column:2 / span 3;grid-row:2}
+  .oa-row > .oa-c-note{grid-column:2 / span 3;grid-row:3;margin-top:5px}
+  /* The footer: which document the work went onto, what it moved, and
+     where the job landed — one line, read left to right. Stacked down
+     the entry these were three headings competing with the person's
+     name; the two money facts in particular were pinned to opposite
+     edges of the entry when they are a single sentence. */
+  .oa-row > .oa-c-art{grid-column:2;grid-row:4;flex-direction:row;align-items:baseline;
+    gap:7px;margin-top:9px}
+  .oa-row > .oa-c-art b{font-size:13px}
+  .oa-row > .oa-c-diff{grid-column:3;grid-row:4;font-size:13px;margin-top:9px}
+  .oa-row > .oa-c-tot{grid-column:4;grid-row:4;font-size:13px;margin-top:9px}
+  .oa-row > .oa-c-tot i{margin-right:3px}
+  /* Inline, so the caret follows the last word. As a flex child it was
+     pinned to the right of the cell, a long way from the sentence it
+     opens, once the sentence wrapped. */
+  .oa-what{display:block}
+  .oa-what .oa-car{vertical-align:-4px;margin-left:2px}
+  .oa-detail{padding-left:50px}
+  .oa-line{grid-template-columns:minmax(0,1fr);gap:2px}
+}
+/* Phone-width pane. The footer's three parts stop fitting on one line —
+   auto tracks cannot shrink past their content, so they ran over each
+   other rather than wrapping. The document takes a line of its own and
+   the two money facts keep theirs, together, against the right edge. */
+@container ov (max-width:430px){
+  .oa-row{grid-template-columns:22px minmax(0,1fr) auto;padding:14px 14px}
+  .oa-row > .oa-c-mark{grid-row:1 / span 5}
+  .oa-row > .oa-c-date{grid-column:3;grid-row:1}
+  .oa-row > .oa-c-date b{font-size:11px}
+  .oa-row > .oa-c-date i{font-size:11px}
+  .oa-row > .oa-c-what,
+  .oa-row > .oa-c-note{grid-column:2 / span 2}
+  .oa-row > .oa-c-art{grid-column:2 / span 2;grid-row:4}
+  .oa-row > .oa-c-diff{grid-column:2;grid-row:5;justify-self:end;margin-top:3px}
+  .oa-row > .oa-c-tot{grid-column:3;grid-row:5;margin-top:3px}
+}
+/* ── Identity strip ───────────────────────────────────────────────────
+   One band, read left to right: the picture, where it is, where it has
+   got to, then the codes. Thin on purpose — a tall card of the same
+   facts turns recognition into reading. */
+/* A definite height, so the photo's 3:2 resolves against a known number.
+   With min-height the ratio was computed from the minimum while the band
+   stretched past it, and the thumbnail came out at 1.46. */
+.ov-id{display:flex;align-items:stretch;gap:22px;padding:0 18px 0 0;
+  border:1px solid var(--stroke);background:var(--white);min-height:124px}
+/* The name on top, the record under it — a column, not a row. Side by
+   side the facts read as a caption on the address; stacked they read as
+   what they are, the job's own file. */
+.ov-id-body{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;
+  align-items:stretch;gap:0;padding:17px 0}
+/* Always 2:3. The strip sets the height and the width follows from the
+   ratio, so the photo keeps its proportion whatever the band does. */
+/* A fixed frame that fills the row. 183 × 122 is 3:2 at the strip's
+   natural height; when the strip grows the frame grows with it and a
+   real photo would cover-crop, which is what every other thumbnail in
+   the product does. Driving the width from aspect-ratio instead left it
+   at zero the moment the row stopped having a definite height. */
+/* The card is taller now that the record sits under the name, so the
+   photo widens with it rather than becoming a tall sliver. */
+.ov-id-shot{position:relative;flex:0 0 300px;align-self:stretch;min-height:122px;
+  padding:0;border:0;cursor:pointer;
+  background:linear-gradient(155deg,#E6DFD0,#D3C9B5 58%,#C2B7A0)}
+.ov-id-shot:hover{filter:brightness(1.04)}
+.ov-id-shot:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.ov-id-shot .ov-shot-tag{left:7px;bottom:7px;font-size:7.5px;padding:2px 5px}
+/* The address block takes the slack and the codes hug the right: with
+   both set to shrink, the facts grid claimed a third of the strip and
+   the size line — the shortest, most readable thing on it — was the one
+   that got an ellipsis. */
+/* The address never gives way. It is the headline of the strip, so the
+   codes absorb every pixel of shrinkage — they ellipse readably, an
+   address cut to "3484 South Main St…" does not. */
+/* The address block on the left, the strip's one control hard against
+   the right — the top right corner of the module, which is where a
+   control that belongs to the whole module goes. */
+.ov-id-main{flex:0 0 auto;min-width:0;padding:0;display:flex;
+  align-items:flex-start;justify-content:space-between;gap:20px}
+.ov-id-main-l{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;
+  align-items:flex-start;gap:4px}
+.ov-id-main > .ov-edit,.ov-id-main > .ov-edit-set{flex:none;margin-top:3px}
+/* The address is the headline of the strip, so it carries the weight and
+   everything under it steps down — locality, then the three numbers in
+   tan, which are description rather than identification. */
+.ov-id-addr{font-family:var(--display);font-size:20px;font-weight:700;color:var(--ink);
+  line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+/* The job's name after the address: same line, same size, lighter — one
+   is the place and the other is the work on it. */
+.ov-id-addr i{font-style:normal;font-family:var(--body);font-weight:400;color:var(--t2)}
+/* The locality is a value like any other on this strip, so it takes the
+   value treatment — 14/500 in ink, matching the four codes to its right.
+   Only the size line below it steps down, because that is description. */
+.ov-id-sub{font-family:var(--body);font-size:14px;font-weight:500;color:var(--ink);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+/* The job name reads as one line of context with the size beside it, so
+   it takes the same tan at the same weight. Italic and ink made it a
+   second headline under the address. */
+.ov-id-sub > i{font-style:normal;font-weight:500;color:var(--t3)}
+.ov-id-st{flex:none;align-self:flex-start}
+/* What kind of job, then where it has got to — two chips reading as one
+   answer, which is what the label over them asks for. */
+.ov-id-job{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ov-id-kind{display:inline-flex;align-items:center;padding:3px 7px;border-radius:6px;
+  background:var(--sunken);font-family:var(--mono);font-size:8.5px;font-weight:700;
+  letter-spacing:.09em;text-transform:uppercase;color:var(--t2)}
+/* One height for both chips. They are two labels on the same fact — what
+   kind of job it is, and where it has got to — and they were 17px and
+   20.8px, because one is set at 8.5px with no border and the other at
+   9.5px with one. Each still keeps its own type; only the box is shared,
+   stated outright rather than arrived at by adding padding to leading. */
+.ov-id-job > .ov-id-kind,.ov-id-job > .ov-id-st{box-sizing:border-box;height:21px;
+  padding-top:0;padding-bottom:0;display:inline-flex;align-items:center;line-height:1}
+/* The codes sit to the right, in one rhythm, so the eye can run along
+   them without the address column pulling it back. */
+/* Four shrinkable columns, not four content-sized ones: at max-content
+   the job name and the ID had no reason to give way and simply overlapped
+   each other once the strip ran out of room. Job name gets the widest
+   share because it is the only one that is prose. */
+/* Under the name, not beside it: six facts in three columns read as a
+   block of record about the job, where four of them strung along the
+   right of the address read as a caption on it. The rule is the join. */
+.ov-id-facts{flex:0 0 auto;align-self:stretch;display:grid;gap:13px 26px;min-width:0;
+  margin-top:14px;padding-top:14px;border-top:1px solid var(--stroke);
+  /* Job takes the larger share: it is the only cell holding two chips,
+     and at an even third they were nine pixels short of fitting and
+     broke onto two lines. */
+  grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);
+  /* Cells fill their track. Sized to their content they were as narrow
+     as the longest word in them, which wrapped the job's two chips onto
+     separate lines inside a column with 140px to spare. */
+  justify-items:stretch}
+/* Labels never wrap — a two-line "Property ID" over a one-line value put
+   the four columns on different baselines. */
+.ov-id-facts .ov-k{white-space:nowrap}
+.ov-id-facts .ov-f{min-width:0;max-width:100%}
+.ov-id-facts .ov-v,.ov-id-facts .ov-who-n{white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;display:block;max-width:100%}
+.ov-id-f{min-width:0}
+/* The IDs read as values, not as code. Mono set them apart from the job
+   name sitting between them, so the four columns looked like two kinds
+   of data when they are one — all four are just what this job is called
+   by somebody. They take the value treatment outright. */
+.ov-id-code{font-family:inherit;font-size:inherit;font-weight:inherit;letter-spacing:0}
+/* ── The organisation's own reference ────────────────────────────────
+   One field, and the pencil rides the label rather than the cell — the
+   same shape the Job budget uses, which is the other single field on
+   this page you can type into. A control parked beside the value reads
+   as editing the row; beside the label it reads as editing the field. */
+/* The label is a label again. It was an inline-flex box built to hold a
+   pencil beside the text, which put this one field's baseline a few
+   pixels off the two next to it once the pencil left. */
+.ov-id-orgf .ov-k{display:block;white-space:nowrap}
+/* And the input is sized like its neighbours: capped at 160 it was a
+   short box in a row of long ones. */
+.ov-in-org{max-width:none;min-width:0}
+/* The dot carries the gap now, the way it does between the address and
+   the job name on the line above: a bare margin read as two facts that
+   happened to be near each other rather than one line of context. */
+.ov-id-size{font-family:var(--body);font-size:13px;color:var(--t3);
+  white-space:nowrap}
+.ov-id-size i{font-style:normal}
+.ov-id-dot{margin:0 5px;color:var(--t3)}
+/* Several names to a role, stacked so the role reads once and the list
+   reads down — not a comma string that hides the second person. */
+.ov-who{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ov-who-n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ov-who-n b{font-weight:500;color:var(--ink)}
+.ov-who-n i{font-style:normal;font-weight:400;color:var(--t3);margin-left:7px}
+/* ── The team, as people ──────────────────────────────────────────────
+   Roles-as-fields broke the moment a role was held by two people and a
+   person held two roles — "With" especially, which named a state
+   (somebody is working on it) in the grammar of a job title. So the
+   block inverts: it lists the people, each with the role they hold, and
+   whoever has the job right now carries a tag that says so in words. */
+.ov-team{display:block}
+/* The team is people and what follows is dates — two kinds of fact in
+   one section, so they get the same hairline the card uses between its
+   halves, set inside the section's own padding to line up with it. */
+.ov-grid-rule{border-top:1px solid var(--stroke);padding-top:13px}
+/* The same four tracks the grids below it use, so the card has one set
+   of column edges from the team down to the access link. Auto-fill sized
+   these to the names, which put three people on a line above four facts
+   and gave the card two spines. A name is longer than a figure, so the
+   gutter is the grids' 22px and the rows breathe a little more. */
+.ov-team-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:9px 22px;margin-top:6px}
+/* The team folds at the same width as the grids under it. At 700 it
+   went to two columns while the property's eight fields were still in
+   four, so the top of the card ran on a different spine from the rest
+   of it — four names in two fat columns with a hand's width of air in
+   each, above four tidy columns of facts. One breakpoint for the whole
+   card: four across, then two. */
+@container ov (max-width:560px){
+  .ov-team-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+/* The name is the row; the role qualifies it. Under pressure the role
+   gives way first and the tag drops to its own line — a truncated
+   "T. Oyel…" beside a full FIELD AGENT had it exactly backwards. */
+.ov-team-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 10px;min-width:0}
+/* Stacked: the role is a label on its own line and the name is the value
+   under it. The × that removes somebody rides the label's line, where it
+   is beside the smaller of the two and not against the name. */
+/* A row that already names somebody reads the same whether or not the
+   pencil is down — editing this block is about who is on the job, and
+   the names are not what changes. Pressing edit used to flatten the
+   four rows back onto one line each, which rearranged the block
+   somebody was in the middle of reading to make room for nothing. */
+/* The × hugs the person it removes. Given the column's full width it
+   drifted to the far right and ended up nearer the next person's label
+   than its own. */
+.ov-team-row:not(.is-ed),.ov-team-row.is-ed.is-set{display:grid;
+  grid-template-columns:minmax(0,max-content) auto;gap:2px 6px;align-items:baseline;
+  justify-content:start}
+.ov-team-row:not(.is-ed) .ov-team-rl,.ov-team-row.is-ed.is-set .ov-team-rl{grid-column:1;grid-row:1}
+.ov-team-row:not(.is-ed) .ov-team-nm,.ov-team-row.is-ed.is-set .ov-team-nm{grid-column:1;grid-row:2}
+.ov-team-row.is-set .ov-team-x{grid-column:2;grid-row:1 / span 2}
+/* The name is the fact and the role qualifies it, so they are the same
+   face at the same size: the name carries the weight, the role sits in
+   tan beside it. In mono caps the role read as a label on the name when
+   it is part of the same sentence. */
+/* Unbold. A name under a label is a field's value like any other on
+   this card, and bold made four of them read as four small headings. */
+.ov-team-nm{flex:0 0 auto;max-width:100%;font-family:var(--body);font-size:14px;
+  font-weight:500;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ov-team-rl{flex:0 1 auto;min-width:0;font-family:var(--mono);font-size:8.5px;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--t3);white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;line-height:1.2}
+/* The one piece of live state in the block, so it takes the status
+   treatment the rest of the prototype uses for state: ink outline on
+   white, never a fill. */
+/* ── Editing the job details ─────────────────────────────────────────
+   The label stays, the value becomes the field. Same box as the
+   purchasing-ID input on the contractors module, so one kind of thing
+   is edited one way across the page. */
+.ov-in{width:100%;max-width:220px;box-sizing:border-box;padding:5px 8px;font-family:var(--body);
+  font-size:13px;font-weight:500;color:var(--ink);background:var(--white);
+  border:1px solid var(--stroke);border-radius:0;outline:none;transition:border-color .12s}
+.ov-in:hover,.ov-in:focus{border-color:var(--ink)}
+/* Selected text takes the app's own yellow. The browser's blue is the
+   one colour on these pages that belongs to nothing else on them, and
+   it turns up at the exact moment a field is opened for typing. */
+.ov-in::selection{background:var(--accent);color:var(--ink)}
+/* Its own rule, not a second selector on the one above. A selector list
+   is thrown out whole when any part of it does not parse, and a browser
+   that has never heard of ::-moz-selection does not parse that part —
+   which is why the field kept the browser's blue. */
+.ov-in::-moz-selection{background:var(--accent);color:var(--ink)}
+.ov-in-area{max-width:68ch;line-height:1.45;resize:vertical;font-weight:500}
+/* A select, in the same box as the inputs beside it, with the chevron
+   the rest of the prototype draws. */
+.ov-sel{appearance:none;-webkit-appearance:none;padding-right:28px;cursor:pointer;
+  background-repeat:no-repeat;background-position:right 9px center;background-size:11px 11px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%231A1A1A' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+/* Four columns, editing or not. Dropping to two the moment the pencil
+   is pressed rearranged a block somebody was in the middle of reading,
+   to make room for fields that are now rare: people are picked from the
+   market list, so a row with inputs in it only appears for a name typed
+   by hand. Those wrap inside their column instead. */
+.ov-team-list.is-ed{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 22px}
+@container ov (max-width:560px){
+  .ov-team-list.is-ed{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+.ov-team-row.is-ed{flex-wrap:wrap;gap:6px 8px;align-items:center}
+.ov-team-in-n{flex:1 1 100%;max-width:none}
+.ov-team-in-r{flex:1 1 0;min-width:0;max-width:none}
+/* Picking who has the job is a choice between rows, so it is drawn as
+   one: a dot you fill, and the row that holds it keeps the tag it wears
+   when you are only reading. Six identical outlined tags said nothing
+   about which one was on. */
+.ov-team-turn{flex:none;display:inline-flex;align-items:center;gap:6px;padding:2px 6px;
+  background:none;border:1px solid transparent;border-radius:6px;cursor:pointer;
+  font-family:var(--mono);font-size:8px;font-weight:700;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--t3);line-height:1.3;white-space:nowrap}
+.ov-team-dot{width:9px;height:9px;flex:none;border:1px solid var(--midtone);border-radius:50%}
+.ov-team-turn:hover{color:var(--ink)}
+.ov-team-turn:hover .ov-team-dot{border-color:var(--ink)}
+.ov-team-turn.is-on{border-color:var(--ink);background:var(--white);color:var(--ink)}
+.ov-team-turn.is-on .ov-team-dot{border-color:var(--ink);background:var(--ink)}
+.ov-team-x{flex:none;width:24px;height:24px;padding:0;display:inline-flex;align-items:center;
+  justify-content:center;background:none;border:0;color:var(--t3);cursor:pointer}
+.ov-team-x:hover{color:var(--error)}
+.ov-team-x svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:1.6;
+  stroke-linecap:round}
+/* ── Adding somebody ─────────────────────────────────────────────────
+   The control sits on its own row under the names, in ink: in tan on a
+   tan card it was the one thing on the block you had to hunt for, and it
+   is the only action in it. */
+.ov-team-addwrap{grid-column:1/-1;min-width:0}
+.ov-team-add{justify-self:start;padding:0;background:none;border:0;
+  cursor:pointer;font-family:var(--body);font-size:13px;font-weight:700;color:var(--ink);
+  text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--midtone)}
+.ov-team-add:hover,.ov-team-add.is-on{text-decoration-color:var(--ink)}
+/* The list opens downward, over the page — a panel that pushes the card
+   taller moves everything under it the moment you press a control, which
+   is a page reflowing rather than a thing opening. Absolute, so it floats
+   on the layout and leaves it where it was. */
+.ov-team-addwrap{position:relative}
+.ov-pick{position:absolute;top:calc(100% + 8px);left:0;z-index:40;width:420px;
+  max-width:min(420px,calc(100vw - 32px));background:var(--white);
+  border:1px solid var(--ink);box-shadow:0 14px 34px rgba(0,0,0,.18)}
+.ov-pick-hd{padding:9px 14px;border-bottom:1px solid var(--stroke);background:var(--sunken);
+  font-family:var(--mono);font-size:8.5px;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--t3)}
+.ov-pick-list{max-height:260px;overflow:auto}
+.ov-pick-row{display:flex;align-items:center;gap:12px;padding:9px 14px;cursor:pointer;
+  border-bottom:1px solid var(--stroke)}
+.ov-pick-row:last-child{border-bottom:0}
+.ov-pick-row:hover{background:var(--accent)}
+.ov-pick-row input{appearance:none;-webkit-appearance:none;flex:none;width:16px;height:16px;
+  margin:0;background:var(--white);border:1.5px solid var(--stroke);cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center}
+.ov-pick-row input:checked{background:var(--ink);border-color:var(--ink)}
+.ov-pick-row input:checked::after{content:'';display:block;width:10px;height:10px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.5l2.5 2.5 4.5-5' fill='none' stroke='white' stroke-width='2' stroke-linecap='butt' stroke-linejoin='miter'/%3E%3C/svg%3E") no-repeat center/contain}
+.ov-pick-nm{flex:0 1 auto;min-width:0;font-family:var(--body);font-size:13px;font-weight:700;
+  color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ov-pick-rl{flex:0 1 auto;min-width:0;margin-left:auto;font-family:var(--body);font-size:12px;
+  color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ov-pick-none{padding:14px;font-family:var(--body);font-size:12.5px;color:var(--t3)}
+.ov-pick-ft{display:flex;align-items:center;justify-content:flex-end;gap:14px;
+  padding:10px 14px;border-top:1px solid var(--stroke);background:var(--white)}
+.ov-pick-cancel{padding:0;background:none;border:0;cursor:pointer;font-family:var(--mono);
+  font-size:8.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--t2)}
+.ov-pick-cancel:hover{color:var(--ink)}
+/* Ink, not lemon. Lemon is the selected state and the page's one loud
+   CTA; this is the ordinary confirm at the end of a small panel. */
+.ov-pick-go{height:30px;padding:0 14px;background:var(--ink);border:1px solid var(--ink);
+  cursor:pointer;font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--white)}
+.ov-pick-go:hover{background:var(--t2);border-color:var(--t2)}
+.ov-pick-go:disabled{background:var(--white);border-color:var(--stroke);color:var(--t3);
+  cursor:not-allowed}
+.ov-team-tag{flex:none;font-family:var(--mono);font-size:8px;font-weight:700;
+  letter-spacing:.09em;text-transform:uppercase;color:var(--ink);background:var(--white);
+  border:1px solid var(--ink);border-radius:6px;padding:2px 6px;line-height:1.3}
+/* Narrow: the codes stop being a right-hand column and stack under the
+   address instead. Four fields crushed into whatever is left beside a
+   20px address is how they ended up printing over each other. */
+/* Narrow: the codes drop under the address inside the same column, so
+   the photo still runs the full height beside them. Four tracks stated
+   outright rather than auto-fit — auto-fit measured a width it did not
+   have yet and settled on three, wrapping "Waiting on" alone onto a
+   fourth row with two columns of empty space beside it. */
+@container ov (max-width:820px){
+  .ov-id{padding:0 18px 0 0}
+  .ov-id-shot{flex:0 0 200px}
+  .ov-id-facts{gap:12px 20px}
+}
+/* Four across needs about 110px a column once the photo has taken its
+   183. Below that they ellipse, and two full-width columns beat four
+   truncated ones. */
+/* Three fields need about 150px each once the photo has taken its
+   share; below that two read better than three truncated. */
+@container ov (max-width:700px){
+  .ov-id-facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ov-id-shot{flex:0 0 150px}
+}
+/* Phone width. Beside a single stacked column the frame became a 120px
+   sliver three hundred pixels tall, so here — and only here — the photo
+   gives up its place in the row and goes full width at 3:2 above it. */
+@container ov (max-width:460px){
+  .ov-id{flex-wrap:wrap;padding:0 0 16px}
+  .ov-id-shot{flex:1 1 100%;min-height:0;aspect-ratio:3/2}
+  .ov-id-body{flex:1 1 100%;padding:14px 18px 0}
+  .ov-id-facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+.ov-card{border:1px solid var(--stroke);background:var(--white)}
+/* The report's stand-in before any work exists. Set as prose, not as an
+   empty table: there are no rows to head, and a table of headings with
+   nothing under them reads as something that failed to load. */
+.ov-gc-empty{margin:4px 0 2px;max-width:62ch;font-family:var(--body);font-size:13px;
+  line-height:1.55;color:var(--t2)}
+/* ── Contractors module ───────────────────────────────────────────────
+   The same object the register card puts at the top of this page — one
+   bar, read left to right, with the list beneath carrying the figures.
+   Keeping the shape means the page teaches the pattern once. */
+.ov-gc-bar{display:flex;height:17px;background:var(--sunken);overflow:hidden}
+.ov-gc-seg{height:100%;flex:none;transition:box-shadow .12s}
+/* Unassigned is a gap in the plan, not a party to it, so it is drawn as
+   absence — the same hatch the document uses for work nobody holds. */
+.ov-gc-seg.is-un{background-image:repeating-linear-gradient(-45deg,
+  var(--stroke) 0 4px,transparent 4px 8px);background-color:var(--sunken)}
+.ov-gc-seg.is-hi{box-shadow:inset 0 0 0 2px var(--white)}
+.ov-gc-seg.is-un.is-hi{box-shadow:inset 0 0 0 2px var(--ink)}
+/* Four textures, rotated under the colour ramp. Drawn in translucent
+   white so one rule works on an ink segment and a bone one alike. */
+.ov-gc-seg.tx-0,.ov-gc-sw.tx-0{background-image:none}
+.ov-gc-seg.tx-1,.ov-gc-sw.tx-1{background-image:repeating-linear-gradient(-45deg,
+  rgba(255,255,255,.42) 0 2px,transparent 2px 6px)}
+.ov-gc-seg.tx-2,.ov-gc-sw.tx-2{background-image:repeating-linear-gradient(90deg,
+  rgba(255,255,255,.42) 0 2px,transparent 2px 7px)}
+.ov-gc-seg.tx-3,.ov-gc-sw.tx-3{background-image:radial-gradient(
+  rgba(255,255,255,.5) 1.1px,transparent 1.2px);background-size:6px 6px}
+/* Override is a condition, not a status, so it takes the modifier chip's
+   treatment — bone stroke, not the ink outline a status pill carries. */
+.ov-gc-ovr{display:inline-block;margin-left:8px;padding:1px 6px;border:1px solid var(--stroke);
+  border-radius:6px;font-family:var(--mono);font-size:8.5px;font-weight:700;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--t2);vertical-align:1px}
+/* Trade defaults: two facts and a control, so three columns and no fold. */
+.ov-def-rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));
+  gap:14px 24px;margin-top:4px}
+.ov-def-row{min-width:0}
+.ov-def.is-shut .ov-sec-hd{margin-bottom:0}
+.ov-sec.ov-def{gap:10px}
+.ov-sec.ov-def.is-shut{gap:0}
+.ov-def .ov-sec-ctl{gap:14px;flex-wrap:wrap;justify-content:flex-end}
+.ov-def-tr{display:block;font-family:var(--mono);font-size:8.5px;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--t3);min-width:0;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ov-def-gc{display:block;margin-top:3px;min-width:0}
+.ov-def-gcn{font-family:var(--body);font-size:14px;font-weight:500;color:var(--ink);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+/* A trade nobody holds reads as a gap, not as a value. */
+.ov-def-row.is-unset .ov-def-gcn{color:var(--t3);font-style:italic}
+.ov-def-row .ov-as-sel{width:100%;max-width:100%}
+.ov-def-note{font-family:var(--body);font-size:12px;color:var(--t3);min-width:0}
+/* Name and description on one baseline, wrapping under the name when the
+   pane is too narrow to hold both. */
+.ov-sec-hd-l{display:flex;align-items:baseline;gap:12px;min-width:0;flex-wrap:wrap}
+/* The card's values step down to the size the tables on this page use.
+   At 14px they were a size up from the document names and room names
+   above them, which made a list of facts look more important than the
+   money. The identity strip keeps 14 — it is the headline. */
+/* The card's override is gone: 13 is the size everywhere now. */
+.ov-gc-rows{position:relative;margin-top:2px}
+.ov-gc-row{display:grid;align-items:center;gap:14px;padding:11px 16px;
+  grid-template-columns:minmax(0,1.3fr) 128px minmax(0,1fr) 128px 118px;
+  border-bottom:1px solid var(--stroke);transition:background .12s}
+.ov-gc-row:last-child{border-bottom:0}
+/* Yellow, like every other row in the product that is being pointed
+   at. Sunken is the colour of a header band here — using it for hover
+   made the row you were on look like a second heading. */
+.ov-gc-row:not(.is-head):hover,.ov-gc-row.is-hi{background:var(--accent)}
+/* The same head row every other table in the product draws: labels on
+   the sunken ground, no rule needed under them because the ground is
+   what separates them from the rows. It was the one table on the page
+   wearing a black rule and no band. */
+.ov-gc-row.is-head{border-bottom:0;background:var(--sunken);padding-top:9px;
+  padding-bottom:9px}
+.ov-gc-row.is-head > *{font-family:var(--mono);font-size:8.5px;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--t3)}
+.ov-gc-row.is-head:hover{background:var(--sunken)}
+/* The band runs the card's full width rather than stopping at the rows'
+   own padding, which is what makes it read as a header and not as a
+   highlighted row. */
+.ov-gc-rows{margin-left:-16px;margin-right:-16px}
+.ov-gc-row{padding-left:32px;padding-right:32px}
+.ov-gc-nm{display:flex;align-items:center;gap:9px;min-width:0;font-family:var(--body);
+  font-size:14px;font-weight:700;color:var(--ink);white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.ov-gc-nm.is-un{font-style:italic;font-weight:500;color:var(--error)}
+.ov-gc-sw{flex:none;width:11px;height:11px;background:var(--ink)}
+.ov-gc-sw.is-un{background-image:repeating-linear-gradient(-45deg,
+  var(--stroke) 0 3px,transparent 3px 6px);background-color:var(--sunken);
+  box-shadow:inset 0 0 0 1px var(--stroke)}
+/* The ID is a reference someone else's system issued, so it reads as a
+   code — mono, not the body face, and quiet until it is set. */
+.ov-gc-idv{font-family:var(--mono);font-size:10px;font-weight:400;letter-spacing:.05em;
+  color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+/* "Not set" is not a code, so it is not set as one. In mono beside a
+   trade name in the body face it read as a value of a different kind
+   rather than as the absence of a value. Italic because it is not a
+   value at all — it is the module saying there isn't one. */
+.ov-gc-idv.is-none{font-family:var(--body);font-size:13px;font-style:italic;
+  letter-spacing:0;color:var(--t3)}
+.ov-gc-in{width:100%;box-sizing:border-box;padding:4px 8px;font-family:var(--mono);
+  font-size:10px;letter-spacing:.05em;color:var(--ink);background:var(--white);
+  border:1px solid var(--stroke);border-radius:0;outline:none;transition:border-color .12s}
+.ov-gc-in:hover,.ov-gc-in:focus{border-color:var(--ink)}
+/* The three qualifier values read exactly as the job card's fields do:
+   14px, weight 500, ink. Trade was 12px tan, Tasks 13px tan and
+   Purchasing ID was inheriting 16px off the card — one module
+   answering the same kind of question in three different voices. */
+.ov-gc-id,.ov-gc-tr,.ov-gc-done{font-family:var(--body);font-size:14px;
+  font-weight:500;color:var(--ink)}
+.ov-gc-tr{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Finished reads as finished without a second control: the count goes
+   ink and gains the success mark only when every task is in. */
+.ov-gc-done{font-variant-numeric:tabular-nums;white-space:nowrap}
+.ov-gc-done i{font-style:normal;color:var(--t3)}
+.ov-gc-done.is-done{color:var(--success);font-weight:700}
+.ov-gc-done.is-done i{color:var(--success)}
+.ov-gc-amt{text-align:right;font-family:var(--body);font-size:14px;font-weight:700;
+  color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ov-gc-sum{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--t3);font-variant-numeric:tabular-nums}
+.ov-gc-sum.is-done{color:var(--success)}
+/* 820, not 900: the query measures .ov's CONTENT box, and its 28px of
+   side padding puts a 946px pane at 890 — ten pixels under a 900
+   breakpoint, so the narrow layout was running at full width. */
+@container ov (max-width:820px){
+  /* The contractor's name gets a line to itself — it is what the row is
+     about, and a figure alongside it made the two read as a pair of
+     equal facts. Everything that qualifies the name sits on one line
+     under it, in the order the full-width table reads them: what they
+     are paid against, which trade, how far along, how much. */
+  .ov-gc-row{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:10px;column-gap:14px;
+    padding-left:16px;padding-right:16px}
+  .ov-gc-row.is-head{display:none}
+  .ov-gc-nm{grid-column:1 / -1;grid-row:1}
+  .ov-gc-amt{grid-column:4;grid-row:2}
+  /* Tasks reads left with Purchasing ID and Trade. Ranged right it was
+     the odd one of the three — only the money earns the right edge,
+     because it is the column the eye adds up. */
+  .ov-gc-done{grid-column:3;grid-row:2;text-align:left}
+  /* Stacked, the header row is gone, so a bare "Not set" sat under the
+     contractor's name saying nothing about what was not set. The cell
+     carries its own label here. */
+  /* Label over value, not beside it. Every other stacked cell on this
+     page — the register's rows, its detail, the job card's fields —
+     puts the label on its own line above the thing it names, and a
+     label sitting in front of its value on the same line reads as a
+     sentence rather than as a field. */
+  /* Block, not a column flex: the tasks cell is a text node plus an
+     <i>, and as flex items those became two stacked lines — "7 / 8"
+     over "complete" — which reads as two facts rather than one. A
+     block keeps the inline run together and the ::before above it. */
+  .ov-gc-row > .ov-gc-id,.ov-gc-row > .ov-gc-tr,
+  .ov-gc-row > .ov-gc-done,.ov-gc-row > .ov-gc-amt{display:block;min-width:0}
+  .ov-gc-row > .ov-gc-done{text-align:left;white-space:nowrap}
+  .ov-gc-row > .ov-gc-amt{text-align:right;white-space:nowrap}
+  .ov-gc-id::before,.ov-gc-tr::before,.ov-gc-done::before,.ov-gc-amt::before{
+    display:block;margin-bottom:2px;
+    font-family:var(--mono);font-size:8.5px;font-weight:700;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--t3);line-height:1.2}
+  .ov-gc-id{grid-column:1;grid-row:2}
+  .ov-gc-id::before{content:'Purchasing ID'}
+  .ov-gc-id .ov-gc-in{width:100%;min-width:0;max-width:180px}
+  .ov-gc-tr{grid-column:2;grid-row:2}
+  .ov-gc-tr::before{content:'Trade'}
+  /* The two figures lost their labels with the header row and were a
+     count and an amount stacked on the right saying nothing about what
+     they counted. */
+  .ov-gc-amt::before{content:'Assigned'}
+  .ov-gc-done::before{content:'Tasks'}
+}
+/* Below this a quarter of the row is under a hundred pixels, less than
+   "PURCHASING ID" needs, so the four facts fold into two columns of
+   two: what the contractor is paid against and which trade on the
+   left, how far along and how much on the right. A fifth line for the
+   money on its own left the right of the card empty for two rows and
+   read as a footnote rather than as the row's point.
+
+   The right column ranges right, both of it. Stacked, the pair needs
+   one edge to share — Tasks left and Assigned right in the same column
+   is the raggedness the four-across row was ranged left to avoid. */
+@container ov (max-width:475px){
+  .ov-gc-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ov-gc-id{grid-column:1;grid-row:2}
+  .ov-gc-tr{grid-column:1;grid-row:3}
+  .ov-gc-done{grid-column:2;grid-row:2;text-align:right}
+  .ov-gc-amt{grid-column:2;grid-row:3}
+  .ov-gc-row > .ov-gc-done{text-align:right}
+}
+.ov-top{display:flex;gap:22px;padding:18px 20px}
+.ov-shot{position:relative;flex:0 0 260px;height:168px;
+  background:linear-gradient(155deg,#E6DFD0,#D3C9B5 58%,#C2B7A0)}
+.ov-shot-tag{position:absolute;left:9px;bottom:9px;background:var(--ink);color:var(--white);
+  font-family:var(--mono);font-size:8.5px;font-weight:700;letter-spacing:.09em;
+  text-transform:uppercase;padding:3px 7px}
+.ov-head{flex:1;min-width:0;display:flex;flex-direction:column}
+.ov-head-row{display:flex;align-items:flex-start;gap:20px;padding-bottom:13px;
+  border-bottom:1px solid var(--stroke)}
+.ov-addr{flex:1;min-width:0}
+.ov-addr h2{font-family:var(--display);font-size:22px;font-weight:700;letter-spacing:-.01em;
+  color:var(--ink);margin:0;line-height:1.2}
+.ov-sub{font-family:var(--body);font-size:13px;color:var(--t2);margin-top:3px}
+.ov-budget{flex:none;text-align:right}
+.ov-amt{display:block;font-family:var(--display);font-size:22px;font-weight:700;
+  letter-spacing:-.01em;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.2}
+.ov-budget .ov-k{display:block;margin-top:3px}
+
+/* Four stated tracks, not auto-fit. Auto-fit sized each block to its own
+   content, so the dates landed on three columns and the property's facts
+   on four — two grids on one card, with no two labels down a shared
+   edge. These values are short and they are read by scanning down, which
+   only works if there is a column to scan. */
+.ov-grid{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:14px 22px;align-content:start}
+.ov-grid-top{padding-top:13px}
+/* Narrow, the auto-fit settled on three columns and left the property's
+   eight fields in a 3-3-2 block with a ragged last row. Four tracks
+   stated outright: these values are short — a count, a year, an acreage
+   — and four of them read as a table where three read as a leftover. */
+@container ov (max-width:820px){
+  /* Tighter rows: a four-column grid wraps more often, and a value that
+     runs to two lines left the row below it sitting a line and a half
+     clear of the short cells beside it. */
+  .ov-card .ov-grid{row-gap:10px}
+  /* "03-02-26 1:13pm" is twice the value the fields beside it hold, so
+     the cell keeps its own column and the value wraps inside it. It used
+     to take two of the four columns, which left the third slot empty,
+     put Template in the fourth and sent Template updated onto a line of
+     its own — a row of two facts, a hole, and a stray. Four slots, four
+     facts, in the order they are read. */
+  .ov-f-2up{grid-column:auto}
+  .ov-f-2up .ov-v{white-space:normal}
+}
+/* Below this a quarter of the pane is narrower than "PROJECT MANAGER",
+   and a wrapped label puts the row off its baseline. 470 held for the
+   grids alone — the team above them needs the extra 90px, and one
+   breakpoint for the card beats two that disagree. */
+@container ov (max-width:560px){
+  .ov-card .ov-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+.ov-f{min-width:0}
+.ov-k{display:block;font-family:var(--mono);font-size:8.5px;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--t3);margin-bottom:4px}
+/* One size for every value under a label on this page, the register
+   card's figures included. It was 14 on the identity strip and 13
+   inside the cards, because the card carried an override the strip
+   never got — the same fact reading a point bigger depending on which
+   box it sat in. */
+.ov-v{display:block;font-family:var(--body);font-size:14px;font-weight:500;color:var(--ink);
+  line-height:1.3;overflow-wrap:break-word}
+/* A value that goes somewhere. Underlined rather than coloured — the palette
+   has no link colour and nothing else on the page is blue. */
+.ov-link{font-family:var(--body);font-size:14px;font-weight:500;color:var(--ink);
+  background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;
+  text-underline-offset:3px;text-decoration-thickness:1px;text-decoration-color:var(--midtone)}
+.ov-link:hover{text-decoration-color:var(--ink)}
+
+/* Every section reads the same way: what it is and the control that
+   changes it on one line, then the content the full width beneath. The
+   old layout put Edit at the end of a row, so it landed in a different
+   place in each section depending on how tall the fields were. */
+.ov-sec{display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:16px 20px;
+  position:relative}
+/* The divider separates two parts of one card, so it is drawn inside the
+   card's margins rather than run wall to wall — edge to edge it cut the
+   card in two and made them read as two cards with a shared border. */
+.ov-sec + .ov-sec::before{content:'';position:absolute;top:0;left:20px;right:20px;
+  height:1px;background:var(--stroke)}
+.ov-sec-hd{display:flex;align-items:center;justify-content:space-between;gap:16px}
+/* The card's header is carrying the label, so the block below it does not
+   repeat it — and its list starts flush instead of hanging under a gap
+   where the label used to be. */
+.ov-team.is-hdless > .ov-team-list{margin-top:0}
+.ov-sec-ctl{flex:none;display:flex;align-items:center;gap:16px}
+/* Shut, the section is a label and its controls — no gap under it where
+   the rows used to be. */
+.ov-sec.is-shut{gap:0}
+/* One label style on this card: 8.5px mono, 700, .1em, --t3. The section
+   headings were a shade darker, which read as an accident rather than a
+   hierarchy — position already says which is which. */
+/* These name a section; the labels under them name a field. Setting both
+   in tan mono caps made the section title just another label in the
+   stack, so the card read as one long list. Maxeville in ink, sentence
+   case — the same voice as the page titles, one step down in size. */
+/* A label, in the label voice. At 15px display these read as headings
+   competing with the card's own title. They name a section of it, and a
+   section name is read, not scanned past: body face, ink, the same 13px
+   the contractor names under them are set at, so the label and the list
+   belong to each other. */
+/* Set exactly as the gallery sets its group titles — same face, same
+   10px, same tan. These are the same kind of thing, a name over a block
+   of content, and a heading that is black and 13px here and tan and
+   10px there is two systems doing one job. */
+.ov-sec-lbl{flex:0 1 auto;font-family:var(--display);font-size:10px;font-weight:700;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--t3);line-height:1.3}
+/* The count belongs to the thing it counts, so it sits against the
+   title. Out on the right it was a figure floating beside a control,
+   and the eye had to travel the card's whole width to pair them. */
+.ov-sec-lbl .ov-gc-sum{margin-left:12px}
+/* An icon, not a word. "Edit" set in mono caps was as wide as some of
+   the section titles it sat beside, and it said the same thing on every
+   card. A pencil in a square says it once. */
+/* No frame. A box around a single mark is a button drawn twice — the
+   icon is the control. The 30px square stays as the hit area. */
+.ov-edit{flex:none;width:30px;height:30px;padding:0;display:inline-flex;align-items:center;
+  justify-content:center;background:none;border:0;color:var(--t3);cursor:pointer}
+.ov-edit .ico,.reg-edit .ico{width:14px;height:14px;fill:none;stroke:currentColor;
+  stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+/* Icon and word, so the control is read rather than recognised. The
+   word is in the label voice — it names the control, it is not a button
+   shouting. */
+.ov-edit{gap:6px;width:auto;min-width:30px;padding:0 6px}
+.ov-edit > i{font-style:normal;font-family:var(--mono);font-size:8.5px;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;line-height:1}
+.ov-edit:hover{color:var(--ink)}
+/* Editing is a mode you are in, and the way out of it has to look
+   different from the way in — not a shade different, a kind different.
+   The pencil is a label with an icon; Done is a button. */
+.ov-edit-set{display:inline-flex;align-items:center;gap:4px;flex:none}
+.ov-edit.is-on{height:28px;padding:0 11px;background:var(--ink);border:1px solid var(--ink);
+  color:var(--white)}
+.ov-edit.is-on:hover{background:#000;border-color:#000;color:var(--white)}
+/* The quiet half of the pair: a word, in the label voice, so nobody
+   throws their edits away by reflex. */
+.ov-cancel{flex:none;height:28px;padding:0 8px;display:inline-flex;align-items:center;
+  background:none;border:0;color:var(--t3);cursor:pointer}
+.ov-cancel > i{font-style:normal;font-family:var(--mono);font-size:8.5px;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;line-height:1}
+.ov-cancel:hover{color:var(--ink)}
+
+/* Collapsible band. Shut it reads as one line you can open; open it lists
+   who is on the job. */
+.ov-row{display:flex;align-items:center;gap:12px;width:100%;padding:17px 20px;
+  border:1px solid var(--stroke);background:var(--white);cursor:pointer;
+  font-family:var(--display);font-size:15px;font-weight:700;color:var(--ink);text-align:left}
+.ov-row:hover{background:var(--sunken)}
+.ov-row span{flex:1}
+.ov-car{width:13px;height:13px;flex:none;fill:none;stroke:var(--t3);stroke-width:1.8;
+  stroke-linecap:round;stroke-linejoin:round;transition:transform .14s}
+.ov-row.is-open .ov-car{transform:rotate(90deg);stroke:var(--ink)}
+.ov-cra{border:1px solid var(--stroke);border-top:0;background:var(--white);margin-top:-14px}
+.ov-cra-row{display:flex;align-items:center;gap:12px;padding:12px 20px;
+  border-top:1px solid var(--stroke);font-family:var(--body);font-size:14px;color:var(--ink)}
+.ov-cra-row span:first-child{flex:1}
+.ov-cra-n{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--t3)}
+
+.ov-act-hd{padding:16px 20px;font-family:var(--display);font-size:15px;font-weight:700;
+  color:var(--ink);border-bottom:1px solid var(--stroke)}
+.ov-empty{padding:20px;font-family:var(--body);font-size:13px;color:var(--t3)}
+
+/* Was a viewport media query, which never fired for a half-width pane on
+   a wide screen — the street view kept its 260px and squeezed the address
+   and every field beside it. */
+@container ov (max-width:640px){
+  .ov{padding:18px 18px 52px}
+  .ov-top{flex-direction:column;gap:16px;padding:16px}
+  .ov-shot{flex:none;width:100%;height:150px}
+  /* align-items:flex-start is right when the label and the grid are side
+     by side; stacked it stops being alignment and starts being a width,
+     and the grid shrank to one 150px column. */
+  .ov-sec{flex-direction:column;align-items:stretch;gap:12px;padding:14px 16px}
+  .ov-sec-lbl{flex:none}
+  /* The grid stretches; the button does not — stretch made Edit a
+     full-bleed bar, which reads as a section action, not a small one. */
+  .ov-edit,.ov-edit-set{align-self:flex-start}
+  .ov-grid{gap:13px 18px}
+  .ov-row,.ov-cra-row,.ov-act-hd{padding-left:16px;padding-right:16px}
+}
+/* Narrower still: the budget stops being a right-hand column and becomes
+   the line under the address, so neither gets squeezed to a wrap. */
+@container ov (max-width:400px){
+  .ov-head-row{flex-direction:column;gap:10px}
+  .ov-budget{text-align:left}
+  .ov-addr h2,.ov-amt{font-size:18px}
+}
+/* Kept for the real narrow window, where there is no pane to measure. */
+@media (max-width:860px){
+  .ov-top{flex-direction:column}
+  .ov-shot{flex:none;width:100%;height:150px}
+  .ov-sec{flex-direction:column;align-items:stretch;gap:12px}
+  .ov-sec-lbl{flex:none}
+  .ov-edit,.ov-edit-set{align-self:flex-start}
+}
+
+.pgd-mediasec{--reel-h:128px}
+.pgd-mediasec.is-pinned{--reel-h:var(--reel-pin-h,96px)}
+/* Resting, the bar is what it has always been: a heading with Gallery on
+   the right and the strip beneath it. The title block beside the reel, the
+   full-bleed edges and the drag handle are all things it does only once it
+   has reached the tabs and is holding screen space — before that there is
+   nothing to economise and nothing to resize around. */
+.pgd-mediasec > .pgd-sec-hd{padding:11px 14px 0}
+.pgd-media-row{display:block;padding:0 14px 10px}
+
+.pgd-mediasec.is-pinned > .pgd-sec-hd{display:none}
+.pgd-mediasec.is-pinned .pgd-media-side{display:flex}
+.pgd-mediasec.is-pinned .pgd-media-grip{display:flex}
+.pgd-mediasec.is-pinned .pgd-media-row{display:flex;align-items:stretch;gap:18px;
+  padding:12px 20px 6px}
+/* Full width of the panel, not the card's inset. The page gutter is 28px,
+   so the bar reaches past it on both sides and loses the edges that were
+   drawing a box around something that now spans everything. */
+.pgd-mediasec.is-pinned{margin-left:-28px;margin-right:-28px;border-left:0;border-right:0;
+  border-top:0;box-shadow:0 1px 0 var(--stroke)}
+.pgd-media-side{display:none;flex:0 0 168px;min-width:0;flex-direction:column;
+  align-items:flex-start;gap:3px}
+/* Wraps to two lines rather than truncating. A scope name is the one thing
+   on the bar that says what you are looking at, and "Main St Renovati…" is
+   not that; the bar has the height to spare while it is pinned. */
+.pgd-media-ttl{font-family:var(--display);font-size:15px;font-weight:700;color:var(--ink);
+  line-height:1.2;letter-spacing:-.005em;max-width:100%;overflow:hidden;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.pgd-media-meta{display:flex;flex-direction:column;gap:1px;font-family:var(--body);
+  font-size:13px;color:var(--t3);line-height:1.35}
+/* The money is why anyone looks at this bar — it carries the title's weight,
+   not the meta line's. */
+.pgd-media-meta .amt{font-family:var(--body);font-size:15px;font-weight:700;
+  color:var(--ink);line-height:1.2}
+.pgd-media-side .sec-mod-add{margin-top:0}
+.pgd-media-act{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-top:7px;max-width:100%}
+.pgd-media-act .sec-mod-add{flex:none}
+.pgd-media-act .reel-wkwrap{min-width:0}
+.pgd-media-act .reel-wkbtn{min-width:0;max-width:100%}
+.pgd-media-act .reel-wkbtn > span,.reel-wkbtn{white-space:nowrap}
+
+/* ── Walk picker ──────────────────────────────────────────────────────
+   Sits beside Gallery in both states, so it costs the bar no height.
+   Reads as context ("Progress") until a walk is chosen, when it takes the
+   selected yellow the left panel uses for the same meaning. */
+.reel-wkwrap{position:relative;flex-shrink:0}
+.reel-wkbtn{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);
+  font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--t2);background:var(--white);border:1px solid var(--stroke);
+  padding:4px 7px;cursor:pointer;transition:border-color .12s,color .12s}
+.reel-wkbtn svg{width:8px;height:5px;flex-shrink:0;fill:none;stroke:currentColor;
+  stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.reel-wkbtn:hover{border-color:var(--ink);color:var(--ink)}
+.reel-wkbtn.on{background:var(--white);border-color:var(--ink);color:var(--ink)}
+.reel-wkmenu{position:absolute;top:calc(100% + 4px);left:0;min-width:168px;z-index:400}
+.reel-wkmenu .mod-pop-opt.on{background:#FDFF86}
+.pgd-media-reel{flex:1;min-width:0;display:flex;align-items:flex-start}
+/* The strip scrolls; the module doesn't grow. As a flex item .pgd-reel
+   defaults to min-width:auto, so a long strip pushed the tiles straight
+   through the module's right border instead of letting .pgd-photos scroll.
+   True whether the bar is pinned or at rest — pinning was never what made
+   the strip long. */
+.pgd-media-reel > .pgd-reel{flex:1;min-width:0;max-width:100%}
+
+/* The bar is the control. A grab bar centred on its bottom edge, the same
+   affordance the panel divider uses, dragged to whatever height suits what
+   is in the reel — floor at a tile you can still scan, ceiling at the
+   Progress tab's large tile. */
+.pgd-media-grip{display:none;height:14px;align-items:center;justify-content:center;
+  cursor:ns-resize;touch-action:none}
+.pgd-media-grip span{width:58px;height:4px;background:var(--stroke);transition:background .12s}
+.pgd-media-grip:hover span,.pgd-media-grip.is-drag span{background:var(--midtone)}
+.pgd-media-grip:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+/* While dragging, nothing under the pointer should select or hover. */
+body.is-reel-drag{cursor:ns-resize;user-select:none}
+body.is-reel-drag .pgd-photo{pointer-events:none}
+
+/* The tiles take their height from the bar and keep the 4:3 they had, so a
+   drag resizes the pictures rather than cropping them. */
+.pgd-mediasec .pgd-photo,
+.pgd-mediasec .pgd-photos .pgd-photos-drop.pgd-drop-tile{height:var(--reel-h)}
+.pgd-mediasec .pgd-photo{width:auto;aspect-ratio:4/3}
+
+/* Photo size toggle — Task Media header. Two cells, the selected one inked. */
+.tm-size{display:inline-flex;border:1px solid var(--midtone);background:var(--white)}
+.tm-size-btn{width:32px;height:21px;display:inline-flex;align-items:center;justify-content:center;border:0;padding:0;background:var(--white);color:var(--t3);cursor:pointer}
+.tm-size-btn + .tm-size-btn{border-left:1px solid var(--midtone)}
+.tm-size-btn svg{width:20px;height:14px;fill:none;stroke:currentColor;stroke-width:.76;stroke-linejoin:miter}  /* the Filters funnel draws at 1.4 in 24 at 13px = .76px */
+/* Same hover as the Gallery button: the outline darkens to ink and the
+   cell under the pointer takes the sunken fill. The selected cell stays inked. */
+.tm-size:hover,.tm-size:hover .tm-size-btn + .tm-size-btn{border-color:var(--ink)}
+.tm-size-btn:not(.on):hover{background:var(--sunken)}
+.tm-size-btn.on{background:var(--ink);color:var(--white)}
+.pgd-mediasec .pgd-photos-empty{padding:14px}
+/* ── Header card, folded ─────────────────────────────────────────────
+   Name and money at rest. The meta line — ids, counts, photo and video
+   tallies — is reference nothing downstream depends on, and it was costing
+   a band of height at the top of every page to say it. */
+.pgd-hdr-more{margin-left:10px;width:22px;height:22px;flex:none;display:inline-flex;
+  align-items:center;justify-content:center;vertical-align:2px;padding:0;
+  background:none;border:1px solid var(--stroke);cursor:pointer}
+.pgd-hdr-more svg{width:11px;height:11px;fill:none;stroke:var(--t3);stroke-width:1.9;
+  stroke-linecap:round;stroke-linejoin:round;transition:transform .14s,stroke .12s}
+.pgd-hdr-more:hover{border-color:var(--ink)}
+.pgd-hdr-more:hover svg{stroke:var(--ink)}
+
+.pgd-details-title{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--t2)}
+
+/* ── Notes module, sticky ─────────────────────────────────────────────
+   Two states, the same pattern the media bar uses: untouched at rest, a
+   single line once it parks under the bar. */
+
+.note-pin{display:none}
+/* Parked, it keeps the ground its own card has, so the tan carries the
+   note's kind up into the bar: the darker one is the note the contractor
+   will read, the lighter one is the team talking to itself. */
+
+
+
+
+
+/* The clip lives on the inner span, not on the row: overflow:hidden here
+   was cutting off the popover it is supposed to open. */
+.note-pin-body{position:relative;font-family:var(--body);font-size:13px;color:var(--ink);
+  min-width:0;flex:1;cursor:default}
+/* Who said it, their role and whether it leaves the building — parked,
+   those are the first things you need and they were only in the hover.
+   Same shape as the byline on the card it collapsed from. */
+.note-pin-by{display:block;margin-bottom:2px;font-family:var(--mono);font-size:8.5px;
+  font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--t3)}
+.note-pin-txt{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.note-pin-body.is-empty{color:var(--t3);font-style:italic}
+/* The whole note, and who to ask about it, on hover — so the pinned line
+   can be one line of the note itself rather than a line of metadata with
+   the note trailing off the end of it. */
+/* Ink, like every other hover card in the table. As a white card with an
+   ink border it was the same two colours as the rows underneath it, so it
+   read as a panel that had opened in the table rather than a layer floating
+   over it — and it sat beside cells whose hover cards are ink. */
+.note-pop{position:absolute;left:0;top:calc(100% + 8px);z-index:60;display:none;
+  width:min(420px,calc(100vw - 24px));padding:12px 14px 13px;
+  background:var(--ink);border:0;box-shadow:0 10px 34px rgba(0,0,0,.34);
+  white-space:normal;cursor:auto}
+.note-pin-body:hover .note-pop,.note-pin-body:focus-visible .note-pop{display:block}
+.note-pop-hd{display:block;font-family:var(--mono);font-size:8.5px;font-weight:700;
+  letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.52);margin-bottom:5px}
+.note-pop-body{display:block;font-family:var(--body);font-size:13px;color:var(--white);line-height:1.5}
+/* The resting card already shows the whole note with its author above it,
+   so a popover there repeated what was on screen. Only the pinned line,
+   which is one clipped line, has anything to reveal.
+*/
+/* One control height across a module header, so Add sits level with the
+   stepper beside it and Gallery with the walk picker. */
+.sec-mod-add.is-plus{width:26px;min-width:26px;padding:0;justify-content:center;
+  font-family:var(--body);font-size:15px;line-height:1}
+.sec-mod-add,.note-step,.reel-wkbtn,.pgd-sec-hd-r .sec-mod-add{height:26px}
+/* After the base rule, so the padding it sets can't push the glyph off
+   centre. The box is a square; the + goes in the middle of it.
+   Same treatment as the gallery's add: no fill, a hairline edge and a
+   quiet glyph that comes up to ink on hover — a + is an invitation, not
+   a button competing with the content beside it. */
+.sec-mod-add.is-plus{width:26px;min-width:26px;padding:0;display:inline-flex;
+  align-items:center;justify-content:center;line-height:1;
+  background:none;border:1px solid var(--stroke);color:var(--t3)}
+.sec-mod-add.is-plus:hover{background:none;color:var(--ink);border-color:var(--ink)}
+.sec-mod-add.is-plus svg{width:11px;height:11px;stroke:currentColor;stroke-width:1.6;
+  fill:none;stroke-linecap:round}
+/* The three controls on the notes line share one height. */
+.note-scope{height:26px;padding:0 8px;box-sizing:border-box}
+.note-step button{height:24px}
+.reel-wkbtn{padding:0 7px}
+.pgd-media-act .sec-mod-add,.pgd-media-act .reel-wkbtn{height:24px}
+
+.note-pin .sec-mod-add{flex:none}
+/* Which note of how many, and the way to the next one — the drawer without
+   the drawer. */
+.note-step{display:inline-flex;align-items:center;gap:2px;flex:none;
+  border:1px solid var(--stroke);background:var(--white)}
+.note-step button{width:20px;height:20px;display:flex;align-items:center;justify-content:center;
+  background:none;border:0;cursor:pointer;padding:0;color:var(--t3);transition:color .12s}
+.note-step button:hover{color:var(--ink)}
+.note-step svg{width:9px;height:9px;fill:none;stroke:currentColor;stroke-width:1.8;
+  stroke-linecap:round;stroke-linejoin:round}
+.note-step span{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.04em;
+  color:var(--t2);min-width:26px;text-align:center}
+.note-step span i{font-style:normal;color:var(--midtone);margin:0 1px}
+/* Whose notes these are, when a row has claimed the module. */
+/* Half the width it was. The chip says which task the notes belong to —
+   it does not have to say the whole name, and the hover does. */
+.note-scope{position:relative;display:inline-flex;align-items:center;gap:5px;flex:none;max-width:96px;
+  font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--white);background:var(--ink);border:1px solid var(--ink);
+  padding:3px 7px;cursor:pointer;overflow:hidden;white-space:nowrap}
+/* The clip belongs to the name, not the chip: ellipsis does nothing on a
+   flex container, so a long task name ran under the × and off the end
+   with no sign it had been cut. */
+.note-scope-nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.note-scope .x{flex:none;font-size:12px;line-height:1;color:rgba(255,255,255,.65)}
+.note-scope:hover .x{color:var(--white)}
+/* The app's own tooltip rather than the browser's: the native one renders
+   in the OS's grey and cannot be styled, so a clipped name was explained
+   in a colour that belongs to no part of this product. Ink and white,
+   like the toast. */
+.note-scope[data-tip]{overflow:visible}
+.note-scope[data-tip] .note-scope-nm{overflow:hidden;text-overflow:ellipsis}
+/* Anchored right: the chip lives at the right edge of the notes header,
+   so a tooltip hung off its left ran straight off the panel. */
+.note-scope[data-tip]::after{content:attr(data-tip);position:absolute;right:0;
+  top:calc(100% + 6px);z-index:400;display:none;max-width:min(360px,70vw);width:max-content;
+  padding:6px 9px;background:var(--ink);color:var(--white);
+  font-family:var(--body);font-size:12px;font-weight:400;letter-spacing:0;
+  text-transform:none;line-height:1.35;white-space:normal;text-align:left;
+  box-shadow:0 6px 18px rgba(0,0,0,.28);pointer-events:none}
+.note-scope[data-tip]:hover::after,
+.note-scope[data-tip]:focus-visible::after{display:block}
+.note-on{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--t3);margin-left:4px}
+/* Visibility rides the byline. Internal is the one that changes what
+   you would write, so it is the one that carries ink. */
+.note-vis{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.07em;
+  text-transform:uppercase;color:var(--t3)}
+.note-vis.is-internal{color:var(--ink)}
+/* The row whose notes are showing, marked so the pairing is visible. */
+/* placed with the other row-state rules so source order can't swallow it */
+
+
+/* ── One fold affordance ──────────────────────────────────────────────
+   Every module that opens says so the same way: a bare chevron parked in
+   its top-right corner. No box around it and no word beside it — the
+   label was naming a section the module header had already named. */
+.pgd-hdr-box .mod-fold{position:absolute;top:9px;right:11px;width:20px;height:20px;
+  min-width:0;max-width:20px;padding:0;margin:0;flex:none;
+  display:flex;align-items:center;justify-content:center;background:none;border:0;
+  cursor:pointer;z-index:3}
+.pgd-hdr-box .mod-fold svg{width:12px;height:12px;fill:none;stroke:var(--t3);stroke-width:1.9;
+  stroke-linecap:round;stroke-linejoin:round;transition:transform .14s,stroke .12s}
+.pgd-hdr-box .mod-fold:hover svg{stroke:var(--ink)}
+.pgd-hdr-box .mod-fold[aria-expanded="true"] svg{transform:rotate(180deg);stroke:var(--ink)}
+.pgd-hdr-box{position:relative}
+.sec-refmod .pgd-sec-hd{padding-right:30px}
+.sec-taskhdr .sec-taskcard-hdr{padding-right:0}
+.sec-taskhdr .sec-taskhdr-eyerow{padding-right:26px}
+.sec-taskdesc{position:static}
+
+/* ── Reference module ─────────────────────────────────────────────── */
+/* Spacing comes from .pgd's 22px gap, same as every other module. */
+/* The media reel moved to the Media tab. Hidden rather than cut: the
+   sticky and resize machinery around it is wired into three renderers,
+   and one rule puts it back. */
+.pgd-mediasec{display:none}
+.ref-body{display:flex;align-items:stretch;gap:0;padding:0 14px 12px}
+body.ref-closed .ref-body{display:none}
+body.ref-closed .ref-fold svg{transform:rotate(0deg)}
+.ref-col{min-width:0;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.ref-col-vid{flex:1 1 0;min-width:0;padding-right:20px}
+.ref-col-meas{flex:1 1 0;min-width:0;padding-left:20px;border-left:1px solid var(--stroke)}
+/* The column label is the way in — a header that opens the thing it names,
+   rather than a header plus a button repeating it. */
+.ref-colhd{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--t3);background:none;border:0;padding:0;
+  cursor:pointer;text-align:left;transition:color .12s}
+.ref-colhd.is-link{text-decoration:underline;text-underline-offset:3px;
+  text-decoration-color:var(--midtone)}
+.ref-colhd.is-link:hover{color:var(--ink);text-decoration-color:var(--ink)}
+.ref-more{color:var(--t2);text-decoration:none}
+.ref-vidrow{display:block;width:100%}
+/* Centred off its own box rather than by auto margins or grid placement —
+   both put the mark half the hover caption's height too high, because the
+   caption was still taking part in the tile's layout. */
+.ref-vid{position:relative;display:block;width:100%;height:132px;
+  border:1px solid var(--ink);background-size:cover;background-position:center;
+  cursor:pointer;padding:0;overflow:hidden}
+.ref-vid .pgd-vid-play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  margin:0;width:40px;height:40px;display:flex;align-items:center;justify-content:center;
+  background:rgba(26,26,26,.72);transition:background .12s}
+.ref-vid:hover .pgd-vid-play{background:var(--ink)}
+.ref-vid .pgd-vid-play svg{width:18px;height:18px;fill:var(--white)}
+/* Same as the photo tiles: the detail arrives on hover instead of standing
+   beside the frame all the time. */
+.ref-vid-hov{position:absolute;left:0;right:0;bottom:0;padding:14px 8px 6px;
+  font-family:var(--mono);font-size:8.5px;font-weight:700;letter-spacing:.05em;
+  text-transform:uppercase;color:var(--white);text-align:left;
+  background:linear-gradient(to top,rgba(26,26,26,.9),rgba(26,26,26,0));
+  opacity:0;transition:opacity .12s;pointer-events:none}
+.ref-vid:hover .ref-vid-hov,.ref-vid:focus-visible .ref-vid-hov{opacity:1}
+.ref-novid{font-family:var(--body);font-size:12px;font-style:italic;color:var(--t3);
+  width:100%;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;
+  border:1px dashed var(--stroke)}
+/* ── The plan ───────────────────────────────────────────────────── */
+.ref-map{width:100%;height:132px;display:flex;align-items:center;justify-content:center;
+  background:var(--sunken);border:1px dashed var(--stroke)}
+.ref-map span{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--t3)}
+.ref-plan{display:block;width:auto;height:132px;max-width:100%}
+.pl-wall{fill:var(--sunken,#F4F0E6);stroke:var(--ink);stroke-width:1.4}
+.pl-gap{stroke:var(--app-bg,#FFFDF8);stroke-width:3.4;stroke-linecap:butt}
+.pl-nm{font-family:var(--display);font-size:10px;font-weight:700;fill:var(--ink);
+  text-anchor:middle}
+.pl-nm-sm{font-size:9.5px}
+.pl-ar{font-family:var(--mono);font-size:8.5px;font-weight:700;letter-spacing:.06em;
+  fill:var(--t3);text-anchor:middle}
+.pl-dim{font-family:var(--mono);font-size:8.5px;font-weight:700;letter-spacing:.06em;
+  fill:var(--t3);text-anchor:middle}
+.pl-dim-v{dominant-baseline:middle;text-anchor:end}
+.ref-nomeas{display:flex;align-items:center;gap:12px;width:100%;min-height:92px;
+  padding:0 2px;font-family:var(--body);font-size:13px;color:var(--t3);font-style:italic}
+.ref-nomeas button{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--ink);background:var(--white);border:1px solid var(--ink);
+  padding:5px 11px;cursor:pointer;font-style:normal}
+.ref-nomeas button:hover{background:var(--ink);color:var(--white)}
+@container (max-width:680px){
+  .ref-body{flex-direction:column;gap:14px}
+  .ref-col-vid{flex:none;padding-right:0}
+  .ref-col-meas{padding-left:0;border-left:0;border-top:1px solid var(--stroke);padding-top:14px}
+}
+
+/* ── ACTIVITY tab · top control bar (tan) ──────────────────────────────
+   Modeled on .art-controls-bar (sunken fill + hairline stroke + mono
+   labels), but square-cornered per the design system. Currently wired at
+   group level; scope + task levels will reuse the same primitives. */
+.pgd-ctrl-bar{display:flex;align-items:flex-end;gap:18px;padding:12px 16px;background:var(--sunken);border:1px solid var(--stroke);flex-wrap:wrap}
+.pgd-ctrl-cell{display:flex;flex-direction:column;gap:6px;min-width:0}
+.pgd-ctrl-cell.grow{flex:1;min-width:220px}
+.pgd-ctrl-lbl{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--t3)}
+/* Search: typeahead over the tasks in the current group. */
+.pgd-search{position:relative;display:flex;align-items:center;width:100%}
+.pgd-search svg{position:absolute;left:10px;width:13px;height:13px;stroke:var(--t3);fill:none;pointer-events:none}
+.pgd-search input{width:100%;font-family:var(--body);font-size:13px;font-weight:500;color:var(--ink);background:var(--white);border:1px solid var(--ink);padding:8px 30px 8px 30px;outline:none}
+.pgd-search input::placeholder{color:var(--t3);font-weight:400}
+.pgd-search-clear{position:absolute;right:6px;display:none;align-items:center;justify-content:center;width:18px;height:18px;border:0;background:transparent;color:var(--t3);cursor:pointer;font-size:14px;line-height:1}
+.pgd-search.has-val .pgd-search-clear{display:inline-flex}
+.pgd-search-clear:hover{color:var(--ink)}
+/* Typeahead results */
+.pgd-ta{position:absolute;top:calc(100% + 3px);left:0;right:0;z-index:60;background:var(--white);border:1px solid var(--ink);max-height:230px;overflow-y:auto;display:none}
+.pgd-ta.open{display:block}
+.pgd-ta-item{display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;border:0;border-bottom:1px solid var(--stroke);background:transparent;cursor:pointer;text-align:left;transition:background .1s}
+.pgd-ta-item:last-child{border-bottom:0}
+.pgd-ta-item:hover,.pgd-ta-item.on{background:var(--sunken)}
+.pgd-ta-name{flex:1;min-width:0;font-family:var(--body);font-size:13px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pgd-ta-name mark{background:var(--accent);color:var(--ink);padding:0 1px}
+.pgd-ta-gc{font-family:var(--body);font-size:10px;color:var(--t3);white-space:nowrap}
+.pgd-ta-cost{font-family:var(--body);font-size:12px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pgd-ta-empty{padding:12px;font-family:var(--body);font-size:12px;color:var(--t3);font-style:italic}
+/* Filter: activity type / status */
+/* Filter: custom dropdown (a native <select> renders OS chrome we can't style,
+   so the open list is built in markup). Mirrors the .ver-menu pattern:
+   white surface, hairline stroke, mono section headers, square corners. */
+.pgd-filter{position:relative;display:inline-flex;align-items:center}
+.pgd-filter-btn{display:inline-flex;align-items:center;justify-content:space-between;gap:10px;min-width:190px;font-family:var(--body);font-size:13px;font-weight:700;color:var(--ink);background:var(--white);border:1px solid var(--ink);padding:8px 10px 8px 12px;cursor:pointer;outline:none;text-align:left;transition:background .12s}
+.pgd-filter-btn:hover{background:#FBF9F1}
+.pgd-filter.open .pgd-filter-btn{background:#FBF9F1}
+.pgd-filter-btn svg{width:12px;height:12px;stroke:var(--ink);fill:none;flex-shrink:0;transition:transform .12s}
+.pgd-filter.open .pgd-filter-btn svg{transform:rotate(180deg)}
+/* The trade filter as Kai's own dropdown, sized to where it sits: the
+   toolbar's mono at toolbar height, and a menu wide enough for
+   "Stone & tile · Stone Bros" without wrapping. */
+.pgd-filter.art-tool-dd .pgd-filter-btn{height:30px;min-width:0;gap:12px;padding:0 10px 0 12px;
+  font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;border-color:var(--stroke);max-width:230px}
+.pgd-filter.art-tool-dd .pgd-filter-btn:hover{border-color:var(--ink)}
+.pgd-filter.art-tool-dd.is-on .pgd-filter-btn{border-color:var(--ink);background:var(--accent)}
+/* The chevron back in the flow. hdrDdHtml tags every menu sec-hdr-dd,
+   which pulls the arrow out of the flow and pins it at right:10px — then
+   pays for it with 30px of right padding on the button. This block is
+   three classes to that rule's two, so it was winning the padding back
+   to 10px and leaving the arrow sitting on the last letter of the label.
+   In the flow it takes the gap, and the button is as wide as it needs. */
+.pgd-filter.art-tool-dd .pgd-filter-btn svg{position:static;right:auto}
+/* min-width:0 or the label refuses to shrink and the chevron, which is
+   flex-shrink:0 but last in line, gets squeezed out under it. */
+.pgd-filter.art-tool-dd .pgd-filter-btn > span{min-width:0;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+.pgd-filter.art-tool-dd .pgd-filter-menu{left:0;right:auto;min-width:max-content;z-index:60}
+.pgd-filter.art-tool-dd .pgd-filter-item{font-family:var(--mono);font-size:10px;font-weight:700;
+  letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+/* The composer's parent picker, at field width. */
+.cf-dd{display:block}
+.pgd-filter.cf-dd .pgd-filter-btn{width:100%;min-width:0;height:34px;font-size:13px;
+  font-weight:500;border-color:var(--stroke)}
+.pgd-filter.cf-dd .pgd-filter-btn:hover{border-color:var(--ink)}
+.pgd-filter.cf-dd .pgd-filter-btn > span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pgd-filter.cf-dd .pgd-filter-menu{left:0;right:auto;min-width:100%;z-index:60}
+/* Three columns need more room than two did. The menu also has to be able
+   to grow past its min-width — a fixed width clipped the last column's
+   counts, and the labels are the widest thing in the menu. */
+#afMenu:has(.af-col:nth-child(3)){min-width:560px}
+#afMenu{width:max-content;max-width:min(720px, calc(100vw - 32px))}
+#afMenu .af-opt{width:auto;min-width:100%;white-space:nowrap}
+#afMenu .af-col{min-width:max-content}
+.pgd-filter-menu{display:none;position:absolute;top:calc(100% + 3px);right:0;min-width:210px;background:var(--white);border:1px solid var(--ink);box-shadow:0 12px 28px rgba(26,26,26,.16);z-index:120;padding:4px;max-height:340px;overflow-y:auto}
+.pgd-filter.open .pgd-filter-menu{display:block}
+.pgd-filter-h{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--t3);padding:9px 10px 5px;border-top:1px solid var(--stroke);margin-top:4px}
+.pgd-filter-h:first-child{border-top:0;margin-top:0}
+.pgd-filter-item{display:flex;align-items:center;gap:8px;width:100%;padding:8px 10px;border:0;background:transparent;font-family:var(--body);font-size:13px;font-weight:500;color:var(--ink);cursor:pointer;text-align:left;transition:background .1s}
+.pgd-filter-item:hover{background:var(--sunken)}
+/* Selected row uses the accent — this is a true selected state, which is what
+   yellow is reserved for. */
+.pgd-filter-item.on{background:var(--accent);font-weight:700}
+.pgd-filter-tick{width:11px;flex-shrink:0;font-size:10px;line-height:1;color:var(--ink)}
+.pgd-filter-item:not(.on) .pgd-filter-tick{visibility:hidden}
+.pgd-ctrl-count{font-family:var(--body);font-size:10px;color:var(--t2);font-style:italic;white-space:nowrap;padding-bottom:9px}
+/* Task level: the group name is a link back up to its group. Yellow highlight
+   at rest — a prominent link, which is one of the two uses yellow is reserved
+   for. On hover it inverts to ink so the affordance is unmistakable without
+   adding an underline. */
+.pgd-up{font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--ink);background:var(--accent);border:0;padding:1px 5px;margin-left:-5px;cursor:pointer;text-decoration:none;transition:background .12s,color .12s}
+.pgd-up:hover{background:var(--ink);color:var(--white)}
+/* Photos section header: title left, Add photos button right. */
+.pgd-sec-hd{display:flex;align-items:center;justify-content:space-between;gap:12px}
+/* Add photos — same neutral dashed "add" language as .opt-add-btn, sized
+   to sit inline in the Photos section header row next to the title. */
+.pgd-add-photos{flex-shrink:0;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);background:var(--white);border:1px dashed var(--stroke);padding:5px 10px;cursor:pointer;line-height:1;transition:border-color .12s,background .12s,border-style .12s}
+.pgd-add-photos:hover{border-color:var(--ink);background:var(--sunken);border-style:solid}
+/* ── Task overview (task level) ───────────────────────────────────────
+   Title block: identity on the left, current status pill on the upper right.
+   The pill reuses .tlx-status so it matches the timeline + summary rows. */
+.pgd-title-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.pgd-title-l{flex:1;min-width:0}
+.pgd-title-top .tlx-status{flex:0 0 auto;margin-top:2px}
+/* The task code sits with the task NAME — they identify the same thing. */
+.pgd-title-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pgd-code{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--t3);white-space:nowrap}
+/* Primary fields — cost, contractor, product, modifiers. These are what the
+   reviewer actually scans for, so they get weight and a filled surface. The
+   rest (qty, unit price) drop to a quiet secondary line. */
+.pgd-key{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--stroke);border:1px solid var(--stroke)}
+.pgd-key-item{display:flex;flex-direction:column;gap:5px;padding:11px 13px;background:var(--white);min-width:0}
+.pgd-key-lbl{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--t3)}
+.pgd-key-val{font-family:var(--body);font-size:14px;font-weight:700;color:var(--ink);line-height:1.3;word-break:break-word}
+.pgd-key-val.cost{font-family:var(--display);font-size:18px;letter-spacing:-.01em;color:var(--ink)}
+.pgd-key-val.empty{font-weight:400;color:var(--t3);font-style:italic}
+.pgd-key-mods{display:flex;flex-wrap:wrap;gap:5px}
+/* Secondary line — quiet, inline, no boxes. */
+.pgd-sub-fields{display:flex;flex-wrap:wrap;gap:0 22px;padding-top:2px}
+.pgd-sub-field{display:flex;align-items:baseline;gap:7px}
+.pgd-sub-lbl{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--t3)}
+.pgd-sub-val{font-family:var(--body);font-size:12px;font-weight:700;color:var(--t2);font-variant-numeric:tabular-nums}
+/* ── White header box: breadcrumbs + title + details ─────────────────── */
+.pgd-hdr-box{background:var(--white);border:1px solid var(--stroke);padding:11px 14px;display:flex;flex-direction:column;gap:10px}
+/* Group card title row — title on the left, bulk-approve CTA on the
+   right (only surfaces in the Editor tab during Scope / Change order
+   review). */
+.pgd-title-row-flex{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+/* Legacy action-row wrapper — no longer used (button moved inline with
+   the title). Kept as a harmless orphan in case it's referenced. */
+.pgd-hdr-actions{display:none}
+/* Group name + optional user label ("Kitchen (including Pantry)") — the
+   left side of the title row, so justify-content:space-between on the
+   parent still puts the bulk-approve CTA on the far right. */
+.pgd-title-l{display:flex;align-items:center;gap:8px;flex:1;min-width:0;flex-wrap:wrap}
+.pgd-label-btn{flex-shrink:0;width:26px;height:26px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:0;color:var(--t2);cursor:pointer;transition:color .12s,background .12s}
+.pgd-label-btn:hover{color:var(--ink);background:var(--sunken)}
+.pgd-label-btn svg{width:14px;height:14px}
+.pgd-label-input{font-family:var(--body);font-size:13px;color:var(--ink);background:var(--white);border:1px solid var(--ink);padding:5px 9px;outline:none;width:240px}
+.pgd-hdr-approve{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;background:var(--ink);color:var(--white);border:1px solid var(--ink);font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:filter .12s,background .12s,color .12s}
+.pgd-hdr-approve:hover{filter:brightness(1.12)}
+.pgd-hdr-approve svg{width:12px;height:12px;stroke:currentColor;fill:none;flex-shrink:0}
+.pgd-hdr-approve.is-done{background:var(--success-fill,#DDF1E1);color:var(--success);border-color:var(--success);cursor:default}
+.pgd-hdr-approve.is-done:hover{filter:none}
+.pgd-hdr-box .pgd-details-sec{gap:10px}
+/* Group level: all four details sit on ONE row. auto-fit lets them collapse
+   gracefully at narrow widths instead of overflowing. Scoped to the group
+   drill-in — the task level has 6 details and stays on its 2-col grid. */
+/* ── ACTIVITY TIMELINE ─────────────────────────────────────────────────
+   One entry = one change event. Flexbox rail (NOT absolute-positioned
+   pseudo-elements — those render inconsistently in Firefox). Each row is
+   [rail | card]; the rail carries the connector line + status node. */
+.tlx{display:flex;flex-direction:column}
+.tlx-row{display:flex;gap:14px;align-items:stretch}
+.tlx-rail{flex:0 0 auto;width:11px;display:flex;flex-direction:column;align-items:center}
+.tlx-line{width:1px;background:var(--stroke);flex:1 1 auto;min-height:6px}
+.tlx-row:first-child .tlx-line.top{background:transparent}
+.tlx-row:last-child .tlx-line.bot{background:transparent}
+.tlx-node{flex:0 0 auto;width:9px;height:9px;background:var(--white);border:2px solid var(--midtone);margin:4px 0}
+.tlx-node.s-complete{border-color:var(--success,#2E9048);background:var(--success,#2E9048)}
+.tlx-node.s-inprogress{border-color:#2E5A87;background:#2E5A87}
+.tlx-node.s-inreview{border-color:#9E6B2F;background:#9E6B2F}
+.tlx-node.s-pending,.tlx-node.s-missing,.tlx-node.s-rework{border-color:var(--error);background:var(--error)}
+.tlx-node.s-notstarted{border-color:var(--stroke);background:var(--white)}
+/* Card */
+.tlx-card{flex:1 1 auto;min-width:0;background:var(--white);border:1px solid var(--stroke);padding:12px 14px;margin-bottom:10px;display:flex;flex-direction:column;gap:8px}
+/* Header: task on the left, status + time stacked on the right. Status is the
+   prominent element — top-right, with the timestamp beneath it. */
+.tlx-hd{display:flex;align-items:flex-start;gap:12px}
+.tlx-hd-l{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.tlx-hd-r{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+/* ── STATUS PILL (single source of truth) ─────────────────────────────
+   ONE rule drives every status pill on the Activity tab — the timeline
+   entries AND the "Tasks in this group" summary rows. Defining them together
+   means the two can never drift apart again. */
+.tlx-status,.pgd-tk-status{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:4px 8px;line-height:1;white-space:nowrap;color:var(--midtone);background:var(--sunken);border:1px solid var(--stroke)}
+.tlx-status.s-complete,.pgd-tk-status.s-complete{color:#1F6034;background:#DDF1E1;border-color:#B4DCC0}
+.tlx-status.s-inprogress,.pgd-tk-status.s-inprogress{color:var(--info,#1F76B8);background:var(--info-fill,#E1EFFA);border-color:#BBD6EA}
+.tlx-status.s-inreview,.pgd-tk-status.s-inreview{color:var(--midtone);background:rgba(125,116,105,.10);border-color:var(--stroke)}
+.tlx-status.s-pending,.pgd-tk-status.s-pending,
+.tlx-status.s-missing,.pgd-tk-status.s-missing,
+.tlx-status.s-rework,.pgd-tk-status.s-rework{color:#A61A0F;background:#FBD5D0;border-color:#F0AFA6}
+.tlx-status.s-notstarted,.pgd-tk-status.s-notstarted{color:var(--midtone);background:var(--sunken);border-color:var(--stroke)}
+/* Task title: plain ink. No color — weight does the work. */
+.tlx-task{font-family:var(--body);font-size:13px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.tlx-time{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.06em;color:var(--t3);white-space:nowrap}
+.tlx-who{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-family:var(--body);font-size:10px;color:var(--t2)}
+.tlx-who b{font-weight:700;color:var(--ink)}
+.tlx-verb{color:var(--t2)}
+/* ── MILESTONE ────────────────────────────────────────────────────────
+   System-generated, not a user action. No person, no from → to change —
+   the system is telling you a threshold was crossed. Reads as a marker on
+   the rail rather than a card: ink-filled node, ink border, heavy left rule.
+   Group level: "all tasks complete". Task and scope levels get their own. */
+.tlx-node.is-ms{width:11px;height:11px;background:var(--ink);border-color:var(--ink);margin:0}
+/* Pin the node to the card's first text line rather than letting the flexing
+   top rail centre it vertically. */
+.tlx-row.is-ms .tlx-line.top{flex:0 0 16px}
+.tlx-row.is-roll .tlx-line.top{flex:0 0 7px}
+.tlx-row.is-ms .tlx-line{background:var(--ink)}
+/* Milestone: a card. It's the spine of the scope narrative, so it carries
+   weight — white surface, ink edge. The ROLLUPS between milestones stay quiet
+   (plain text toggles) so the cards read as the structure rather than every
+   row competing for attention. */
+.tlx-ms{flex:1 1 auto;min-width:0;background:var(--white);border:1px solid var(--stroke);padding:13px 15px;margin-bottom:10px;display:flex;flex-direction:column;gap:5px}
+.tlx-ms-hd{display:flex;align-items:baseline;gap:10px}
+.tlx-ms-tag{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--t3);white-space:nowrap}
+.tlx-ms-tag svg{display:none}
+.tlx-ms-time{margin-left:auto;font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.06em;color:var(--t3);white-space:nowrap}
+.tlx-ms-title{font-family:var(--display);font-size:15px;font-weight:700;color:var(--ink);letter-spacing:-.01em;line-height:1.25}
+.tlx-ms-sub{font-family:var(--body);font-size:12px;color:var(--t2);line-height:1.5;max-width:62ch}
+.tlx-ms-sys{font-family:var(--body);font-size:10px;color:var(--t3);font-style:italic;padding-top:2px}
+.tlx-ms-who{display:flex;align-items:center;gap:6px;font-family:var(--body);font-size:10px;color:var(--t2);padding-top:2px}
+.tlx-ms-who b{font-weight:700;color:var(--ink)}
+/* ── ROLLUP (scope level) ─────────────────────────────────────────────
+   The work that happened BETWEEN two milestones, folded into one row.
+   Reads as a quiet aside on the rail — hollow node, tan surface — so the
+   milestones stay the visual spine. Expanding reveals the same timeline
+   rows used at group / task level. */
+.tlx-node.is-roll{width:5px;height:5px;background:var(--stroke);border:0;margin:0}
+/* User-posted project-update rows get an ink dot so they stand out as
+   authored entries vs the fixture activity around them. */
+.tlx-node.is-user{background:var(--ink);border-color:var(--ink)}
+.tlx-row.is-user .tlx-card{border-left:3px solid var(--ink)}
+/* ── Project-activity composer ────────────────────────────────────────
+   Sits above the timeline in the "Project activity" section. Freeform
+   note textarea + photo attach + a single Post update primary CTA. */
+.proj-composer{border:1px solid var(--stroke);background:var(--white);padding:12px 14px 10px;display:flex;flex-direction:column;gap:10px;margin-bottom:14px;box-shadow:inset 3px 0 0 0 var(--accent)}
+.proj-comp-note{width:100%;font-family:var(--body);font-size:13px;color:var(--ink);background:var(--white);border:1px solid var(--stroke);padding:10px 12px;min-height:60px;resize:vertical;outline:none;transition:border-color .12s;line-height:1.5;box-sizing:border-box}
+.proj-comp-note::placeholder{color:var(--t3);font-style:italic}
+.proj-comp-note:hover{border-color:var(--midtone)}
+.proj-comp-note:focus{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.proj-comp-photos{display:flex;gap:8px;flex-wrap:wrap}
+.proj-comp-photo{position:relative;width:60px;height:60px;border-radius:4px;flex-shrink:0}
+.proj-comp-photo-x{position:absolute;top:-6px;right:-6px;width:18px;height:18px;border-radius:50%;background:var(--ink);color:var(--white);border:0;font-size:12px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-family:var(--body);padding:0;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.proj-comp-photo-x:hover{background:var(--error)}
+.proj-comp-actions{display:flex;align-items:center;gap:10px}
+.proj-comp-spacer{flex:1}
+.proj-comp-attach{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;background:transparent;border:1px dashed var(--midtone);color:var(--t2);font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:color .12s,border-color .12s,background .12s}
+.proj-comp-attach svg{width:12px;height:12px;stroke:currentColor;fill:none;flex-shrink:0}
+.proj-comp-attach:hover{color:var(--ink);border-color:var(--ink);background:var(--sunken)}
+/* Nested "attach to" picker: label + styled native select. optgroups inside
+   the select give the scope → group → task hierarchy for free — group names
+   render as bold headers with their tasks indented beneath them. */
+.proj-comp-target{display:inline-flex;align-items:center;gap:6px}
+.proj-comp-target-lbl{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--t3)}
+.proj-comp-target-sel{position:relative;display:inline-flex;align-items:center}
+.proj-comp-target-sel select{appearance:none;-webkit-appearance:none;font-family:var(--body);font-size:12px;color:var(--ink);background:var(--white);border:1px solid var(--stroke);padding:6px 26px 6px 10px;cursor:pointer;outline:none;transition:border-color .12s;max-width:260px;text-overflow:ellipsis}
+.proj-comp-target-sel select:hover{border-color:var(--midtone)}
+.proj-comp-target-sel select:focus{border-color:var(--ink)}
+.proj-comp-target-sel .proj-comp-target-caret{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:11px;height:11px;color:var(--t3);pointer-events:none}
+.proj-comp-post{padding:8px 14px;background:var(--ink);border:1px solid var(--ink);color:var(--white);font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:background .12s}
+.proj-comp-post:hover{background:#000}
+.tlx-roll{flex:1 1 auto;min-width:0;padding-bottom:22px}
+/* Quiet inline toggle — no fill, no frame. */
+.tlx-roll-hd{display:inline-flex;align-items:center;gap:6px;padding:2px 0;background:transparent;border:0;cursor:pointer;text-align:left;color:var(--t2);transition:color .12s}
+.tlx-roll-hd:hover{color:var(--ink)}
+.tlx-roll-hd:hover .tlx-roll-n{text-decoration:underline;text-underline-offset:2px}
+.tlx-roll-caret{width:10px;height:10px;stroke:currentColor;fill:none;flex-shrink:0;transition:transform .14s}
+.tlx-roll.open .tlx-roll-caret{transform:rotate(90deg)}
+.tlx-roll-n{font-family:var(--body);font-size:12px;font-weight:700;color:currentColor;white-space:nowrap}
+.tlx-roll-sep{display:none}
+/* Expanded body: no frame — it's already inset by the rail. */
+.tlx-roll-body{padding:10px 0 0}
+/* Revealed updates: each is a simple card. The nested rail is REMOVED — one
+   timeline per view. These rows sit under the scope rail already, so their own
+   rail would draw a second, competing spine. */
+.tlx-roll-body .tlx-rail{display:none}
+.tlx-roll-body .tlx-row{display:block}
+.tlx-roll-body .tlx-card{background:var(--white);border:1px solid var(--stroke);padding:11px 13px;margin-bottom:8px;gap:7px}
+.tlx-roll-body .tlx-body{background:var(--sunken);border:1px solid var(--stroke);padding:9px 11px;gap:6px}
+.tlx-roll-body .tlx-photo{width:52px;height:39px}
+/* Milestone author line */
+.tlx-ms-who{display:flex;align-items:center;gap:6px;font-family:var(--body);font-size:10px;color:var(--t2)}
+.tlx-ms-who b{font-weight:700;color:var(--ink)}
+/* ── The tan box: "what happened, in words" ──────────────────────────
+   Holds the change as a plain sentence, and — when a note came attached to
+   that change — the note itself, since the note explains the change. A
+   standalone note (no status, no photos) gets a tan box with just the note. */
+.tlx-body{display:flex;flex-direction:column;gap:9px;padding:10px 12px;background:var(--sunken);border:1px solid var(--stroke)}
+.tlx-chg{font-family:var(--body);font-size:12px;color:var(--t2);line-height:1.5}
+.tlx-chg .f{font-weight:700;color:var(--ink)}
+.tlx-chg .from{color:var(--t2);text-decoration:line-through;text-decoration-color:var(--t3)}
+.tlx-chg .arw{color:var(--t3);padding:0 2px}
+.tlx-chg .to{font-weight:700;color:var(--ink)}
+/* Note: unmistakably someone's words — quoted, italic, on a rule. */
+.tlx-note{position:relative;border-left:2px solid var(--midtone);padding:1px 0 1px 10px;font-family:var(--body);font-size:12px;font-style:italic;color:var(--ink);line-height:1.55}
+.tlx-note-lbl{display:block;font-family:var(--mono);font-size:8.5px;font-weight:700;font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:var(--t3);margin-bottom:3px}
+/* Attachments sit OUTSIDE the tan box. */
+.tlx-photos{display:flex;gap:6px;flex-wrap:wrap}
+.tlx-photo{width:60px;height:44px;border:1px solid var(--stroke);flex-shrink:0}
+.tlx-att{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--t3)}
+.pgd-details-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 28px}
+.pgd-details-grid.pgd-details-row{grid-template-columns:repeat(4,minmax(0,1fr));gap:0 24px}
+/* Scope level carries a 5th field (Groups). */
+.pgd-details-grid.pgd-details-row5{grid-template-columns:repeat(5,minmax(0,1fr))}
+/* Total / Tasks / Contractors layout — Total + Tasks stay tight on the
+   left, Contractors gets the extra width because the value can be a
+   long comma-separated list of names. */
+.pgd-details-grid.pgd-details-tcc{grid-template-columns:minmax(0,1fr) 210px 140px 110px;gap:0 14px;align-items:end}
+.pgd-details-grid.pgd-details-tcc .pgd-detail-item{padding-left:0;min-width:0}
+.pgd-details-grid.pgd-details-tcc .pgd-detail-item.tcc-cost{text-align:right}
+.pgd-details-grid.pgd-details-tcc .pgd-detail-item.tcc-status{text-align:left}
+.pgd-details-grid.pgd-details-row .pgd-detail-item{border-left:1px solid var(--stroke);padding-left:14px}
+.pgd-details-grid.pgd-details-row .pgd-detail-item:first-child{border-left:0;padding-left:0}
+@media (max-width:900px){
+  .pgd-details-grid.pgd-details-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px}
+  .pgd-details-grid.pgd-details-row .pgd-detail-item:nth-child(odd){border-left:0;padding-left:0}
+}
+.pgd-detail-item{display:flex;flex-direction:column;gap:4px;min-width:0}
+.pgd-detail-lbl{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--t3)}
+.pgd-detail-val{font-family:var(--body);font-size:14px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.35;word-break:break-word}
+.pgd-detail-val.pgd-accent{color:var(--success,#2E9048)}
+.pgd-mod-chip{display:inline-flex;align-items:center;padding:2px 8px;background:var(--sunken);border:1px solid var(--stroke);font-family:var(--body);font-size:10px;font-weight:500;color:var(--ink);margin-right:4px}
+.pgd-muted{color:var(--t3);font-style:italic}
+/* Task activities — card list */
+.pgd-act-list{display:flex;flex-direction:column;gap:14px}
+.pgd-act-card{border:1px solid var(--stroke);background:var(--white);padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.pgd-act-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.pgd-act-title{font-family:var(--display);font-size:14px;font-weight:700;color:var(--ink);letter-spacing:-.005em;line-height:1.3;flex:1;min-width:0}
+.pgd-act-title .pgd-act-action{font-weight:700}
+.pgd-act-action.a-complete{color:var(--success,#2E9048)}
+.pgd-act-action.a-delivered{color:#C4600A}
+.pgd-act-action.a-progress{color:#1F76B8}
+.pgd-act-action.a-flagged{color:var(--error,#C0443A)}
+.pgd-act-time{font-family:var(--mono);font-size:10px;font-weight:700;color:var(--t3);white-space:nowrap;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.pgd-act-author{font-family:var(--body);font-size:12px;color:var(--t2);font-weight:500}
+.pgd-act-notes{font-family:var(--body);font-size:13px;color:var(--t2);line-height:1.5}
+.pgd-act-details{display:flex;flex-direction:column;gap:5px;padding-top:4px}
+.pgd-act-detail{display:flex;justify-content:space-between;gap:12px;font-family:var(--body);font-size:12px;color:var(--t2)}
+.pgd-act-dk{color:var(--t3)}
+.pgd-act-dv{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.pgd-act-dv.s-complete{color:var(--success,#2E9048)}
+.pgd-act-dv.s-inprogress{color:#24486B}
+.pgd-act-dv.s-inreview{color:#1F76B8}
+.pgd-act-dv.s-error{color:var(--error,#C0443A)}
+.pgd-act-photos{display:flex;gap:8px;flex-wrap:wrap;padding-top:6px}
+.pgd-act-photo{width:60px;height:60px;border-radius:4px;flex-shrink:0}
+/* Task-row cards shown inside the group drill-in — one row per task in the
+   selected group. Clicking a row navigates into the task drill-in. */
+.pgd-tk-list{display:flex;flex-direction:column;gap:0;border:1px solid var(--stroke);background:var(--white)}
+/* Grid template mirrors .pgd-details-tcc so the group overview stats above
+   and the task rows below sit in the same 4 columns: name / contractor /
+   status / cost. Contractors line up, costs line up. */
+.pgd-tk-row{display:grid;grid-template-columns:minmax(0,1fr) 210px 140px 110px;align-items:center;gap:14px;padding:12px 14px;border:0;border-bottom:1px solid var(--stroke);background:transparent;text-align:left;cursor:pointer;font-family:var(--body);transition:background .12s;width:100%}
+/* Each row sits in a .pgd-tk-rowwrap now, with its line items as a sibling
+   inside the same wrapper. A task with no lines has no sibling, so it was
+   its wrapper's :last-child and this rule stripped its rule — which is why
+   empty tasks ran together with no divider, and why the last of them had
+   none against the row below either. The exemption belongs to the bottom of
+   the list, not the bottom of a wrapper. */
+/* A closed task is one row among rows: its own hairline separates it,
+   like every other row in the table. An OPEN one is a block — a heading,
+   its lines, its notes — and the thing that goes wrong there is telling
+   where it ends and the next task begins. So the midtone rule is the
+   open state's, bracketing the block top and bottom; closed tasks never
+   carry it and the table keeps its even tan rhythm.
+
+   The negative margin folds the top rule onto the neighbour's hairline
+   rather than stacking a second line beside it — including between two
+   open blocks, where both would otherwise meet. */
+.pgd-tk-rowwrap{border-bottom:0}
+.pgd-tk-rowwrap:has(> .pgd-tk-lines:not([hidden])),
+.pgd-tk-rowwrap:has(> .pgd-tk-row.is-open){
+  border-top:1px solid var(--midtone);
+  border-bottom:1px solid var(--midtone);
+  margin-top:-1px}
+.pgd-tk-list > .pgd-tk-rowwrap:last-child{border-bottom:0}
+.pgd-tk-list > .pgd-tk-rowwrap:first-child{margin-top:0;border-top:0}
+.pgd-tk-list > .pgd-tk-rowwrap:last-child > .pgd-tk-row:last-child{border-bottom:0}
+.pgd-tk-list > .pgd-tk-rowwrap:last-child > .pgd-tk-lines:last-child > .pgd-tk-line:last-child{border-bottom:0}
+.pgd-tk-row:hover{background:var(--accent)}
+.pgd-tk-name{font-size:14px;font-weight:700;color:var(--ink);line-height:1.35;grid-column:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:8px}
+.pgd-tk-chk{color:var(--success,#2E9048);font-weight:700;font-size:13px;flex-shrink:0}
+.pgd-tk-gc{font-family:var(--body);font-size:12px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;grid-column:2}
+/* A flagged cell says which field is wrong. The gutter flag says a task
+   needs attention; this says what about it — and it beats .is-none, which
+   otherwise mutes exactly the cells that need to stand out. */
+.pgd-tk-gc.is-flagged,.pgd-tk-gc.is-none.is-flagged,
+.pgd-tk-prod.is-flagged,.pgd-tk-prod.is-none.is-flagged,
+.pgd-tk-cost.is-flagged{color:var(--error,#C0443A);font-weight:700}
+/* Task-row pills share ONE rule with the timeline pills (.tlx-status) below —
+   see the combined selector block. Only the grid placement is row-specific. */
+.pgd-tk-status{grid-column:3;justify-self:start}
+/* Reuse the same status color chips as the sidebar's task-status pills. */
+.pgd-tk-cost{font-family:var(--body);font-size:12px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap;grid-column:4;text-align:right}
+/* Empty-state block — shown in each tab (Floor plan, Gallery, Editor,
+   Progress, Activity, Artifact) when the scope has no tasks (Step 1 ·
+   Empty draft). Same visual language across every tab so users learn the
+   pattern once; the icon, headline, and CTA vary per tab. */
+.tab-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:64px 32px;min-height:400px;background:var(--app-bg)}
+.tab-empty-icon{width:56px;height:56px;color:var(--midtone);margin-bottom:22px;display:flex;align-items:center;justify-content:center;background:var(--sunken);border:1px solid var(--stroke)}
+.tab-empty-icon svg{width:28px;height:28px;stroke:currentColor;stroke-width:1.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.tab-empty-title{font-family:var(--display);font-size:18px;font-weight:700;color:var(--ink);line-height:1.2;letter-spacing:-.005em;margin-bottom:8px}
+.tab-empty-desc{font-family:var(--body);font-size:14px;color:var(--t2);line-height:1.55;max-width:420px;margin-bottom:22px}
+.tab-empty-cta{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;background:var(--ink);color:var(--white);border:1px solid var(--ink);font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:background .12s,filter .12s}
+.tab-empty-cta:hover{filter:brightness(1.2)}
+.tab-empty-cta.is-ghost{background:transparent;border-color:var(--stroke);color:var(--ink)}
+.tab-empty-cta.is-ghost:hover{background:var(--sunken);border-color:var(--ink)}
+.tab-empty-cta svg{width:13px;height:13px;stroke:currentColor;stroke-width:1.5;fill:none}
+.tab-empty-hint{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--t3);margin-top:16px}
+

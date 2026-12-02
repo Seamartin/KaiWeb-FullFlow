@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>KaiWeb — Full flow prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+@@include shell/head-styles.html
+@@include shared/fonts.html
+@@include shell/head-styles-extra.html
+</head>
+<body class="gnav-float">
+@@include shell/body.html
+@@include vs/capture-panel.html
+
+@@include job/panel.html
+
+<script>
+@@include shell/frame-boot.js
+</script>
+
+<script>
+@@include shell/stages-roles.js
+</script>
+<script>
+@@include vs/crawl-bridge.js
+</script>
+<style>
+body.crawl header.tb, body.crawl .tb-reveal{display:none !important}
+</style>
+@@include costbooks/page.html
+@@include markets/page.html
+
+<script>
+@@include shell/pages-router.js
+</script>
+<script>
+@@include demo/walkthrough-driver.js
+</script>
+<script>
+@@include demo/flow-steps-actions.js
+@@include demo/ring.js
+</script>
+<script>
+@@include shell/nav-tabs.js
+</script>
+</body>
+</html>
+
+</body></html>

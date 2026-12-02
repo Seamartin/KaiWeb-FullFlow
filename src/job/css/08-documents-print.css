@@ -1,0 +1,997 @@
+/* ══════════════ THE DOCUMENT ON PAPER ══════════════
+   This view exists to be printed and handed to a contractor, so paper is
+   the real target and the screen is the preview.
+
+   The one that mattered: the app is a fixed shell — html, #app, #main,
+   .body, .work all overflow:hidden with the document in a scrolling pane —
+   so printing produced a single page, a photograph of the viewport. The
+   whole scroll chain has to be unclipped before any of the rest counts. */
+@media print{
+  @page{size:Letter;margin:0.5in}
+  html,body{height:auto!important;min-height:0!important;overflow:visible!important;
+    background:#fff!important;display:block!important}
+  /* Tans, status pills and photo tiles carry meaning here, and printers
+     drop backgrounds unless told not to. */
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+  #app,#frame,#main,.body,.work,.work-split,.work-body{
+    display:block!important;height:auto!important;max-height:none!important;
+    min-height:0!important;overflow:visible!important;position:static!important;
+    flex:none!important;width:auto!important}
+  /* Everything that is the app rather than the document. */
+  .toolbar,.sidebar,#handle,.ph-handle,.photocol,#workHdr,.wsplit-div,
+  #drawer,#drawer-scrim,#fly,#fly-scrim,#cart,#cart-scrim,#artLightbox,
+  #poModal,#seModal,.se-modal-scrim,#toast,.work-body.is-paneb,
+  .art-crumb-bar,.art-tool-sel,.art-dots,.art-go,.art-caret,
+  .sb-dots,.sec-mod-add{display:none!important}
+  /* The page's own chrome, off. A shadowed card on paper is a grey smear. */
+  .art-doc,.art-doc-main,.hist-paper,.copy-paper{box-shadow:none!important;
+    border:0!important;margin:0!important;max-width:none!important}
+  /* Column headings repeat at the top of every page; without this the
+     second page onward is unlabelled numbers. */
+  .art-table-v2 thead{display:table-header-group}
+  .art-table-v2 tfoot{display:table-footer-group}
+  /* A task is one object — band, line items, notes, photos. Breaking it
+     across a page split is the thing that makes a printed scope unusable
+     on site, because half a task reads as a whole one. */
+  tr.art-task,tr.art-detailrow,tr.art-line,tr.art-noterow,tr.art-photorow,
+  .atd-wrap,.art-photos{break-inside:avoid;page-break-inside:avoid}
+  tr.art-grp{break-after:avoid;page-break-after:avoid;break-inside:avoid}
+  tr.art-task{break-before:auto}
+  /* Nothing on paper is hovered or selected. */
+  .art-table-v2 tr.art-task:hover td,.art-table-v2 tr.art-task.is-sel td,
+  .art-table-v2 tr.art-grp.is-sel td{background:var(--white)!important}
+  .art-thumb{cursor:default;width:96px;height:72px}
+  /* Ink, not a wash, wherever a rule is carrying structure. */
+  .art-table-v2 tr.art-task td{border-top:1px solid var(--ink)!important}
+  a,button{text-decoration:none!important}
+}
+
+.hist-card.is-inert,.copy-card.is-inert{cursor:default}
+.hist-card.is-inert:hover,.copy-card.is-inert:hover{transform:none;border-color:var(--stroke);box-shadow:none}
+.hist-card.is-inert .hist-card-name,.copy-card.is-inert .copy-card-name{color:var(--t2)}
+.copy-card.is-inert .copy-card-btn{opacity:.45}
+.art-table > thead > tr > th{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--t3);text-align:left;padding:14px 12px;border-bottom:1px solid var(--stroke);background:var(--app-bg);white-space:nowrap}
+.art-table > thead > tr > th.art-col-num,.art-table > thead > tr > th.art-col-amt{text-align:right}
+.art-col-id{width:96px;padding-left:24px!important}
+.art-col-item{width:auto}
+.art-col-gc{width:132px}
+.art-col-num{width:78px}
+.art-col-amt{width:96px;padding-right:12px!important}
+.art-col-del{width:36px;padding:0!important}
+.art-table tbody tr td{padding:14px 12px;vertical-align:top;border-bottom:1px solid rgba(0,0,0,.05)}
+/* Compact task row: numbers/values align tightly to their columns */
+.art-table tbody tr.art-item-main td{padding-top:16px;padding-bottom:6px;border-bottom:0;vertical-align:middle}
+.art-table tbody tr.art-item-main{cursor:pointer;transition:background .12s}
+.art-table tbody tr.art-item-main:hover td{background:rgba(253,255,134,.10)}
+.art-table tbody tr.art-item-detail{cursor:pointer}
+/* Selected task (matches the sidebar's open task) — subtle lemon left rail */
+.art-table tbody tr.art-selected td{background:rgba(253,255,134,.22)}
+.art-table tbody tr.art-item-main.art-selected td.art-id{position:relative}
+.art-table tbody tr.art-item-main.art-selected td.art-id::before{content:'';position:absolute;left:0;top:2px;bottom:2px;width:3px;background:var(--accent-deep,#B7A82C)}
+/* Detail row: description + product + photos stretch across every column but ID */
+.art-table tbody tr.art-item-detail td{padding-top:0;padding-bottom:18px;border-bottom:1px solid rgba(0,0,0,.05)}
+.art-item-wide{padding-left:12px!important}
+.art-item-wide .art-desc{max-width:none;margin-top:2px;margin-bottom:8px}
+.art-item-wide .art-product{margin-bottom:0}
+.art-item-wide .art-photos{margin-top:10px}
+.art-table tbody tr.art-grp td{padding:22px 12px 10px;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);border-bottom:1px solid var(--ink);background:var(--white)}
+.art-grp-name{color:var(--ink);padding-left:var(--art-inset,86px)!important;padding-right:16px!important;display:table-cell}
+.art-grp-room{display:inline-block;vertical-align:baseline}
+.art-grp-count-inline{display:inline-block;margin-left:14px;vertical-align:baseline;color:var(--t3);font-weight:700;white-space:nowrap}
+.art-grp-count-inline::before{content:'· ';color:var(--t3);margin-right:2px}
+.art-id{padding-left:24px!important;font-family:var(--body);font-size:12px;font-weight:500;color:var(--t3);letter-spacing:.04em;white-space:nowrap}
+.art-item{color:var(--ink)}
+.art-name{font-size:15px;font-weight:700;color:var(--ink);margin-bottom:4px}
+.art-desc{font-size:15px;color:var(--t2);line-height:1.55;margin-bottom:6px;max-width:64ch}
+.art-product{font-size:15px;color:var(--t2);display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+.art-lbl{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--t3)}
+.art-muted{color:var(--t3);font-style:italic}
+.art-unassigned{color:var(--error);font-style:italic}
+.art-tenant{display:inline-block;font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--error);border:1px solid currentColor;padding:3px 7px;background:rgba(192,68,58,.05)}
+.art-gc{font-size:15px;color:var(--ink)}
+.art-num{text-align:right;font-family:var(--body);font-size:15px;color:var(--ink);white-space:nowrap}
+.art-amt{text-align:right;font-family:var(--display);font-size:15px;font-weight:700;color:var(--ink);white-space:nowrap;padding-right:14px!important}
+.art-table tbody tr.art-sub td{padding:10px 12px 22px;border-bottom:1px solid var(--stroke)}
+.art-sub-l,.art-sub-a{font-family:var(--display);font-weight:700;color:var(--ink)}
+.art-sub-a{font-size:15px}
+.art-table tfoot tr.art-grand td{padding:20px 12px 6px;border-top:2px solid var(--ink);border-bottom:0}
+.art-grand-a{font-family:var(--display);font-size:22px;font-weight:700;color:var(--success)}
+.art-table tfoot tr.art-grand-lbl td{padding:0 12px 22px;font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--t3);text-align:right;border:0}
+
+/* ── annotation note primitive (mob marker for rough/contested spots) ── */
+.anno{position:absolute;background:var(--accent);color:var(--ink);font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.02em;padding:7px 11px;border:1px solid var(--ink);max-width:240px;line-height:1.5;z-index:8;box-shadow:2px 2px 0 rgba(26,26,26,.16)}
+.anno::before{content:'NOTE';display:block;font-size:8.5px;letter-spacing:.14em;color:var(--t2);margin-bottom:2px}
+
+/* ── SIDE DRAWER : photos / notes / history ── */
+#drawer-scrim{position:fixed;inset:0;background:rgba(26,26,26,.32);opacity:0;pointer-events:none;transition:opacity .2s;z-index:300}
+#drawer-scrim.open{opacity:1;pointer-events:auto}
+#drawer{position:fixed;top:0;right:0;bottom:0;width:420px;max-width:90vw;background:var(--white);border-left:1px solid var(--stroke);transform:translateX(100%);transition:transform .24s cubic-bezier(.4,0,.2,1);z-index:301;display:flex;flex-direction:column;box-shadow:-8px 0 28px rgba(26,26,26,.12)}
+#drawer.open{transform:translateX(0)}
+.dw-head{flex-shrink:0;border-bottom:1px solid var(--stroke);background:var(--white)}
+.dw-top{display:flex;align-items:flex-start;justify-content:space-between;padding:16px 18px 12px}
+.dw-task{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--t3);margin-bottom:4px}
+.dw-title{font-family:var(--display);font-size:15px;font-weight:700;color:var(--ink);line-height:1.2}
+/* Sits under the title, in the eyebrow's own type — same weight of voice,
+   just on the other side of the name. Collapses when empty so the group and
+   task drawers don't carry a blank line. */
+.dw-sub{margin-top:5px;font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--t3)}
+.dw-sub:empty{display:none}
+/* A close is the way out, not an action, so it carries no box at rest.
+   The border arrives on hover, which is when a hit area is worth drawing.
+   Same rule as the overlay's close and the selection bar's. */
+.dw-close{flex-shrink:0;width:30px;height:30px;border:1px solid transparent;background:none;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--t3);transition:all .12s}
+.dw-close:hover{border-color:var(--ink);color:var(--ink);background:none}
+.dw-close:hover{border-color:var(--ink);color:var(--ink)}
+.dw-close svg{width:14px;height:14px;stroke:currentColor;stroke-width:1.6}
+.dw-body{flex:1;overflow-y:auto;padding:18px}
+
+/* photos grid */
+/* notes */
+.dw-note{border:1px solid var(--stroke);padding:11px 13px;margin-bottom:10px}
+.dw-note.external{border:1px solid var(--ink);background:var(--sunken,#F4F0E6)}
+.dw-note-meta{display:flex;align-items:center;gap:8px;margin-bottom:5px;flex-wrap:nowrap;min-width:0}
+/* Everything holds its size except the source, which is the one part that
+   can lose characters without losing meaning. Without this the role pill
+   was the thing that gave — "PROJECT MANAGER" broke across two lines while
+   a room name sat beside it whole. */
+.dw-note-meta .dw-note-when,
+.dw-note-meta .dw-note-who,
+.dw-note-meta .dw-note-role,
+.dw-note-meta .dw-note-lvl,
+.dw-note-meta .dw-note-status{flex:none;white-space:nowrap}
+.dw-note-who{font-size:13px;font-weight:700;color:var(--ink)}
+.dw-note-role{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--t3);padding:2px 6px;border:1px solid var(--stroke);background:var(--white)}
+.dw-note-when{font-family:var(--mono);font-size:10px;color:var(--t3);letter-spacing:.02em}
+/* Same tag the editor's note preview carries. */
+.dw-note-by{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--t3)}
+.dw-note-ext{margin-left:auto;font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);background:var(--accent);padding:3px 8px;white-space:nowrap}
+.dw-note-body{font-size:13px;color:var(--t2);line-height:1.5}
+/* history timeline */
+.dw-hist{position:relative;padding-left:18px}
+.dw-hist::before{content:'';position:absolute;left:4px;top:4px;bottom:4px;width:1px;background:var(--stroke)}
+.dw-evt{position:relative;padding:0 0 16px}
+.dw-evt::before{content:'';position:absolute;left:-17px;top:3px;width:7px;height:7px;border-radius:50%;background:var(--midtone);border:2px solid var(--white)}
+.dw-evt-when{font-family:var(--mono);font-size:9px;color:var(--t3);letter-spacing:.02em;margin-bottom:2px}
+.dw-evt-what{font-size:12px;color:var(--ink);line-height:1.4}
+.dw-evt-what b{font-weight:700}
+.dw-empty{font-size:12px;color:var(--t3);font-style:italic;padding:8px 0}
+/* Notes drawer composer — textarea + Save button pinned to the bottom
+   of the notes tab. Scrollable list above stays out of its way. */
+.dw-notes-wrap{display:flex;flex-direction:column;height:100%;min-height:0}
+.dw-notes-list{flex:1;overflow-y:auto;min-height:0;padding-bottom:12px}
+.dw-note-composer{flex-shrink:0;padding-top:14px;border-top:1px solid var(--stroke);display:flex;flex-direction:column;gap:10px;background:var(--white)}
+/* White, not --app-bg. Internal note cards use that same tan to encode
+   visibility, so the composer was tinted with a colour that means something
+   on every card above it — and the field and an internal note read as the
+   same kind of surface. The card colour is load-bearing, the field's wasn't,
+   so the field gives way. */
+.dw-note-input{width:100%;min-height:80px;resize:vertical;padding:10px 12px;border:1px solid var(--stroke);background:var(--white);font-family:var(--body);font-size:13px;color:var(--ink);outline:none;line-height:1.5;transition:border-color .12s,background .12s;box-sizing:border-box}
+.dw-note-input:focus{border-color:var(--ink);background:var(--white)}
+/* Settings left, action right — the row now carries both, so it needs to
+   space them rather than just push the button over. */
+/* Settings left, action right, on one line. The drawer is ~383px wide and
+   the two control groups plus the button came to more than that, so the row
+   wrapped and the button dropped underneath — which read as a third row
+   rather than the end of the composer.
+
+   The level picker gives up width first: its label is one short word, where
+   the toggle holds two and the button holds the verb. */
+.dw-note-composer-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:nowrap;min-width:0}
+/* nowrap and align-items:center — the base .dw-note-opts rule is declared
+   later with flex-wrap:wrap and align-items:flex-end, sized for when these
+   sat above the field. In the action row that wrapping stacked the picker
+   over the toggle and made the row two lines tall. */
+/* Wraps now, so the crumb trail can take a full line of its own above the
+   toggle. nowrap was forcing the trail into a narrow column of stacked
+   crumbs — a trail that wraps stops reading as a trail. */
+.dw-note-composer-actions .dw-note-opts{margin:0;flex:1 1 auto;min-width:0;gap:8px 14px;
+  flex-wrap:wrap;align-items:center}
+.dw-note-composer-actions .dw-note-opt{flex:0 1 auto;min-width:0}
+.dw-note-composer-actions .dw-note-lvl-dd{min-width:0}
+/* Sized to its word. The shared .pgd-filter-btn sets min-width:132px for
+   the filter bar's long option names, and it's declared later — so this has
+   to force it rather than just set a smaller value. */
+.dw-note-composer-actions .pgd-filter-btn{min-width:0!important;width:auto!important;padding:0 8px!important;gap:5px}
+.dw-note-composer-actions .dw-note-lvl-dd{flex:0 0 auto;width:auto}
+.dw-note-composer-actions .dw-note-lvl-cur{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dw-note-composer-actions .dw-note-vis{flex:none}
+.dw-note-composer-actions .dw-note-save{flex:none}
+/* Drained rather than faded. opacity:.4 on an ink fill renders a true grey,
+   which isn't a colour this system has — the disabled state now takes
+   --stroke with --midtone text, so it stays in the palette and reads as the
+   same button with the ink drained out. */
+/* Unfilled, not filled. --stroke made the disabled button identical to the
+   selected Internal toggle two controls to its left, so the row had the same
+   swatch meaning "chosen" and "unavailable". A solid button that empties out
+   reads as disabled without borrowing a colour that's already spoken for. */
+.dw-note-save[disabled]{background:var(--app-bg);border:1px solid var(--stroke);color:var(--midtone);opacity:1;cursor:not-allowed}
+.dw-note-save[disabled]:hover{background:var(--app-bg);border-color:var(--stroke)}
+._unused-actions{display:flex;justify-content:flex-end}
+.dw-note-save{padding:9px 16px;background:var(--ink);color:var(--white);border:1px solid var(--ink);font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:filter .12s}
+.dw-note-save:hover{filter:brightness(1.15)}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--white);font-size:12px;padding:11px 18px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:400;font-weight:500}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ── Scope-level view ────────────────────────────────────────────────
+   The white sidebar header doubles as the nav target for the whole-scope
+   page. Selected state mirrors .grp.is-selgrp exactly so the two levels
+   read as one system rather than two conventions. The body class is only
+   present when the view is available (Submit stage onward), so at the
+   Edit stage the bar keeps its plain, non-interactive treatment. */
+body.scope-nav .sb-hdr{cursor:pointer}
+body.scope-nav .sb-hdr:hover{background:var(--wash)}
+body.scope-nav .sb-hdr:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+body.scope-nav .sb-hdr.is-selscope{background:var(--sel-wash);box-shadow:inset 3px 0 0 0 var(--accent-deep)}
+body.scope-nav .sb-hdr.is-selscope .sb-hdr-title{color:var(--ink)}
+/* Group name as its own section header on the scope page. Clickable —
+   drills into that group's page. */
+.pgd-scope-grp{display:inline-flex;align-items:center;gap:7px;min-width:0;padding:0;border:0;background:none;cursor:pointer;color:var(--ink);text-align:left}
+.pgd-scope-grp-name{font-family:var(--display);font-size:15px;font-weight:700;letter-spacing:-.005em;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pgd-scope-grp-go{font-size:15px;line-height:1;color:var(--t3);transition:transform .12s,color .12s}
+.pgd-scope-grp:hover .pgd-scope-grp-name{text-decoration:underline;text-underline-offset:3px}
+.pgd-scope-grp:hover .pgd-scope-grp-go{color:var(--ink);transform:translateX(2px)}
+.pgd-scope-grp:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.pgd-scope-grp-meta{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--t3);white-space:nowrap;font-variant-numeric:tabular-nums;flex-shrink:0}
+/* The only part of the line you can act on, so it is the only part that
+   lights. Same treatment as the rail's clickable counts. */
+/* The group page's census, under its title. Same words and the same two
+   links as the band on the scope page — one builder, so they cannot drift. */
+/* The group's own tasks heading reads like the bands on the scope page,
+   because it is the same row one level in: the group named in ink at
+   reading size on the left, its census in mono on the right. As a mono
+   caption it was a label for the table; as a band it is the group. */
+.pgd-details-title.is-grouphd{font-family:var(--display);font-size:15px;font-weight:700;
+  letter-spacing:-.005em;line-height:1.2;text-transform:none;color:var(--ink)}
+.pgd-sec-hd .pgd-details-title.is-grouphd{font-size:15px}
+/* The section is a column, so the name and its census need a row of their
+   own to sit on. Baseline-aligned, because one is reading-size display
+   type and the other is small mono — centring them would leave neither
+   sitting on the line the other does. */
+.pgd-grp-hdrow{display:flex;align-items:baseline;justify-content:space-between;
+  gap:18px;flex-wrap:wrap}
+.pgd-grp-hdrow > .pgd-grp-rollup{margin-top:0;flex:0 0 auto}
+/* The module's note is a way in, so it says so on hover — and the drawer
+   marks the one you came for until you have found it. */
+.dw-note.is-open{cursor:pointer}
+.dw-note.is-open:hover{border-color:var(--ink)}
+.dw-note.is-open:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.dw-note.is-sought{animation:noteSeek 1.6s ease-out}
+@keyframes noteSeek{0%,45%{background:var(--sel-wash)}100%{background:transparent}}
+@media (prefers-reduced-motion:reduce){
+  .dw-note.is-sought{animation:none;background:var(--sel-wash)}
+}
+.pgd-grp-rollup{margin-top:5px;display:flex;align-items:center;flex-wrap:wrap;
+  font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--t3)}
+.pgd-grp-rollup .sep{margin:0 6px;color:var(--midtone)}
+.pgd-scope-grp-amt{color:var(--ink);font-weight:700}
+/* Photos over notes in one column: two figures, one divider, both muted
+   when they are nothing so an empty row does not read as two zeroes
+   demanding attention. */
+.pgd-tk-files i{font-style:normal;margin:0 3px;color:var(--stroke)}
+/* Each figure is its own target, so each lights on its own. */
+.pgd-tk-ct{padding:0 1px;background:none;border:0;cursor:pointer;font:inherit;
+  color:inherit;letter-spacing:inherit}
+.pgd-tk-ct:hover{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+.pgd-tk-ct:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.pgd-tk-head .files-lgd i{font-style:normal;margin:0 2px;color:var(--stroke)}
+.pgd-scope-grp-notes{padding:0;background:none;border:0;cursor:pointer;font:inherit;
+  letter-spacing:inherit;text-transform:inherit;color:inherit}
+.pgd-scope-grp-notes:hover{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+.pgd-scope-grp-notes:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.pgd-scope-dot{margin:0 6px;opacity:.55}
+
+/* ── Task-level header module ────────────────────────────────────────
+   Identity block, then contractor, then description — each separated by a
+   hairline. Reuses the card's original header and contractor rows verbatim,
+   so the eyebrow, the green total, and the dropdown width are all exactly
+   what they were before the split; the module only adds the box and rules
+   around them. Status still joins the contractor row at work / closeout via
+   the row's own has-status rule. */
+.sec-taskhdr{margin-bottom:14px}
+.sec-taskhdr-rule{height:1px;background:var(--stroke);flex-shrink:0}
+/* ── Task-level notes module ─────────────────────────────────────────
+   Preview only — one note, newest first. Everything else (full history,
+   composing) lives in the drawer behind the highlight link. */
+.sec-tasknotes{margin-bottom:14px}
+/* The count opens whatever it counts — notes drawer, photo drawer. Inherits
+   the title's type so it still reads as part of the heading rather than a
+   button parked inside one; the underline only shows on hover. Shared by the
+   notes and photo modules, hence the neutral name. */
+.sec-mod-count{font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--t3);font-weight:400;background:none;border:0;padding:0;cursor:pointer;text-decoration:none;transition:color .12s}
+.sec-mod-count:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.sec-mod-count:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+/* Module header: title holds the left, view-all and add cluster on the right.
+   The link carries the same weight and tone as the "3 total notes" counter it
+   sits beside — quiet at rest, darkening and underlining only on hover — so
+   the add button is the only thing in the row asking to be clicked. */
+.pgd-sec-hd-r{display:flex;align-items:center;gap:12px;flex-shrink:0}
+/* Module titles sit at the task options label's size. Scoped to .pgd-sec-hd
+   so the group page's "Tasks in this group" caption, which shares the class
+   but not the context, keeps its own size. */
+.pgd-sec-hd .pgd-details-title{font-size:10px}
+.sec-mod-viewall{flex-shrink:0;font-family:var(--mono);font-size:10px;font-weight:400;letter-spacing:.06em;text-transform:uppercase;color:var(--t3);background:none;border:0;padding:0;cursor:pointer;text-decoration:none;white-space:nowrap;transition:color .12s}
+.sec-mod-viewall:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.sec-mod-viewall:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.sec-tasknotes .shop-notes-card{margin:0}
+
+/* ── Note composer controls ──────────────────────────────────────────
+   Type and visibility sit above the textarea, on one row. Both use the
+   panel's existing small-control language: mono caps at 26px, matching
+   the .wh-seg / .sb-seg segmented controls elsewhere. */
+/* Column, not a wrapping row: the crumb trail is its own line above the
+   controls, and align-items:flex-end on a wrapped row was stacking it
+   vertically instead of letting it run across. */
+.dw-note-opts{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;flex:1;min-width:0}
+/* The trail takes the first line on its own; the toggle and the info mark
+   share the next one, side by side as they were. */
+.dw-note-crumbs + .dw-note-vis{margin-left:0}
+.dw-note-opt{display:flex;flex-direction:column;gap:5px;min-width:0}
+.dw-note-opt-lbl{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--t3)}
+/* The note level reuses the .pgd-filter dropdown rather than a native select, so
+   the open list is Kai's own menu — bordered, mono headers, accent on the
+   selected row — instead of the OS menu a <select> hands you. Only sized and
+   re-anchored here: the composer sits pinned to the bottom of the drawer, so
+   the menu opens upward or it would fall off-screen. */
+.dw-note-lvl-dd .pgd-filter-btn{min-width:132px;height:26px;padding:0 9px;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.dw-note-lvl-dd .pgd-filter-menu{left:0;right:auto;top:auto;bottom:calc(100% + 3px);min-width:150px}
+.dw-note-lvl-dd .pgd-filter-item{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.dw-note-lvl-dd .pgd-filter-item.on{font-weight:700}
+/* Taller compose area — enough to hold a full note in view while writing. */
+.dw-note-input{min-height:150px}
+/* Two-state rather than a checkbox so both outcomes are readable — "hidden"
+   as an unchecked box is easy to misread when it decides who sees the note. */
+/* The hint sits under the row rather than beside the buttons: it changes
+   with the choice, and a line that rewrites itself next to a control reads
+   as instability when it's actually feedback.
+
+   Set at body weight in ink rather than as faint small print. It states who
+   can read what you're about to write — the one thing on this composer with
+   a consequence outside the app — and at 11.5px in --t3 it was reading as a
+   footnote to the buttons rather than the point of them. */
+/* Source tag. Reads as a location label, not a status — square, tan, no
+   colour, so it sits behind the status pills that do carry meaning. */
+/* Not a pill. A pill says "one of a known set" — a status, a level. The
+   source is a subject: open-ended, sometimes a long task name, and it was
+   competing with the role chip it sat beside. Plain text in the body face,
+   after the role so the name and role stay one unit, before the time so
+   location and date read as one context cluster.
+
+   inline-block because text-overflow doesn't apply to a flex container's
+   children — as a flex item a long task name printed in full and pushed the
+   timestamp off the row. */
+/* Lighter than the author's name and no heavier than the time beside it —
+   it's context, not a second headline. Shrinks before the row wraps, since a
+   wrapped meta line costs more than a clipped room name. */
+/* Its own line under the body, so a long task name gets the full width
+   without competing with the timestamp — and clipped to that one line. A
+   two-line location on a three-line note started to read as part of the
+   message rather than a label on it. */
+/* Pills in the role's old style — white on a tan outline — now that the
+   role itself is gone and the style is free. Two chips: the group, then the
+   task. */
+.dw-note-src{display:flex;align-items:center;gap:5px;margin-top:9px;font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--t3);line-height:1.4;white-space:nowrap;overflow:hidden}
+.dw-note-src > span{padding:2px 6px;border:1px solid var(--stroke);background:var(--white)}
+.dw-note-src .dw-note-src-task{overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* The group holds its size; the task name is what gives — losing the room
+   would cost more than losing the end of a task title. */
+.dw-note-src-grp{flex:none}
+/* The separator sits between the chips, not inside one. */
+.dw-note-src-sep{flex:none;padding:0!important;border:0!important;background:none!important;opacity:.5}
+/* Set as part of the timestamp line, in the same mono, with a middot in
+   front so it reads as the third item in one string rather than a label
+   stuck on the end. Internal takes the darker tan so it holds against the
+   lighter card it sits on. */
+/* First in the tag row, ahead of the location. It answers who can see this,
+   which outranks where it lives — and grouping it with the pills keeps the
+   meta line down to name and time.
+
+   Set as a filled chip rather than the outlined ones beside it, so the row
+   reads as "audience, then place" rather than three equal labels. */
+.dw-note-vis-tag{flex:none;padding:2px 7px;font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+/* Whether a note leaves the building is a property of the note, so it is
+   editable where the note is edited. The state, its setter and the save
+   were all already here — only the control was missing, which is why a
+   note's visibility was fixed at whatever it was written as. It sits
+   opposite Cancel and Save: one decision about the note, one row. */
+.dw-note-evis-seg{display:inline-flex;flex:none}
+.dw-note-evis{padding:0 9px;height:26px;background:none;border:1px solid var(--stroke);
+  font-family:var(--mono);font-size:8.5px;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--t3);cursor:pointer;
+  transition:background .12s,border-color .12s,color .12s}
+.dw-note-evis + .dw-note-evis{border-left:0}
+.dw-note-evis:hover{color:var(--ink);border-color:var(--ink)}
+.dw-note-evis:hover + .dw-note-evis{border-left-color:var(--ink)}
+.dw-note-evis.on{background:var(--ink);border-color:var(--ink);color:var(--white)}
+.dw-note-evis:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.dw-note-edit-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+/* Both ends of the neutral ramp rather than two dark values. Ink for
+   external — it leaves the building — and --stroke for internal, which is
+   unambiguously warm where --midtone read as grey at this size. */
+/* The two warm neutrals, not ink. Black belongs to the primary action —
+   Save note, Approve — so a note badge wearing it competed with the one
+   thing on screen that should look like a button. 7D7469 and DDD6C8 give
+   the same dark-to-light separation without borrowing the CTA's colour. */
+/* The Approval level tag takes the green too, so the card's ground, edge
+   and chip all say the same thing. */
+.dw-note.is-approval .dw-note-lvl{background:var(--success,#2E9048);border-color:var(--success,#2E9048);color:var(--white)}
+.dw-note-vis-tag.is-external{background:var(--midtone);color:var(--white)}
+.dw-note-vis-tag.is-internal{background:var(--stroke);color:var(--ink)}
+.dw-note-opt:empty{display:none}
+/* Now a tooltip rather than a line in the flow. */
+/* Not the positioning context — the tip is anchored to the action row
+   instead, so it spans the composer's width and can't run past the drawer's
+   left edge. Anchored to this 22px button it was a 250px box hanging off a
+   point near the middle of the row, which clipped as soon as the window
+   narrowed. */
+/* No cursor:help — it draws a "?" pointer, which reads as a second question
+   floating beside an icon that's already asking one. */
+.dw-note-info{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;flex:none;color:var(--t3);cursor:default}
+.dw-note-composer-actions{position:relative}
+.dw-note-info:hover,.dw-note-info:focus-visible{color:var(--ink);outline:none}
+/* linejoin:miter keeps the hexagon's corners sharp; round would have
+   softened them into the circle it replaced. The dot is a butt-capped
+   stub rather than a filled circle, which is how the source draws it. */
+.dw-note-info svg{width:16px;height:16px;stroke:currentColor;stroke-width:1.6;fill:none;stroke-linejoin:miter;stroke-linecap:round}
+/* Matched to .btn-tooltip, the file's existing tooltip: 12px body, 1.4
+   line-height, 8/10 padding, hairline light border and a drop shadow. It was
+   inheriting .dw-note-hint's 12.5px with no border or shadow, which read as
+   a black panel rather than a tooltip.
+
+   Bounded like the house one rather than spanning the row — full width read
+   as a banner. Anchored to the action row's right edge, so its 280px cap
+   still lands well inside the ~383px drawer and can't clip on the left. */
+.dw-note-info-tip{position:absolute;bottom:calc(100% + 8px);left:auto;right:0;min-width:220px;max-width:280px;z-index:400;padding:8px 10px;background:#1A1A1A;color:#fff;font-family:var(--body,sans-serif);font-size:12px;line-height:1.4;font-weight:400;letter-spacing:0;text-transform:none;border:1px solid rgba(255,255,255,.12);box-shadow:0 6px 18px rgba(0,0,0,.35);opacity:0;visibility:hidden;transition:opacity .12s ease-out;pointer-events:none;white-space:normal;text-align:left}
+.dw-note-info:hover .dw-note-info-tip,.dw-note-info:focus-visible .dw-note-info-tip{opacity:1;visibility:visible}
+.dw-note-info-tip b{color:var(--white)}
+/* #dwNoteHint is the tooltip's inner span now; the tooltip sets the type,
+   so this carries nothing of its own. */
+/* Both audiences listed, the selected one lit and the other stepped back,
+   with a hairline between. Reading them together is how you tell them
+   apart, which a single swapping line could never let you do. */
+/* The trail sits where the picker did. Selected is ink; the rest step
+   back, so the current level reads without a control around it. */
+/* The eyebrow, once it is a trail. Same line, same place — it just has
+   buttons in it now. */
+.dw-task.is-crumbs{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.dw-nc{background:none;border:0;padding:2px 4px;cursor:pointer;font-family:var(--mono);font-size:9.5px;
+  font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--t3)}
+.dw-nc:hover{color:var(--ink)}
+.dw-nc.on{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.dw-nc-sep{color:var(--t3);font-size:10px;line-height:1}
+.dw-note-hint{}
+.dw-note-hint b{font-weight:700}
+/* The tooltip is on an ink ground, so these are white-based: the selected
+   row at full strength, the other stepped back. Ink text and a tan rule
+   would have been invisible on it. */
+.dw-hint-row{display:block;padding:5px 0;color:rgba(255,255,255,.45)}
+.dw-hint-row + .dw-hint-row{border-top:1px solid rgba(255,255,255,.16)}
+.dw-hint-row b{color:inherit}
+.dw-hint-row.on{color:rgba(255,255,255,.82)}
+.dw-hint-row.on b{color:#fff}
+.dw-note-vis{display:inline-flex;height:26px;border:1px solid var(--stroke);overflow:hidden}
+.dw-note-vis-btn{padding:0 11px;border:0;background:var(--white);color:var(--t2);font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:background .12s,color .12s}
+.dw-note-vis-btn+.dw-note-vis-btn{border-left:1px solid var(--stroke)}
+.dw-note-vis-btn:hover:not(.on){background:var(--app-bg)}
+/* Each state takes the colour its tag wears on the saved card, so the
+   choice you make here is the badge you'll see afterwards — ink for
+   external, midtone for internal. Both were ink before, which made the
+   toggle say nothing about which one you'd picked beyond position. */
+.dw-note-vis-btn.on{background:var(--ink);color:var(--white)}
+.dw-note-vis-btn.on[data-vis="internal"]{background:var(--stroke);color:var(--ink)}
+.dw-note-vis-btn.on[data-vis="external"]{background:var(--midtone);color:var(--white)}
+.dw-note-vis-btn:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+
+/* ── Chips on saved notes ── */
+.dw-note-lvl{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--t2);padding:2px 6px;border:1px solid var(--stroke);background:var(--sunken)}
+.dw-note-int{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--white);background:var(--midtone);padding:2px 6px;white-space:nowrap}
+/* Three kinds of note, three left edges — the one place the card can say
+   what it is without spending a chip on it.
+
+   Approval keeps green because it records a decision. The other two stay
+   neutral: ink for external, since that's the note the contractor works
+   from and prints on the artifact, and tan for internal, which is the
+   quieter of the two. Both carry a wash so the edge isn't the only cue at a
+   glance down a long list.
+
+   Only notes written through this composer have a visibility flag; seeded
+   ones predate it and stay unmarked rather than being coloured by a guess. */
+/* Internal notes are filled tan rather than edged — the same fill as the
+   INTERNAL pill, so the card and its label read as one thing. Dropping the
+   left bar also leaves the stripe meaning something specific: a bar now
+   marks a note that leaves the building, either to the contractor or onto
+   an artifact. */
+/* The app background, which is what an unscoped group row uses — the tan
+   with no money behind it. --sunken was the scoped-row tan and read heavier
+   than an internal note should. */
+/* Internal is the quiet default; external carries a ground of its own, so
+   the two never rely on a stripe to tell them apart — on white, against a
+   white composer, that difference was almost nothing. */
+.dw-note.is-internal{border-left:1px solid var(--stroke);background:var(--app-bg,#FFFDF8)}
+/* White, not a 3% black wash. Ink at low opacity over white renders a true
+   grey — that was the grey on screen, not the chip. The pair now separates
+   on palette values only: external is white with an ink bar, internal is the
+   warm FFFDF8 with no bar. */
+.dw-note.is-external{border:1px solid var(--ink);background:var(--sunken,#F4F0E6)}
+/* Approval note. Same left-stripe language .external and .is-internal use —
+   the stripe says what kind of note this is — in the approval control's
+   green, so the note and the APPROVED button read as one event. Listed after
+   .is-internal so an internal approval still shows as an approval; that's
+   the more specific fact about it. */
+/* A 5% wash was invisible next to cards carrying solid tan and taupe — the
+   one card recording a decision was the faintest thing in the list. 10% is
+   enough to read down a scroll while staying a ground rather than a fill;
+   the 3px edge matches the internal and external bars. */
+.dw-note.is-approval{border-left:3px solid var(--success,#2E9048);background:rgba(46,144,72,.10)}
+/* Notes filed with a progress update. The tag is the status pill at note
+   scale — same words, same fills, same diamond — and the left edge takes
+   its colour, so scanning the drawer you can see which notes came out of a
+   status change and which were written on their own. */
+.dw-note-status{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:8.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:2px 6px;line-height:1.35;white-space:nowrap}
+.dw-note-status::before{content:'';flex:none;width:6px;height:6px;box-sizing:border-box;transform:rotate(45deg);border:1.5px solid currentColor;background:transparent}
+.dw-note-status.s-inprogress::before{background:linear-gradient(to bottom left,transparent 50%,currentColor 50%)}
+.dw-note-status.s-complete::before{background:currentColor}
+.dw-note-status.s-notstarted{color:var(--midtone);background:var(--sunken)}
+.dw-note-status.s-inprogress{color:var(--info,#1F76B8);background:var(--info-fill,#E1EFFA)}
+.dw-note-status.s-complete{color:var(--success,#2E9048);background:var(--success-fill,#DDF1E1)}
+.dw-note-status.s-rework{color:var(--error,#C0443A);background:var(--error-fill,#FBEDEB)}
+.dw-note.has-status{border-left-width:3px;border-left-style:solid}
+.dw-note.has-status.s-notstarted{border-left-color:var(--midtone)}
+.dw-note.has-status.s-inprogress{border-left-color:var(--info,#1F76B8);background:rgba(31,118,184,.04)}
+.dw-note.has-status.s-complete{border-left-color:var(--success,#2E9048);background:rgba(46,144,72,.04)}
+.dw-note.has-status.s-rework{border-left-color:var(--error,#C0443A);background:rgba(192,68,58,.04)}
+.dw-note-aptick{flex-shrink:0;display:inline-flex;align-items:center;color:var(--success,#4A8C5C)}
+.dw-note-aptick svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;display:block}
+
+/* ── Note row actions ────────────────────────────────────────────────
+   Only on notes written in this session. Delete is a two-step confirm,
+   matching the inline-confirm pattern used for task approval rather than
+   throwing a browser dialog. */
+/* Ink at 88%. The darkest tan was the more disciplined choice — it left
+   black to the CTA — but --error sitting on it had too little separation,
+   and the destructive button has to be the loudest thing here. A scrim
+   isn't an action, so borrowing ink for it costs less than a Confirm
+   delete that doesn't read as dangerous. */
+.dw-note-confirm{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;gap:12px;padding:0 14px;background:rgba(26,26,26,.88);border:1px solid var(--ink)}
+.dw-note-confirm-btns{display:flex;gap:8px;flex:none}
+/* Button proportions, not chip: same padding and type as the catalogue
+   modal's pair, so a destructive choice looks like a decision. */
+/* Keep is outlined on the scrim rather than a white slab — on a dark ground
+   an inverted button is the quieter of the two, which is right for the
+   non-destructive choice. */
+.dw-note-cbtn{padding:9px 16px;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;background:transparent;border:1px solid rgba(255,255,255,.55);color:var(--white)}
+.dw-note-cbtn:hover{background:rgba(255,255,255,.12);border-color:var(--white)}
+.dw-note-cbtn.is-danger{background:var(--error);border-color:var(--error);color:var(--white)}
+.dw-note-cbtn.is-danger:hover{background:var(--error);filter:brightness(.94)}
+.dw-note-acts{display:flex;gap:6px;margin-top:9px}
+.dw-note-act{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--t2);background:var(--white);border:1px solid var(--stroke);padding:4px 9px;cursor:pointer;transition:border-color .12s,color .12s,background .12s}
+.dw-note-act:hover{border-color:var(--ink);color:var(--ink)}
+.dw-note-act:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.dw-note-act.is-danger:hover{border-color:var(--error);color:var(--error)}
+.dw-note-act.is-confirm{background:var(--error);border-color:var(--error);color:var(--white)}
+.dw-note-act.is-confirm:hover{background:var(--error);border-color:var(--error);color:var(--white);filter:brightness(.94)}
+.dw-note-act.is-primary{background:var(--ink);border-color:var(--ink);color:var(--white)}
+.dw-note-act.is-primary:hover{color:var(--white);filter:brightness(1.15)}
+.dw-note-edited{font-family:var(--mono);font-size:9px;color:var(--t3);letter-spacing:.02em;font-style:italic}
+/* ── Inline edit ── */
+.dw-note.is-editing{border-color:var(--ink)}
+/* White while editing, not the page's tan. A field you are typing into
+   should read as a hole in the surface; matching the panel behind it made
+   the text harder to pick out and the box hard to find at all. */
+.dw-note-edit-input{width:100%;min-height:110px;resize:vertical;padding:9px 11px;border:1px solid var(--stroke);background:var(--white);font-family:var(--body);font-size:13px;color:var(--ink);outline:none;line-height:1.5;box-sizing:border-box}
+.dw-note-edit-input:focus{border-color:var(--ink);background:var(--white)}
+.dw-note-edit-row{display:flex;align-items:center;gap:10px;margin-top:9px;flex-wrap:wrap}
+.dw-note-edit-acts{display:flex;gap:6px;margin-left:auto}
+
+/* ── Note overflow menu ──────────────────────────────────────────────
+   Anchored top-right of the note, so it clears the meta row (including the
+   External badge, which right-aligns itself in contractor view). Uses the
+   same .pgd-filter menu as everything else; only the trigger is bespoke. */
+.dw-note{position:relative}
+.dw-note.has-menu{padding-right:36px}
+.dw-note-menu{position:absolute;top:7px;right:7px}
+.dw-note-menu-btn{width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;padding:0;border:1px solid transparent;background:none;color:var(--t3);cursor:pointer;transition:border-color .12s,background .12s,color .12s}
+.dw-note-menu-btn svg{width:14px;height:14px;fill:currentColor;stroke:none}
+.dw-note-menu-btn:hover{border-color:var(--stroke);background:var(--white);color:var(--ink)}
+.dw-note-menu-btn:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.dw-note-menu.open .dw-note-menu-btn{border-color:var(--ink);background:var(--white);color:var(--ink)}
+.dw-note-menu .pgd-filter-menu{min-width:130px;top:calc(100% + 3px);bottom:auto;right:0;left:auto}
+/* Flipped when the row sits near the bottom of the scrolling list — see
+   toggleDwNoteMenu, which measures before opening. */
+.dw-note-menu.up .pgd-filter-menu{top:auto;bottom:calc(100% + 3px)}
+.dw-note-menu .pgd-filter-item{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:8px 11px}
+.dw-note-menu .pgd-filter-item.is-danger{color:var(--error)}
+.dw-note-menu .pgd-filter-item.is-danger:hover{background:rgba(192,68,58,.08)}
+
+/* ── Header review actions ───────────────────────────────────────────
+   Upper right of the header module, under the total: approve right-
+   justified, delete immediately left of it. `.act` and its variants are
+   standalone rules so they carry over from the old bottom row; only
+   `.cancel` was scoped to .sec-taskcard-actions, so it's restated here
+   rather than pulling in that row's border and padding. */
+.sec-taskhdr-acts{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-shrink:0}
+.sec-taskhdr-acts:empty{display:none}
+/* Contractor and the review actions share one line. The contractor keeps its
+   own grid (so status still slots in beside it at work/closeout) and takes
+   the remaining width; the actions hold the right edge. Bottom-aligned so the
+   buttons sit level with the select rather than its label. */
+.sec-taskhdr-row{display:flex;align-items:flex-end;gap:16px}
+.sec-taskhdr-row .sec-taskcard-cgmod-row{flex:1;min-width:0}
+.sec-taskhdr-acts .act{white-space:nowrap}
+.sec-taskhdr-acts .act.cancel{background:transparent;color:var(--t2);border:1px solid transparent}
+.sec-taskhdr-acts .act.cancel:hover{color:var(--ink);background:var(--sunken)}
+.sec-taskhdr-acts .act.approve.done{cursor:default;pointer-events:none;opacity:.85}
+/* Long unbroken names break rather than pushing the total's column open. */
+.sec-taskhdr .sec-taskcard-title{overflow-wrap:anywhere}
+
+/* ── Options module surface ──────────────────────────────────────────
+   Matches the header and notes modules: white, fully bordered, same
+   padding. It used to be a white slab with only a bottom rule, which read
+   as a section divider rather than a peer module. */
+.sec-taskcard{background:var(--white);border:1px solid var(--stroke);padding:16px 18px;margin-bottom:14px;display:flex;flex-direction:column;gap:16px}
+/* The option card itself goes transparent. It was --app-bg, the same value
+   the product rows now carry, so card and rows rendered as one continuous tan
+   slab behind the option title — the rows had no edge to read against. The
+   border-top stays as the separator between options. */
+.opt-card{background:transparent}
+/* Product rows sit on the sidebar's lighter tan (--app-bg, the same tint a
+   task row takes on hover) so they read as contents of their option without
+   competing with the module's white. Hovering deepens to --sunken, the tan
+   the sidebar's group headers rest on — same two-step the sidebar uses. */
+.sec-taskcard-product-row{background:var(--app-bg);transition:background .12s,border-color .12s}
+.sec-taskcard-product-row:hover{background:var(--sunken)}
+
+/* ── Photo tile provenance ───────────────────────────────────────────
+   Only two things stay on screen: the tag at top-left and the source glyph
+   at top-right, both in the same black box. Author, walk, and whether it was
+   captured or uploaded all live in the tooltip — at 170px they cost more
+   width than they earn, and the date below is the label people scan. */
+/* Sized to the header's trash icon (16px) rather than to the caption text
+   beside it — it's the only glyph in the overlay, so it can carry weight.
+   Stroke drops a touch to stay light at the larger size. No box: the scrim
+   already separates it from the photo. */
+.pgd-photo-src{width:16px;height:16px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}
+/* The tag carries real names now (a room, a task) rather than the word
+   "Group", so it needs a ceiling. */
+.pgd-photo-groupbadge{max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Hover reveal. The native title attribute technically worked, but it's the
+   OS tooltip — a second of delay, system styling, nothing to do with Kai — so
+   the same information is drawn into the tile instead. Scrim fades up from
+   the bottom; the badges at the top stay put. */
+.pgd-photo-meta{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:2px;padding:14px 8px 7px;text-align:left;background:linear-gradient(to top,rgba(26,26,26,.94) 0%,rgba(26,26,26,.78) 55%,rgba(26,26,26,0) 100%);opacity:0;transform:translateY(4px);transition:opacity .14s ease,transform .14s ease;pointer-events:none}
+.pgd-photo:hover .pgd-photo-meta,.pgd-photo:focus-visible .pgd-photo-meta{opacity:1;transform:none}
+/* The timecode ends the walk row, so it lines up over the source mark. */
+.pgd-photo-meta-at{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.04em;color:var(--white);line-height:1;flex:none}
+.pgd-photo-meta-walk{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Author left, source glyph right, on the overlay's bottom line — so the
+   icon reveals with the rest of the overlay instead of sitting on the image
+   full-time, and reads white against the scrim like everything else here. */
+.pgd-photo-meta-row{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#fff}
+.pgd-photo-meta-by{font-family:var(--body);font-size:10px;line-height:1.25;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ── The market drawer ────────────────────────────────────────────────
+   A right-hand sheet: header, a body that scrolls, and a footer that
+   does not. Everything in it is set from the page's own scale rather
+   than a scale of its own — 8.5px mono for a field's label, 10px
+   display for a section's name, 13px body for anything typed. Two
+   voices, so a section heading cannot be mistaken for another label in
+   the stack; it was the same mono caps a shade apart, which reads as an
+   accident rather than a hierarchy. */
+.mkt-dw{position:fixed;inset:0;z-index:420}
+.mkt-dw[hidden]{display:none}
+.mkt-dw-scrim{position:absolute;inset:0;background:rgba(26,26,26,.28)}
+.mkt-dw-panel{position:absolute;top:0;right:0;bottom:0;width:440px;max-width:94vw;
+  background:var(--app-bg);border-left:1px solid var(--stroke);
+  box-shadow:-8px 0 28px rgba(26,26,26,.14);display:flex;flex-direction:column;
+  animation:mktIn .22s cubic-bezier(.4,0,.2,1)}
+@keyframes mktIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
+.mkt-dw-hd{flex:none;display:flex;align-items:flex-start;justify-content:space-between;
+  gap:16px;padding:20px 22px 16px;border-bottom:1px solid var(--stroke);background:var(--app-bg)}
+.mkt-dw-l{display:flex;flex-direction:column;gap:3px;min-width:0}
+.mkt-dw-eye{font-family:var(--mono);font-size:8.5px;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--t3)}
+.mkt-dw-ttl{font-family:var(--display);font-size:19px;font-weight:700;color:var(--ink);
+  letter-spacing:-.005em;line-height:1.2;overflow:hidden;text-overflow:ellipsis}
+/* No frame. A box around a single mark is a button drawn twice — the
+   glyph is the control, the square is only the hit area. */
+.mkt-dw-x{flex:none;width:30px;height:30px;padding:0;display:inline-flex;align-items:center;
+  justify-content:center;background:none;border:0;color:var(--t3);cursor:pointer;
+  transition:color .12s}
+.mkt-dw-x:hover{color:var(--ink)}
+.mkt-dw-x svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.5;
+  stroke-linecap:round}
+.mkt-dw-body{flex:1;min-height:0;overflow-y:auto;padding:20px 22px 26px}
+/* A field's label: the page's own, to the pixel. */
+.mkt-lbl{display:block;font-family:var(--mono);font-size:8.5px;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--t3);margin:16px 0 4px}
+.mkt-lbl:first-child{margin-top:0}
+.mkt-lbl i{font-style:normal;opacity:.62;margin-left:6px}
+/* A section's name: the other voice — display, not mono. */
+.mkt-sec{font-family:var(--display);font-size:10px;font-weight:700;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--ink);line-height:1.3;margin:0 0 2px}
+.mkt-rule{border:0;border-top:1px solid var(--stroke);margin:22px 0 16px}
+.mkt-in{width:100%;box-sizing:border-box;font-family:var(--body);font-size:13px;
+  font-weight:500;color:var(--ink);background:var(--white);border:1px solid var(--stroke);
+  padding:7px 10px;outline:none;transition:border-color .12s}
+.mkt-in:hover,.mkt-in:focus{border-color:var(--ink)}
+.mkt-in::placeholder{color:var(--t3)}
+.mkt-dd{width:100%}
+/* A field you type into that holds what you have already added. */
+.mkt-tok{background:var(--white);border:1px solid var(--stroke);padding:7px 10px;
+  cursor:text;transition:border-color .12s}
+.mkt-tok:hover,.mkt-tok:focus-within{border-color:var(--ink)}
+.mkt-tok-in{width:100%;border:0;outline:none;background:transparent;
+  font-family:var(--body);font-size:13px;font-weight:500;color:var(--ink)}
+.mkt-tok-in::placeholder{color:var(--t3)}
+.mkt-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.mkt-chip{display:inline-flex;align-items:center;gap:7px;background:var(--sunken);
+  border:1px solid var(--stroke);padding:4px 7px;font-family:var(--body);font-size:12px;
+  color:var(--ink);max-width:100%}
+.mkt-chip button{flex:none;display:inline-flex;align-items:center;justify-content:center;
+  width:12px;height:12px;padding:0;border:0;background:none;color:var(--t3);cursor:pointer}
+.mkt-chip button:hover{color:var(--error)}
+.mkt-chip svg{width:9px;height:9px;fill:none;stroke:currentColor;stroke-width:1.7;
+  stroke-linecap:round}
+.mkt-dw-ft{flex:none;display:flex;justify-content:flex-end;gap:10px;
+  padding:14px 22px;border-top:1px solid var(--stroke);background:var(--app-bg)}
+.mkt-btn{height:44px;padding:0 18px;font-family:var(--mono);font-size:9.5px;font-weight:700;
+  letter-spacing:.07em;text-transform:uppercase;background:var(--white);color:var(--ink);
+  border:1px solid var(--stroke);cursor:pointer;transition:border-color .12s,background .12s}
+.mkt-btn:hover{border-color:var(--ink);background:var(--sunken)}
+.mkt-btn.is-go{background:var(--ink);color:var(--white);border-color:var(--ink)}
+.mkt-btn.is-go:hover{background:#000}
+.mkt-btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media (max-width:560px){.mkt-dw-panel{width:100%;max-width:none}}
+
+/* ── Option add / remove (draft only) ────────────────────────────────
+   Sits in .opt-card-menu, the slot in the name row the note icon used to
+   occupy, so the option's own appearance is untouched — the toggle just
+   fills an empty cell. Cost keeps its existing spot immediately to the
+   left and only shows once the option is actually counted. */
+.opt-card-toggle{flex-shrink:0;font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink);background:var(--white);border:1px dashed var(--stroke);padding:5px 10px;cursor:pointer;transition:border-color .12s,background .12s,color .12s}
+.opt-card-toggle:hover{border-style:solid;border-color:var(--ink);background:var(--sunken)}
+.opt-card-toggle.is-on{border-style:solid;border-color:var(--stroke);background:var(--white);color:var(--t2)}
+.opt-card-toggle.is-on:hover{border-color:var(--error);color:var(--error);background:var(--white)}
+.opt-card-toggle:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+/* An un-added option is a name and a button — the row shouldn't hold the
+   vertical rhythm of one that's carrying products. */
+.opt-card.is-unadded .opt-card-name{color:var(--t2)}
+/* The module add buttons carry the option toggle's shape and type but a
+   solid, darker outline — they're a standing action in a section header
+   rather than a state you flip, so the dashed "not yet" reading is wrong
+   for them. Declared here because option_add's CSS lands last. */
+.sec-mod-add{flex-shrink:0;font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink);background:var(--white);border:1px solid var(--midtone);padding:5px 10px;cursor:pointer;transition:border-color .12s,background .12s,color .12s}
+.sec-mod-add:hover{border-color:var(--ink);background:var(--sunken)}
+.sec-mod-add:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+/* Photo-manager gear. Pairs with the "+ Add" button in a photo section
+   header: same white-on-midtone box, reduced to a single glyph because it
+   opens a full-page surface rather than naming an action. align-self:stretch
+   rather than a hard-coded height, so it always matches whatever the Add
+   button's type resolves to. */
+/* Option cards carried their own 16px inset on top of the module's 18px, so
+   option names and product rows sat 34px in while the notes and photo modules
+   started at 18px. Dropping the horizontal padding lines all four modules up
+   on the same edge; the vertical padding stays as the rhythm between options. */
+.opt-card{padding:14px 0}
+/* A product with a quantity is in the scope. It steps one tone down the same
+   tan ramp the rest of the panel uses — app-bg for untouched rows, sunken
+   once chosen — so a part-filled option reads at a glance. Hover deepens
+   again from wherever the row rests, so the affordance survives either way. */
+/* Kai's suggestion, on the product it would swap to. Outlined rather than
+   filled — the fill means "this is what is priced", and this is not that
+   until somebody applies it. */
+.sec-taskcard-product-row.is-suggested{box-shadow:inset 0 0 0 2px var(--ink);position:relative}
+.sec-taskcard-product-row.is-suggested::after{content:'Kai suggests';position:absolute;left:-1px;top:-1px;
+  padding:3px 7px;background:var(--ink);color:var(--white);
+  font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+/* No contractor is a blocker, not a blank. The field says so, and the row
+   carries the flag beside its name. */
+.sec-taskcard-field.is-unassigned select,
+.sec-taskcard-field.is-unassigned .sec-taskcard-select{border-color:var(--error);box-shadow:inset 0 0 0 1px var(--error)}
+/* A list, not a stack of cards. Every row is white and the only thing
+   between two of them is one rule — in the midtone, so the boundary is
+   darker than anything inside the row. Boxing each row made eight
+   outlines compete down a column; a tan fill on a tan-bordered row
+   inside a tan card gave three near-identical values on top of each
+   other and the rows stopped reading as separate things, which is the
+   one job this list has.
+
+   Picked is said once, at the left edge, in ink: unmistakable while
+   scanning and it leaves the row's contents on white, where they are
+   legible. Flagged keeps its full red outline — that one is meant to
+   stop you. */
+.sec-taskcard-product-row{background:var(--white);border:0;
+  border-bottom:1px solid var(--midtone);padding-left:15px}
+/* Each row sits in a wrapper of its own, so :last-child on the ROW
+   matched every one of them and zeroed the rule it was meant to leave on
+   all but the last. The last wrapper is the one to exempt. */
+.sec-taskcard-product-wrap:last-child > .sec-taskcard-product-row{border-bottom:0}
+.sec-taskcard-product-row.is-picked{background:var(--white);box-shadow:none}
+.sec-taskcard-product-row.is-picked::before{content:'';position:absolute;
+  left:0;top:0;bottom:0;width:3px;background:var(--ink)}
+.sec-taskcard-product-row.is-catalog:hover{border-bottom-color:var(--ink)}
+.sec-taskcard-product-row:hover{background:var(--app-bg)}
+.sec-taskcard-product-row.is-picked:hover{background:var(--app-bg)}
+/* A flagged row outlines in red. The chip alone was easy to miss in a stack
+   of rows that all share the same hairline — the border is what you notice
+   scanning, and this is the line stopping the job.
+
+   Declared after the hover and is-picked fills so it survives both: those
+   set background and border-color, and a flagged row has to stay flagged
+   while you're pointing at it. */
+/* Border and fill at rest. The :hover variants are deliberately not in this
+   list — they were, and the picked-and-hovered selector outranked the hover
+   rule below, so a flagged row (which is also the picked one) never changed
+   under the pointer. */
+.sec-taskcard-product-row.is-flagged,
+.sec-taskcard-product-row.is-flagged.is-picked{
+  border-color:var(--error,#C0443A);box-shadow:inset 0 0 0 1px var(--error,#C0443A);
+  background:var(--white)}
+/* Hover deepens to the dark tan a selected row uses, so a flagged row still
+   answers the pointer. Both forms carried, each matching the specificity of
+   the rest state it has to override. */
+.sec-taskcard-product-row.is-flagged:hover,
+.sec-taskcard-product-row.is-flagged.is-picked:hover{
+  background:#EDE9DE;border-color:var(--error,#C0443A);
+  box-shadow:inset 0 0 0 1px var(--error,#C0443A)}
+
+/* ── Task modifiers ──────────────────────────────────────────────────
+   The row now holds contractor + modifier everywhere, plus status at work
+   and closeout. Flex rather than the old fixed grids: those needed a
+   template per combination (1fr, then 1fr 1fr) and would have needed a
+   third for contractor + modifier + status. Contractor takes whatever is
+   left; the two dropdowns are sized to their longest option, which now sits
+   comfortably inside 190px — so they pack
+   left against the contractor instead of stretching to fill. */
+.sec-taskcard-cgmod-row{display:flex;gap:10px;align-items:flex-end}
+.sec-taskcard-cgmod-row .sec-taskcard-cgmod-cell{flex:1 1 auto;min-width:0}
+.sec-taskcard-cgmod-row .sec-taskcard-cgmod-cell.is-mod,
+.sec-taskcard-cgmod-row .sec-taskcard-cgmod-cell.is-status{flex:0 0 190px;max-width:190px}
+/* An empty modifier is the normal state, not a gap to fill — most tasks
+   never take one. It reads tan rather than borrowing the contractor's
+   `.un` treatment, which is red italic because an unassigned contractor
+   genuinely is missing something. */
+.sec-taskcard-select.unset{color:var(--t3)}
+
+/* ── Collapsible task description ────────────────────────────────────
+   Label left, caret right, whole row is the target. Reuses
+   __expandedDescTasks, which already backed the old character-count
+   fold — the difference is that the copy is now hidden entirely until
+   asked for, rather than clipped after 140 characters. */
+.sec-taskdesc-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:0;border:0;background:none;cursor:pointer;text-align:left}
+/* Inline with the last line of the copy, not on its own row — a link that
+   continues the sentence reads as part of it. */
+.sec-desc-more{display:inline;margin-left:5px;padding:0;border:0;background:none;font:inherit;color:var(--ink);font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.sec-desc-more:hover{background:var(--accent)}
+.sec-taskdesc-hd .sec-taskcard-lbl{cursor:pointer}
+.sec-taskdesc-hd:hover .sec-taskcard-lbl{color:var(--t2)}
+.sec-taskdesc-caret{width:12px;height:12px;flex-shrink:0;stroke:var(--t3);stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round;transition:transform .14s ease,stroke .12s}
+.sec-taskdesc-hd:hover .sec-taskdesc-caret{stroke:var(--ink)}
+.sec-taskdesc.is-open .sec-taskdesc-caret{transform:rotate(180deg)}
+.sec-taskdesc-hd:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+/* ── Even module gaps ────────────────────────────────────────────────
+   .shop already spaces the four modules with an 18px flex gap. The
+   header, notes and options each added another 14px on top, so the
+   photos-to-notes gap was 18 while its neighbours were 32. Dropping the
+   margins leaves one gap everywhere. */
+.sec-taskhdr,.sec-tasknotes,.sec-taskcard{margin-bottom:0}
+
+/* ── Sidebar selection ───────────────────────────────────────────────
+   --wash is the light yellow a selected row has always used; what made it
+   read red was specificity, not colour. Several stage-specific tints paint
+   the same row and each outranked plain .task.sel:
+
+     .shop-mode .task.needs-product>.task-row   red, step 2-3
+     .co-mode   .task.co-pending>.task-row      red, change-order stages
+     .task.approved>.task-row                   pale green, once approved
+
+   Qualifying with .sidebar clears all three at (0,4,0) without a rule per
+   state, so selection reads the same at every step. Hover steps up to
+   --accent-deep, and the selected edge bar carries that deep yellow instead
+   of ink, so selection is one colour family top to bottom. */
+
+/* --wash (#FDFDEA) is only 21 steps of blue off white, so on the sidebar's
+   white it barely registers. This sits 20% of the way toward --accent
+   (#FDFF86) — blue drops 234 to 214, red and green hold — which is legible
+   at a glance while staying well short of the accent itself. Named so the
+   two places that use it can't drift. */
+/* Rows rest white. Two rules tinted them light red at rest — needs-product
+   in shop mode (Cabinets, Countertops and anything else still waiting on a
+   product) and co-pending in change-order mode. Both said the same thing the
+   row already says in words: NEEDS PRODUCT sits in the row, and co-pending
+   keeps its red edge bar. A wash behind every second row just made selection
+   harder to pick out. */
+.sidebar .task.needs-product>.task-row,
+.sidebar .task.co-pending>.task-row{background:transparent}
+
+:root{--sel-wash:#FDFDD6}
+.sidebar .task.sel>.task-row{background:var(--sel-wash)}
+/* Hover is the original --wash (#FDFDEA) — --accent-deep was doing too much
+   work for a pointer passing over a row. That puts hover *lighter* than
+   selection, which is the right order: selection should be the stronger of
+   the two. Selected rows are excluded so hovering one doesn't lighten it and
+   read as losing the selection. */
+.sidebar .task:not(.sel)>.task-row:hover{background:var(--wash)}
+.sidebar .task.sel>.task-row::before{background:var(--accent-deep)}
+.sidebar .grp.is-selgrp .grp-hdr{background:var(--sel-wash);box-shadow:inset 3px 0 0 0 var(--accent-deep)}
+.sidebar .grp:not(.is-selgrp) .grp-hdr:hover{background:var(--wash)}
+
+/* ── Change-order banner ─────────────────────────────────────────────
+   Negative margins bleed it to the module's edges. They were tuned to
+   .sec-taskcard's old 18px/20px padding; the header box is 16px/18px, so
+   they're restated here. Declared after the original rule, so only the
+   margin changes and the colours stay put. */
+.sec-taskhdr .sec-taskcard-co-banner{margin:-16px -18px 14px;padding:10px 18px}
+
+/* ── Status chip ─────────────────────────────────────────────────────
+   Sits inline after the task name at every stage, carrying whatever the
+   shared ladder resolves to. Borrows .task-status for the pill treatment
+   and its s-* colours, so the chip, the sidebar and the row agree by
+   construction rather than by matching values. Nudged up a couple of
+   pixels to sit optically centred against the 20px title. */
+.sec-taskhdr-title-row{display:flex;align-items:baseline;gap:9px;min-width:0;flex-wrap:wrap}
+.sec-taskhdr-status{flex-shrink:0;transform:translateY(-2px)}
+
+/* ── Header field dropdowns ──────────────────────────────────────────
+   The .pgd-filter menu, sized to the 38px field these replace and set in
+   the body face rather than the filter's own. The trigger keeps the
+   field's border and background so the row still reads as three form
+   fields rather than three buttons. */
+.sec-hdr-dd{display:block;width:100%}
+.sec-hdr-dd .pgd-filter-btn{width:100%;min-width:0;height:38px;padding:0 30px 0 10px;justify-content:space-between;font-family:var(--body);font-size:14px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--ink);background:var(--white);border:1px solid var(--stroke)}
+.sec-hdr-dd .pgd-filter-btn:hover{border-color:var(--midtone)}
+.sec-hdr-dd.open .pgd-filter-btn{border-color:var(--ink)}
+.sec-hdr-dd .pgd-filter-btn>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sec-hdr-dd .pgd-filter-btn svg{position:absolute;right:10px;width:12px;height:12px;stroke:var(--midtone)}
+.sec-hdr-dd .pgd-filter-menu{left:0;right:auto;min-width:100%;max-height:260px;overflow-y:auto}
+.sec-hdr-dd .pgd-filter-item{font-family:var(--body);font-size:13px;font-weight:400;letter-spacing:0;text-transform:none}
+/* Same two "nothing chosen" treatments the selects carried: red italic for a
+   missing contractor, plain tan for a modifier nobody needed. */
+.sec-hdr-dd.is-un .pgd-filter-btn>span{color:var(--error);font-style:italic}
+/* Nobody assigned is a blocker, so the control says so rather than sitting
+   quietly on a default. */
+.sec-hdr-dd.is-un .pgd-filter-btn{border-color:var(--error);box-shadow:inset 0 0 0 1px var(--error)}
+.sec-hdr-dd.is-un .pgd-filter-btn svg{stroke:var(--error)}
+.sec-hdr-dd.is-unset .pgd-filter-btn>span{color:var(--t3)}
+/* Status carries its state's colour on the trigger, borrowing the exact
+   pairs the sidebar chips use (.task-status.s-*) so the field and the chip
+   for the same task can't disagree. The fill goes on the button, the border
+   picks up the same hue at low opacity so the field still reads as a field. */
+.sec-hdr-dd.is-status .pgd-filter-btn{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.sec-hdr-dd.is-status.s-notstarted .pgd-filter-btn{color:var(--midtone);background-color:rgba(125,116,105,.08);border-color:rgba(125,116,105,.35)}
+.sec-hdr-dd.is-status.s-inprogress .pgd-filter-btn{color:var(--info,#1F76B8);background-color:var(--info-fill,#E1EFFA);border-color:rgba(31,118,184,.35)}
+.sec-hdr-dd.is-status.s-rework     .pgd-filter-btn{color:#A61A0F;background-color:#FBD5D0;border-color:rgba(166,26,15,.35)}
+.sec-hdr-dd.is-status.s-complete   .pgd-filter-btn{color:var(--success,#2E9048);background-color:var(--success-fill,#DDF1E1);border-color:rgba(46,144,72,.35)}
+/* The caret follows the text rather than staying grey on a coloured field. */
+.sec-hdr-dd.is-status .pgd-filter-btn svg{stroke:currentColor}
+.sec-hdr-dd.is-status.open .pgd-filter-btn,
+.sec-hdr-dd.is-status .pgd-filter-btn:hover{border-color:currentColor}
+/* ── Menu item states ────────────────────────────────────────────────
+   Same pair the sidebar uses: the current selection sits on the light
+   --sel-wash, and hover brightens to --accent. Applies to every menu
+   built on .pgd-filter — the three header fields, the note type, the
+   note overflow menu and the activity filter — so picking from any of
+   them reads the same. Hover is declared after .on and at equal weight,
+   so pointing at the selected row still brightens it. */
+.pgd-filter-item.on{background:var(--sel-wash)}
+.pgd-filter-item:hover,
+.pgd-filter-item.on:hover{background:var(--accent)}
+/* The danger item keeps its own red hover rather than going yellow. */
+.pgd-filter-item.is-danger:hover{background:rgba(192,68,58,.08)}
+
+/* Both drawer menus hover to --wash, the pale lemon the rail uses on its
+   task and group rows. Full --accent was too loud for a hover — it's the
+   selected state elsewhere — and --sunken read as a different component
+   from the navigator. This is the same "you're pointing at this" tone the
+   left panel already teaches. */
+.dw-note-menu .pgd-filter-item:hover,
+.dw-note-menu .pgd-filter-item.on:hover,
+.dw-note-menu .pgd-filter-item.is-danger:hover,
+.dw-note-lvl-dd .pgd-filter-item:hover,
+.dw-note-lvl-dd .pgd-filter-item.on:hover{background:var(--wash)}
+
+/* ── Task activity ───────────────────────────────────────────────────
+   Section chrome matches the photo strip — no box around the module — but
+   each entry is its own white card, so the rule that used to separate rows
+   is gone; the gap and the card edge do that work now. */

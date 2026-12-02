@@ -1,0 +1,64 @@
+<script>/* Kai-style dropdowns: every native <select> opens a Kai menu instead of the OS one. The select keeps its value and change events. */
+(function(){
+  const st=document.createElement('style');
+  st.textContent=`.kdd{position:fixed;z-index:9999;background:#fff;border:1px solid #DDD6C8;box-shadow:0 8px 24px rgba(26,26,26,.14);padding:6px;max-height:320px;overflow:auto;font-family:var(--body,'Circular XX',sans-serif);box-sizing:border-box}
+.kdd-o{display:flex;align-items:center;gap:8px;width:100%;padding:8px 10px;background:none;border:0;text-align:left;font:inherit;font-size:13.5px;line-height:1.3;color:#1A1A1A;cursor:pointer;white-space:nowrap;box-sizing:border-box}
+.kdd-o.is-act{background:#F4F0E6}
+.kdd-o.is-sel{font-weight:500}
+.kdd-o i{width:12px;flex:0 0 12px;font-style:normal;font-size:12px;color:#1A1A1A}
+.kdd-o:disabled{color:#8A8470;cursor:default}
+.kdd-g{padding:8px 10px 4px;font-family:var(--mono,monospace);font-size:8.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#8A8470}
+select.kdd-on{border-color:#1A1A1A !important}`;
+  (document.head||document.documentElement).appendChild(st);
+  let menu=null, cur=null, act=-1, items=[];
+  const ok=s=>s && !s.disabled && !s.multiple && !(s.size>1);
+  function close(){ if(menu){ menu.remove(); menu=null; } if(cur){ cur.classList.remove('kdd-on'); cur=null; } items=[]; act=-1; }
+  function setAct(i){ items.forEach(b=>b.classList.remove('is-act')); act=i; const b=items[i]; if(b){ b.classList.add('is-act'); b.scrollIntoView({block:'nearest'}); } }
+  function pick(i){ const s=cur, o=items[i]; if(!s||!o||o.disabled) return; const idx=+o.dataset.i;
+    close(); if(s.selectedIndex!==idx){ s.selectedIndex=idx; s.dispatchEvent(new Event('input',{bubbles:true})); s.dispatchEvent(new Event('change',{bubbles:true})); } s.focus(); }
+  function open(s){
+    close(); cur=s; s.classList.add('kdd-on');
+    menu=document.createElement('div'); menu.className='kdd'; menu.setAttribute('role','listbox');
+    let lastGroup=null;
+    [...s.options].forEach((o,i)=>{
+      const g=o.parentElement.tagName==='OPTGROUP'?o.parentElement:null;
+      if(g && g!==lastGroup){ const h=document.createElement('div'); h.className='kdd-g'; h.textContent=g.label; menu.appendChild(h); }
+      lastGroup=g;
+      const b=document.createElement('button'); b.type='button'; b.className='kdd-o'+(i===s.selectedIndex?' is-sel':''); b.dataset.i=i; b.disabled=o.disabled||(g&&g.disabled);
+      b.innerHTML='<i>'+(i===s.selectedIndex?'✓':'')+'</i>'; b.appendChild(document.createTextNode(o.textContent));
+      b.addEventListener('mousedown',e=>e.preventDefault());
+      b.addEventListener('click',()=>pick(items.indexOf(b)));
+      b.addEventListener('mouseenter',()=>setAct(items.indexOf(b)));
+      menu.appendChild(b); items.push(b);
+    });
+    document.body.appendChild(menu);
+    const r=s.getBoundingClientRect(), vh=innerHeight, vw=innerWidth;
+    menu.style.minWidth=r.width+'px';
+    const h=menu.offsetHeight, w=menu.offsetWidth;
+    const below=vh-r.bottom-8, above=r.top-8;
+    menu.style.top=((below>=h||below>=above)? r.bottom+4 : Math.max(8,r.top-4-h))+'px';
+    if(below<h && below>=above) menu.style.maxHeight=Math.max(120,below-4)+'px';
+    menu.style.left=Math.max(8,Math.min(r.left, vw-w-8))+'px';
+    setAct(Math.max(0,s.selectedIndex));
+  }
+  document.addEventListener('mousedown',e=>{
+    const s=e.target.closest && e.target.closest('select');
+    if(s && ok(s)){ e.preventDefault(); if(cur===s){ close(); return; } s.focus(); open(s); return; }
+    if(menu && !menu.contains(e.target)) close();
+  },true);
+  document.addEventListener('keydown',e=>{
+    const s=e.target.closest && e.target.closest('select');
+    if(!menu){
+      if(s && ok(s) && (e.key==='Enter'||e.key===' '||(e.key==='ArrowDown'&&e.altKey))){ e.preventDefault(); open(s); }
+      return;
+    }
+    if(e.key==='Escape'){ e.preventDefault(); const c=cur; close(); c&&c.focus(); }
+    else if(e.key==='ArrowDown'){ e.preventDefault(); let i=act; do{ i=Math.min(items.length-1,i+1); }while(items[i]&&items[i].disabled&&i<items.length-1); setAct(i); }
+    else if(e.key==='ArrowUp'){ e.preventDefault(); let i=act; do{ i=Math.max(0,i-1); }while(items[i]&&items[i].disabled&&i>0); setAct(i); }
+    else if(e.key==='Enter'||e.key===' '){ e.preventDefault(); pick(act); }
+    else if(e.key==='Tab'){ close(); }
+  },true);
+  addEventListener('scroll',e=>{ if(menu && !menu.contains(e.target)) close(); },true);
+  addEventListener('resize',close);
+})();
+<\/script>

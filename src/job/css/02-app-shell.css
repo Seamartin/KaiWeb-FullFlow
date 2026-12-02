@@ -1,0 +1,564 @@
+/* ════════════════════════════════════════════════
+   APP SHELL
+   ════════════════════════════════════════════════ */
+#app{display:flex;flex-direction:column;width:100vw;height:100vh;overflow:hidden}
+#frame{flex:1;display:flex;min-height:0;overflow:hidden}
+
+/* left rail : design system spec: 72px, ink, icon-over-label */
+#main{flex:1;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+
+/* ── TOP BAR : design system spec ── */
+.toolbar{height:56px;background:var(--ink);display:flex;align-items:center;flex-shrink:0;position:relative;z-index:50}
+.tb-mark{background:var(--app-bg);width:72px;height:56px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.tb-mark svg{width:30px;height:auto;display:block}
+.tb-address{flex-shrink:0;padding-left:22px;display:flex;flex-direction:column;
+  align-items:flex-start;justify-content:center;gap:1px}
+.tb-div{width:1px;height:22px;background:rgba(255,255,255,.18);margin:0 18px;flex-shrink:0}
+.tb-tabs{display:flex;align-items:center;height:100%;gap:0}
+.tb-tab{display:flex;align-items:center;gap:6px;height:56px;padding:0 16px;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#7a7a7a;background:none;border:none;cursor:pointer;white-space:nowrap;transition:color .12s}
+.tb-tab:hover{color:var(--white)}
+.tb-tab.active{color:var(--white);box-shadow:inset 0 -2px 0 var(--accent)}
+.tb-tab.locked{color:#5e5a52;cursor:not-allowed}
+.tb-tab.locked:hover{color:#7a7468}
+.tb-tab .lock{flex-shrink:0}
+.tb-sp{flex:1}
+/* right cluster: bell · org · avatar */
+/* Sits left of the primary action, since handing off is what you do to it. */
+.tb-holder{display:inline-flex;align-items:baseline;gap:7px;margin-right:16px;white-space:nowrap}
+.tb-holder-l{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--t3)}
+.tb-holder b{font-family:var(--body);font-size:13px;font-weight:700;color:var(--ink)}
+.tb-right{display:flex;align-items:center;gap:16px;padding:0 18px;flex-shrink:0}
+.tb-bell{position:relative;display:flex;align-items:center;cursor:pointer;color:#a8a090;transition:color .12s}
+.tb-bell:hover{color:var(--white)}
+.tb-bell .ndot{position:absolute;top:-1px;right:0;width:5px;height:5px;border-radius:50%;background:var(--error)}
+.org-chip{font-size:13px;color:var(--white);display:flex;align-items:center;gap:7px;white-space:nowrap}
+.org-chip .dot{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.avatar{background:#4a4a4a;color:var(--white);font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.04em;width:26px;height:26px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+
+/* group-by segmented (reads on ink) */
+.seg{display:inline-flex;border:1.5px solid rgba(255,255,255,.25);height:34px;margin-right:12px;flex-shrink:0}
+.seg button{background:transparent;color:#a8a090;border:none;padding:0 13px;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;transition:color .12s}
+.seg button:hover{color:var(--white)}
+.seg button.active{background:var(--white);color:var(--ink)}
+.seg button+button{border-left:1.5px solid rgba(255,255,255,.25)}
+
+/* attention filter dropdown (reads on ink) */
+.af{position:relative;flex-shrink:0;margin-right:12px}
+.af-btn{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 12px;border:1.5px solid rgba(255,255,255,.25);background:transparent;color:var(--white);font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;transition:border-color .12s;white-space:nowrap}
+.af-btn:hover{border-color:rgba(255,255,255,.5)}
+.af.open .af-btn{border-color:var(--white)}
+.af.active .af-btn{background:var(--white);border-color:var(--white);color:var(--ink)}
+.af-count{font-family:var(--mono);font-size:10px;font-weight:700;background:rgba(255,255,255,.18);padding:1px 6px;min-width:18px;text-align:center}
+/* "Sort" label sits before the Room/Contractor segmented toggle to make it
+   read explicitly as a sort control, not just a pair of tabs. */
+.sb-hdr-lbl{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--t3);flex-shrink:0}
+/* ── Sidebar tools row: compact Group by + Filter icon ─────────────
+   Sits directly under the sidebar header. Condensed: no labels, segmented
+   toggle in small mono, filter as icon-only with a red badge when active. */
+/* 44px, the same as the tab bar across the divider from it. Padded to
+   its content it came out 43, which put every row below it in the rail a
+   pixel above its opposite number on the work surface — including the
+   scope row and the navigation band. */
+.sb-tools{display:flex;align-items:center;gap:8px;height:44px;padding:0 16px;box-sizing:border-box;border-bottom:1px solid var(--stroke);background:var(--white);flex-shrink:0}
+.sb-tools-seg{display:inline-flex;height:24px;border:1px solid var(--stroke);overflow:hidden}
+.sb-tools-seg button{font-family:var(--body);font-size:10px;font-weight:700;padding:0 8px;background:transparent;color:var(--t2);border:0;cursor:pointer;transition:background .12s,color .12s;letter-spacing:.02em;line-height:1;white-space:nowrap}
+.sb-tools-seg button:hover{color:var(--ink)}
+.sb-tools-seg button.active{background:var(--ink);color:var(--white)}
+.sb-tools-seg button+button{border-left:1px solid var(--stroke)}
+.sb-tools-seg button.active+button,.sb-tools-seg button+button.active{border-left-color:transparent}
+/* Settings icon — toggles per-group tools (duplicate icon) on/off. */
+/* Filter icon-only button. Turns red when filters are active. */
+/* ── "Updated by video" marker ────────────────────────────────────
+   Info blue, because this is news rather than a verdict: green would read
+   as approved and red as a problem, and neither is what happened. Lemon is
+   selection and primary CTAs only.
+
+   It's an inline chip rather than a tint or an edge because the group row
+   has neither to spare — its background and its 3px left bar are both
+   already spent on selection.
+
+   Carries the count, not just a dot: same footprint, and it says how much
+   changed rather than only that something did. Clears when the group is
+   opened, so the marks are gone once they've been looked at. */
+/* The whole bar carries the state, not just the badge — a chip alone is
+   easy to miss scanning a rail of seven rows. Fill rather than the left
+   bar or a border, both of which selection already owns. Clicking the row
+   selects it and clears this in the same gesture, so the two treatments
+   never have to coexist. */
+
+/* Media counts. Same mono caption as the task count they sit beside, so
+   the group's metadata reads as one line rather than three treatments.
+   Zero counts are dropped instead of printing "0 videos" on every row. */
+/* Named grp-counts, not grp-media: .grp-media is already a 24px icon button
+   paired with .task-media, and it's declared after this block, so it won the
+   cascade and collapsed these to a 24px box with the text overflowing. */
+/* ── Narrow rail ──────────────────────────────────────────────────
+   The panel is user-resizable and docks as narrow as 360px, where a group
+   header's caret, name, counts, total and decision control need ~470px to
+   sit on one line. Below that the names wrapped mid-phrase, the totals
+   clipped, and the REVIEW control was pushed off the edge entirely.
+
+   The counts are the part that can move: they're reference information, not
+   a control, so they drop to their own line under the name while the total
+   and the decision keep the first line. Indent matches the caret's width
+   plus the row gap, so the second line starts under the name rather than
+   under the caret.
+
+   Toggled by a ResizeObserver, not a container query: container-type applies
+   layout containment, which creates a stacking context, and the row menus
+   were just fixed by getting them out of exactly that. */
+.sidebar.is-narrow .grp-hdr{flex-wrap:wrap;row-gap:3px}
+.sidebar.is-narrow .grp-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* Padding, not margin: flex-basis:100% plus a left margin overflowed the
+   header by the margin's width and put a horizontal scrollbar on the rail. */
+.sidebar.is-narrow .grp-counts{order:9;flex-basis:100%;box-sizing:border-box;padding-left:29px}
+.grp-counts{flex-shrink:0;display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--t3);font-variant-numeric:tabular-nums}
+/* Separator before every count, including the first — which is what puts
+   one between the task count and this group, since the two live in
+   different elements. Lighter than the text so it divides without
+   competing, and generated rather than written into the markup so an
+   absent count can't leave an orphaned bullet behind. */
+.grp-counts > * + *::before{content:'\2022';margin-right:5px;color:inherit}
+.grp-counts .grp-counts-v{background:none;border:0;padding:0;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;cursor:pointer}
+.grp-counts .grp-counts-v:hover::before{color:var(--t3)}
+.grp-counts .grp-counts-v:hover{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+.grp-counts .grp-counts-v:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+/* Video upload sits in the work header now, pinned to its right edge.
+   Borrows the filter button's metrics from the same bar so the two read as
+   one family rather than a media-row button dropped into a tab strip. */
+.work-hdr .sec-mod-video{margin-left:auto;height:26px;padding:0 12px;display:inline-flex;align-items:center;font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;border-color:var(--midtone);color:var(--ink)}
+.work-hdr .sec-mod-video:hover{border-color:var(--ink);color:var(--ink);background:var(--sunken)}
+.sb-tools-af{margin-right:0;position:relative}
+/* Search: the icon button is the control; the field appears beside it
+   only once it is in use, so the bar isn't holding an empty input. */
+.sb-search{display:inline-flex;align-items:center;gap:0;flex-shrink:0}
+.sb-search-btn{height:26px;padding:0 10px;gap:6px;border:1px solid var(--stroke);background:transparent;
+  color:var(--t2);display:inline-flex;align-items:center;font-family:var(--body);font-size:10px;
+  font-weight:700;letter-spacing:.02em;line-height:1;cursor:pointer;transition:color .12s,border-color .12s}
+.sb-search-btn:hover{color:var(--ink);border-color:var(--ink)}
+.sb-search-btn svg{width:13px;height:13px;flex:none}
+.sb-search input{display:none;width:150px;height:26px;margin-left:-1px;padding:0 8px;
+  font-family:var(--body);font-size:10px;color:var(--ink);background:var(--white);
+  border:1px solid var(--ink);outline:none}
+.sb-search.is-open input{display:block}
+.sb-search.is-open .sb-search-lbl{display:none}
+/* The gear sits at the far right of the rail's strip and never moves. */
+.sb-more{position:relative;flex-shrink:0;margin-left:auto}
+.sb-more-btn{width:26px;height:26px;padding:0;display:inline-flex;align-items:center;justify-content:center;
+  background:transparent;border:1px solid transparent;color:var(--t3);cursor:pointer;
+  transition:color .12s,border-color .12s,background .12s}
+.sb-more-btn:hover{color:var(--ink);border-color:var(--stroke)}
+.sb-more-btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round}
+.sb-more-btn svg circle{fill:none}
+.sb-more-btn.is-on{color:var(--ink);background:var(--ink);border-color:var(--ink)}
+.sb-more-btn.is-on svg{stroke:var(--white)}
+/* Pinned: every row shows its handle instead of waiting for a hover. */
+body.sb-rowmenus .sb-dots{visibility:visible}
+/* Filters and Search give up their labels before the strip gives up its
+   single row. A toolbar that reflows moves every control in it, which
+   is worse than two buttons going quiet. */
+@container sb (max-width:430px){
+  .sb-state-bar .af-btn-lbl,.sb-state-bar .sb-search-lbl{display:none}
+  .sb-state-bar .af-btn,.sb-state-bar .sb-search-btn{padding:0 7px}
+}
+@container sb (max-width:330px){
+  .sb-state-bar .sb-tools-seg button{padding:0 6px}
+}
+.mod-pop.sb-more-menu{position:absolute;top:30px;right:0;min-width:168px;padding:5px 0;
+  background:var(--white);border:1px solid var(--ink);z-index:360;display:flex;flex-direction:column}
+.sb-more-menu[hidden]{display:none}
+.sb-more-k{padding:5px 12px 4px;font-family:var(--mono);font-size:8.5px;font-weight:700;
+  letter-spacing:.11em;text-transform:uppercase;color:var(--t3)}
+.sb-more-menu button{padding:7px 12px;text-align:left;background:none;border:0;cursor:pointer;
+  font-family:var(--body);font-size:12px;color:var(--ink)}
+.sb-more-menu button:hover{background:var(--wash)}
+.sb-more-menu button.is-on{background:var(--sel-wash);font-weight:700}
+.sb-tools-af .af-btn{width:auto;height:26px;padding:0 10px;gap:6px;border:1px solid var(--stroke);background:transparent;color:var(--t2);position:relative;display:inline-flex;align-items:center;justify-content:center;font-family:var(--body);font-size:10px;font-weight:700;letter-spacing:.02em;text-transform:none;line-height:1}
+.sb-tools-af .af-btn svg{width:13px;height:13px}
+.sb-tools-af .af-btn-lbl{white-space:nowrap}
+.sb-tools-af .af-btn:hover{border-color:var(--ink);color:var(--ink)}
+.sb-tools-af.open .af-btn{border-color:var(--ink);color:var(--ink)}
+.sb-tools-af.active .af-btn{background:var(--white);border-color:var(--ink);color:var(--ink)}
+/* Count badge sits as a small red dot in the corner of the icon. */
+.sb-tools-af /* Ink, not error — red reads as something wrong, and an applied filter is a
+   choice the user made rather than a problem to fix. Square rather than a
+   pill, matching the zero-radius rule the rest of the system follows, and
+   large enough that the number is legible: 9px in a 14px circle was smaller
+   than any other number on screen. */
+/* The badge overhangs the button's corner, so the bar it sits in has to stop
+   clipping — it was being cut off at the button's edge. */
+#af{overflow:visible}
+.pgd-tabbar,.work-hdr{overflow:visible}
+.af-count:empty{display:none}
+/* Menu drops below the button via JS-computed fixed coords so it escapes
+   the sidebar's overflow:hidden. Explicitly resets `right` and `top` from
+   the base .af-menu rule — otherwise they'd stick and squeeze the menu
+   width or position it off-screen. */
+.sb-tools-af /* max-width raised from 320px. The status tiles widened the left column,
+   which squeezed the fixed 1fr flags column below the width its labels
+   need — "Unassigned contractor" was clipping mid-word. 380px fits both
+   without the menu approaching the rail's 581px edge. */
+.af-menu{position:fixed;top:auto;right:auto;left:auto;min-width:280px;max-width:380px;background:var(--white);border:1px solid var(--stroke);box-shadow:0 8px 24px rgba(26,26,26,.14);z-index:250;padding:6px}
+/* Scope-version chip + dropdown, moved here from the shell's stepper. Since
+   this only controls what the sidebar shows, it lives inline in the sidebar
+   header instead of scoping the whole page. */
+/* Pull the version chip in tight against the SCOPE title so the pair reads
+   as one line: "Scope v3 Current". Overrides the sb-hdr's default 14px gap
+   for just this element. */
+/* Version chip hidden per new mental model — the Artifact tab in the right
+   panel is now the sole place to view older versions. Sidebar is always
+   locked to the current (v3) scope so the left/right can't drift apart.
+   DOM kept in place so postMessage bridge + verChip refs don't error. */
+.sb-hdr .ver-chip{display:none!important}
+.sb-hdr .ver-chip-orig{position:relative;flex-shrink:0;display:inline-flex;align-items:center;cursor:default;margin-left:-10px}
+.sb-hdr .ver-chip-btn{display:inline-flex;align-items:center;gap:6px;padding:3px 5px 3px 6px;border:0;background:transparent;cursor:pointer;transition:background .12s;font-family:var(--body)}
+.sb-hdr .ver-chip-btn:hover{background:var(--sunken,#F4F0E6)}
+.sb-hdr .ver-chip.open .ver-chip-btn{background:var(--sunken,#F4F0E6)}
+.sb-hdr .ver-chip-label{font-family:var(--display);font-size:13px;font-weight:700;color:var(--ink);letter-spacing:-.005em;line-height:1}
+.sb-hdr .ver-chip-tag{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--success);border:0;padding:2.5px 6px;line-height:1;background:var(--success-fill)}
+.sb-hdr .ver-chip-tag.archived{color:var(--midtone);background:#EDE9DE}
+.sb-hdr .ver-chip-tag.outdated{color:#8F5A24;background:#F5E6C9}
+.sb-hdr .ver-chip svg{width:11px;height:11px;color:var(--t3)}
+/* Fixed positioning so the dropdown escapes the sidebar's overflow:hidden.
+   toggleVersion() sets the position dynamically from the chip's rect. */
+.sb-hdr .ver-menu{display:none;position:fixed;min-width:320px;background:var(--white);border:1px solid var(--stroke);box-shadow:0 12px 28px rgba(26,26,26,.16);z-index:180;padding:6px}
+.sb-hdr .ver-chip.open .ver-menu{display:block}
+.sb-hdr .ver-menu-h{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--t3);padding:8px 10px 6px}
+.sb-hdr .ver-item{width:100%;display:flex;align-items:flex-start;gap:12px;padding:10px 12px;border:0;background:transparent;cursor:pointer;text-align:left;transition:background .12s;border-radius:0}
+.sb-hdr .ver-item:hover{background:var(--sunken)}
+.sb-hdr .ver-item.on{background:rgba(253,255,134,.16)}
+.sb-hdr .ver-item-node{flex:0 0 auto;width:14px;display:flex;justify-content:center;padding-top:6px}
+.sb-hdr .ver-item-dot{width:10px;height:10px;border-radius:50%;background:var(--stroke);border:2px solid var(--white)}
+.sb-hdr .ver-item.current .ver-item-dot{background:var(--success);box-shadow:0 0 0 2px rgba(46,144,72,.18)}
+.sb-hdr .ver-item-l{flex:1;min-width:0}
+.sb-hdr .ver-item-title{display:flex;align-items:center;gap:8px}
+.sb-hdr .ver-item-num{font-family:var(--display);font-size:14px;font-weight:700;color:var(--ink)}
+.sb-hdr .ver-item-badge{font-family:var(--mono);font-size:8.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--midtone);border:0;padding:2px 6px;line-height:1;background:#EDE9DE}
+.sb-hdr .ver-item.current .ver-item-badge{color:var(--success);background:var(--success-fill)}
+.sb-hdr .ver-item-badge.outdated{color:#8F5A24;background:#F5E6C9}
+.sb-hdr .ver-item-meta{font-size:10px;color:var(--t3);margin-top:3px;line-height:1.4}
+.sb-hdr .ver-item-r{flex-shrink:0;font-family:var(--display);font-size:13px;font-weight:700;color:var(--ink);letter-spacing:-.005em;padding-left:12px;padding-top:2px}
+.sb-hdr .ver-item:not(.current) .ver-item-r{color:var(--t2)}
+/* Filters chip: renders as a text link (no border, no fill) so it visually
+   differs from the Sort segmented control next to it. Icon + label + caret
+   inline; hovers just deepen the ink color. */
+.sb-hdr .af{margin-right:0}
+.sb-hdr .af-link .af-btn{height:auto;padding:0;border:0;background:transparent;color:var(--t2);font-size:10px;letter-spacing:.04em;text-transform:none;gap:6px}
+.sb-hdr .af-link .af-btn:hover{color:var(--ink);border:0;background:transparent}
+.sb-hdr .af-link.open .af-btn{color:var(--ink);border:0;background:transparent}
+.sb-hdr .af-link.active .af-btn{color:var(--ink);background:transparent;border:0}
+.sb-hdr .af-link .af-count{background:var(--ink);color:var(--white);font-size:10px;padding:2px 6px;line-height:1.25;font-weight:700}
+.sb-hdr .af-link .af-count:empty{display:none}
+.af-count:empty{display:none}
+.af-caret{transition:transform .15s}
+.af.open .af-caret{transform:rotate(180deg)}
+.af-menu{display:none;position:absolute;top:calc(100% + 6px);right:0;min-width:280px;background:var(--white);border:1px solid var(--stroke);box-shadow:0 8px 24px rgba(26,26,26,.12);z-index:200;padding:6px}
+.af.open .af-menu{display:block}
+/* Portaled variant — menu was moved to <body> to escape sidebar clipping.
+   Force position:fixed + display:block + a top z-index so nothing above the
+   sidebar can cover it. Inline `top` / `left` from toggleAf position it. */
+/* width:auto, not a pinned 300px. The portal rule carried width:300px
+   !important, which beat both the 380px cap and the 430px two-column
+   minimum — so the menu was always 300px and the flags column clipped
+   whatever didn't fit. It sizes to its content now, bounded by max-width. */
+.af-menu.af-menu-portal{display:block!important;position:fixed!important;right:auto!important;bottom:auto!important;z-index:9999!important;width:auto!important;min-width:280px;max-width:440px;background:var(--white);border:1px solid var(--stroke);box-shadow:0 8px 24px rgba(26,26,26,.14);padding:6px;box-sizing:border-box;overflow:visible!important;height:auto!important}
+.af-opt{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:none;background:none;cursor:pointer;font-family:var(--body);font-size:12px;color:var(--ink);text-align:left;transition:background .1s}
+.af-opt:hover{background:var(--sunken)}
+.af-opt .dot{display:none}
+.af-opt .lbl{flex:1}
+.af-opt .n{font-family:var(--mono);font-size:10px;font-weight:700;color:var(--t2)}
+/* Ink, matching the button and badge. Red on a tick is the one place the
+   colour actively contradicts itself — a check means the filter is on, not
+   that something is wrong with it. */
+.af-opt .ck{width:14px;height:14px;flex-shrink:0;color:var(--ink);opacity:0}
+.af-opt.on{font-weight:700}
+.af-opt.on .ck{opacity:1}
+/* 0-count entries stay in the list (they're state filters an admin scans
+   for regularly) but read muted so the eye skims past them. */
+/* A zero-count row fades, it doesn't turn grey. Recolouring the whole row
+   to --t3 dragged the marker with it, so an empty Rework showed a tan
+   diamond and an empty Complete a tan one too — the same tan the Empty and
+   Pending states use when they're real. Only the words mute; the marker
+   keeps its own hue at lower opacity, so you can still tell which status
+   the row is about. */
+.af-opt.is-empty .lbl{color:var(--t3)}
+.af-opt.is-empty .dot{opacity:.4}
+.af-opt.is-empty .n{color:var(--t3);opacity:.6}
+/* Right padding accounts for the tick that follows every count. It's
+   invisible until a filter is on, but it still occupies 14px plus the row's
+   10px gap — so the counts stop 24px short of where the footer's own 10px
+   padding put Clear all. Matching the inset lines the two up. */
+.af-foot{display:flex;align-items:center;justify-content:space-between;padding:8px 12px 6px 10px;margin-top:4px;border-top:1px solid var(--stroke)}
+.af-foot .af-clear{margin-left:auto;text-align:right}
+/* Two columns: status on the left, marks on the right, divided by a rule so
+   the split reads as two kinds of question rather than one long list that
+   happens to wrap. Widths are fixed so the menu doesn't reflow as counts
+   change from 1 to 10. */
+/* Columns to match however many there are — the grid was fixed at two, so
+   a third wrapped underneath the first. */
+.af-cols{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(max-content,1fr);gap:0}
+.af-col{min-width:0}
+/* Every column after the first is divided from the one before it. The rule
+   is inset to the options' own padding so it ends where they do, rather
+   than running the full height of the menu. */
+.af-cols{align-items:stretch}
+.af-col{position:relative}
+.af-col + .af-col{padding-left:10px}
+.af-col + .af-col::before{content:'';position:absolute;left:0;top:9px;bottom:9px;
+  border-left:1px solid var(--stroke)}
+.af-col-marks{padding-left:10px}
+/* A second heading inside the status column. Spacing alone separates it —
+   the rule read as the end of the menu's left half rather than as a break
+   between two groups inside it. */
+.af-sub{margin-top:8px}
+/* Marks. Sized to the dot they replace so the labels stay on one axis. */
+/* Reads as a note, not a button: no border, no fill, no hover. Sits right of
+   Filters so the eye lands on it after the control it's pointing at. */
+/* Inside the button, right of the label, divided by a hairline — the rule
+   separates what the control is from what it's reporting, which is the one
+   place two glyphs in a small button needed help telling themselves apart.
+   Empty when there's nothing to report, and the divider goes with it. */
+/* Padding is already symmetric at 10px, but the caret's artwork sits inside
+   its viewBox with ~2.5px of air on each side, so the glyph's ink ended 17px
+   from the border where the text starts 11px from it. Pulled back by the
+   difference — measuring the mark rather than the box is what makes the two
+   sides look equal. */
+/* Left of the label, and it stays when a filter is applied — that's the
+   point: the word changes to the filter's name, so the icon is the constant
+   that says what the control is. */
+.af-funnel{width:12px;height:12px;flex:none;margin-right:7px;stroke:currentColor;fill:none;opacity:.75}
+#af.is-applied .af-funnel{opacity:1}
+.af-caret{width:11px;height:11px;flex:none;margin-left:5px;margin-right:-7.5px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:.75;transition:transform .12s}
+/* Flips while the menu is open, so the control reports its own state. */
+#af.open .af-caret{transform:rotate(180deg)}
+/* The caret belongs to the label, so the divider goes after it — the marks
+   stay on the far side of the rule with nothing of the control's own
+   between them. */
+.af-btn-attn{display:inline-flex;align-items:center}
+.af-btn-attn:not(:empty){margin-left:8px;padding-left:8px;border-left:1px solid var(--stroke)}
+/* Filled, not outlined. An ink border already means "a filter is applied",
+   so using it here would make the two states collide exactly when both are
+   true. A fill is distinct from both and can stack with the applied state.
+   Neutral by design — the marks carry which kind of attention it is. */
+/* Applied: filled and inverted, the convention for a selected trigger. It
+   also stops looking like the unselected half of the toggle beside it. */
+#af.is-applied .af-btn{background:var(--ink);border-color:var(--ink);color:var(--white)}
+#af.is-applied .af-btn:hover{background:#000}
+#af.is-applied .af-caret{opacity:.9}
+/* Clear, butted against the trigger so the two read as one control. */
+#af{display:inline-flex;align-items:stretch}
+
+/* Attention marks, outside the control. Read-only: no border, no fill, no
+   hover, cursor stays default. */
+/* The bar it sits in is flex-wrap:wrap, so on a narrow rail the label
+   expanding pushed the marks onto a second line and the bar grew from 43px
+   to 66px — the whole rail jumped down on hover. The marks stay on their
+   own line: never wrap, and don't count toward the wrap calculation by
+   taking their width from the space that's left. */
+/* overflow must stay visible: the label is positioned outside this box, so
+   clipping here cut it off mid-word. Its width is fixed either way, so
+   nothing can reflow. */
+/* Overhangs the corner, so the button must not clip. Square with zero
+   radius like everything else. Scoped through #af so the generic
+   .sb-tools button rules can't repaint it. */
+/* A plain dot, no glyph. At 18px with a flag inside it was a third object
+   competing with the label and caret for a button that's only 26px tall —
+   and the flag was too small to read anyway, so it cost legibility without
+   buying meaning. A bare mark is enough: it says something is waiting, and
+   the menu says what. */
+/* The badge that sat on the Filters button's corner is gone; the rule is
+   kept out rather than left to style an element nothing renders. */
+#af .af-btn{position:relative;overflow:visible}
+#af .af-attn-mk{display:inline-flex;align-items:center;justify-content:center;color:var(--white)}
+/* The flag artwork uses a -1.6 .. 25.2 viewBox, so setting a small width
+   without matching the aspect made it spill past the badge. Sized to fit
+   with the stroke thickened, since a 10px glyph at the original weight
+   would disappear against the fill. */
+/* preserveAspectRatio can't be set from CSS, and the flag's viewBox is
+   taller than it is wide with negative origin — so scaling it to a square
+   box let the artwork run past the badge. Given the badge is 18px, the
+   glyph is drawn small enough to sit inside with its own margin, and
+   overflow is clipped as a backstop. */
+/* Fills the badge so the tooltip has something to hover, but draws nothing
+   of its own. */
+#af .af-attn-mk{display:block;width:100%;height:100%;pointer-events:auto}
+/* Width-only transition so the reveal slides rather than pops, and the mark
+   itself never moves — the label grows out of its right edge. */
+/* Out of flow entirely. Growing the mark's width worked at wide sizes, but
+   the bar is flex-wrap:wrap — so on a narrow rail the extra width pushed the
+   spacer past the line and the bar went from 43px to 66px, jumping the whole
+   rail down. Absolutely positioned, the label costs no layout at any width,
+   so hovering cannot reflow anything. */
+.af-attn-lbl{position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:6px;white-space:nowrap;pointer-events:none;font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:0;transition:opacity .12s ease}
+/* The second mark would sit under the first one's label, so it fades while
+   its neighbour is naming itself. */
+.af-attn-out:empty{display:none}
+.af-attn-mk{flex:none;display:inline-flex;align-items:center;color:var(--error,#C0443A)}
+.af-attn-mk > svg{width:13px;height:14px;flex:none}
+.af-attn-mk.is-co{color:#C77A2B}
+.af-attn-mk svg{width:12px;height:13px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
+.af-mk{flex:none;width:14px;height:14px;display:inline-flex;align-items:center;justify-content:center}
+/* A modifier carries no mark, so its label starts at the padding edge
+   rather than indenting past a slot that isn't there. */
+.af-opt.af-opt-mod{gap:0}
+.af-opt.af-opt-mod .dot{display:none}
+/* The status column was sized before its rows carried marks, so adding one
+   pushed the longest label onto two lines. */
+/* minmax(max-content,1fr): wide enough for the longest label — which plain
+   1fr wasn't, hence the earlier clipping — but still stretching to the
+   menu's edge. With plain `auto` the column stopped where its text ended,
+   24px short, so the counts sat left of Clear all beneath them. */
+.af-cols{grid-auto-columns:minmax(max-content,1fr)}
+.af-col .af-opt .lbl{white-space:nowrap}
+.af-mk svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
+.af-mk-flag{color:var(--error,#C0443A)}
+.af-mk-flag svg{width:11px;height:13px;stroke-width:1.6}
+/* Filled when the filter has matches, outline when it has none — the menu's
+   one place where hollow still means "there aren't any". */
+.af-opt:not(.is-empty) .af-mk-flag svg path:last-of-type{fill:currentColor}
+/* Outlined at rest, orange once the scope actually holds one. */
+.af-mk-co{color:var(--t3)}
+.af-mk-co.is-live{color:#C77A2B}
+/* At zero the mark takes the row's own muted colour rather than a faded
+   version of its live one — a pale red flag still reads as a flag that's
+   nearly firing, when the honest signal is that there aren't any. */
+.af-opt.is-empty .af-mk,
+.af-opt.is-empty .af-mk-flag,
+.af-opt.is-empty .af-mk-co,
+.af-opt.is-empty .af-sdot{opacity:.4}
+/* Status diamonds follow the same rule as the flags: colour means "there are
+   some of these", so at zero the diamond takes the row's own muted text
+   colour. A blue Reviewed diamond above a 0 said the state was live when
+   nothing was in it. The fill — outline, half, solid — still carries which
+   status it is, so nothing is lost by dropping the hue. */
+/* Colour matched but weight didn't: a half or solid diamond is a wedge of
+   flat colour where the label beside it is thin antialiased strokes, so at
+   the same hex the icon read about 10% darker. The stroke keeps full
+   strength and the fill drops to 55%, which evens the two out without
+   flattening the shape — the fill still says which status it is. */
+/* Removed color:inherit — it was two classes deep, so it outranked every
+   .af-sdot.s-* rule and forced a zero-count diamond to the row's colour.
+   The marker keeps its own hue; only its opacity drops. */
+.af-opt-status.is-empty .af-opt-status.is-empty /* The menu is sized for one column at rest; it has to widen when the second
+   appears, or the marks column squeezes to nothing. */
+.af-menu:has(.af-cols){min-width:430px}
+
+/* ══ Filter menu — updated styling ═════════════════════════════════
+   One column, sections labelled, counts on the right, and the row you
+   have picked highlighted rather than ticked. Behaviour is unchanged:
+   each step still offers exactly the options it offered before. */
+.af-menu{min-width:280px!important;max-width:320px;padding:0}
+.af-menu:has(.af-cols){min-width:280px}
+.af-title{padding:16px 18px 10px;font-family:var(--display);font-size:15px;font-weight:700;color:var(--ink)}
+.af-menu .af-grouplabel{padding:8px 18px 6px;font-family:var(--display);font-size:10px;font-weight:700;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--ink);background:none;border:0}
+/* Which stage the states below belong to — smaller, and not a section of
+   its own. */
+/* Phase groups. The label is the control — the whole row toggles, with a
+   caret that turns. */
+.af-menu .af-sublabel{display:flex;align-items:center;gap:6px;width:100%;padding:8px 18px 4px;border:0;
+  background:none;cursor:pointer;text-align:left;font-family:var(--body);font-size:10px;font-weight:700;color:var(--t3)}
+.af-menu .af-sublabel:hover{color:var(--ink)}
+.af-sub-caret{width:11px;height:11px;flex:none;transform:rotate(-90deg);transition:transform .14s}
+.af-sub-caret.is-open{transform:rotate(0deg)}
+.af-subgroup{display:none}
+.af-subgroup.is-open{display:block}
+/* Bare diamonds in the menu — the tinted chip behind them belongs on the
+   rows, where a pill needs a ground. Here it made four coloured squares in
+   a column and the shapes stopped reading. */
+.af-menu .af-sdot{background:none!important;border:0!important}
+.af-menu .af-opt{display:flex;align-items:center;gap:11px;width:100%;padding:7px 18px;border:0;
+  background:none;text-align:left;cursor:pointer;font-family:var(--body);font-size:14px;color:var(--ink)}
+.af-menu .af-opt .lbl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.af-menu .af-opt .n{font-family:var(--body);font-size:14px;font-weight:400;color:var(--ink);font-variant-numeric:tabular-nums}
+/* Nothing to find: still listed, so the menu keeps its shape between
+   steps, but greyed so the eye skips it. */
+.af-menu .af-opt.is-empty{color:var(--t3)}
+.af-menu .af-opt.is-empty .n{color:var(--t3)}
+.af-menu .af-opt:hover{background:var(--sunken,#F4F0E6)}
+/* Picked reads as highlighted, not as a checkmark on the end. */
+.af-menu .af-opt.on{background:#FBF8CD}
+.af-menu .af-opt .ck{display:none}
+/* A rule between sections rather than around each. */
+.af-grouplabel + .af-opt{margin-top:0}
+.af-menu .af-grouplabel:not(:first-of-type){margin-top:8px;border-top:1px solid var(--stroke);padding-top:14px}
+.af-foot{display:flex;justify-content:flex-end;padding:10px 18px 12px;border-top:1px solid var(--stroke)}
+.af-menu .af-showing{display:none}
+.af-clear{background:none;border:0;font-family:var(--body);font-size:14px;color:var(--ink);cursor:pointer}
+.af-clear[disabled]{color:var(--t3);cursor:default}
+
+/* Flags: solid for blocking, hollow for informational. */
+.af-mk-flag{width:15px;flex:none;display:inline-flex;align-items:center;justify-content:center}
+.af-mk-flag svg{width:13px;height:13px}
+.af-mk-flag.is-solid svg{fill:#B23A2E;stroke:#B23A2E;stroke-width:1.2}
+.af-mk-flag.is-hollow svg{fill:none;stroke:var(--t3);stroke-width:1.5}
+/* Solid like the blockers, so it reads as a real flag, but in blue. */
+/* currentColor, not just the svg fill: `.af-opt .af-mk-flag svg path:last-of-type
+   {fill:currentColor}` is a path-level rule and was outranking it, so the glyph
+   came out in the error red the base class sets. */
+.af-mk-flag.is-info{color:var(--info,#1F76B8)}
+.af-mk-flag.is-info svg{fill:var(--info,#1F76B8);stroke:var(--info,#1F76B8);stroke-width:1.2}
+
+/* Status keeps the scope's own diamond marks — rotating them here made a
+   second, different shape for the same state. Sized to sit with the flags. */
+.af-menu .af-sdot{width:15px;height:15px;flex:none}
+.af-menu .af-sdot svg{width:15px;height:15px}
+/* Status carries its own diamond, at the size the pills use — the dropdown
+   and the rows then agree on what a status looks like. */
+/* The diamond sits in a tan tile, the same fill the status chip uses. The
+   marker alone was a small outline floating in white with nothing to read
+   it against; the tile gives it the chip's footprint so the filter row and
+   the chip on a task say the same thing the same way.
+
+   The rotation moves to an inner ::before so the tile itself stays square —
+   rotating the element rotated its box too. */
+.af-sdot{flex:none;position:relative;width:18px;height:18px;box-sizing:border-box;transform:none;border:0;background:var(--sunken);display:inline-flex;align-items:center;justify-content:center}
+/* The tile takes the same fill the status chip uses for that state, so the
+   filter row and the chip on a task are the same object at two sizes —
+   rather than a tan tile that merely resembles one. */
+.af-sdot.s-inprogress,.af-sdot.s-reviewed{background:var(--info-fill,#E1EFFA)}
+/* Draft sits in the neutral tan family. Blue is In progress — the chart
+   gives them different phases and different colours, and sharing one made
+   a scoping state look like construction. */
+.af-sdot.s-ready{background:var(--sunken)}
+.af-sdot.s-complete{background:var(--success-fill,#DDF1E1)}
+.af-sdot.s-rework,.af-sdot.s-missing{background:var(--error-fill,#FBD5D0)}
+.af-sdot.s-inreview{background:var(--info-fill,#E1EFFA)}
+.af-sdot.s-empty{background:transparent;border:1px dashed var(--stroke)}
+.af-sdot::before{content:'';display:block;width:8px;height:8px;box-sizing:border-box;transform:rotate(45deg);border:1.5px solid currentColor;background:transparent}
+/* Grouped by fill, then coloured per state — the first pass grouped by fill
+   alone, which swept Started in with the blue half-filled ones and made the
+   menu disagree with the pill it filters for. Started is a scoping state and
+   stays midtone; only Reviewed and In progress are blue. */
+.af-sdot.s-empty,.af-sdot.s-pending,.af-sdot.s-notstarted{color:var(--midtone)}
+.af-sdot.s-started{color:var(--midtone)}
+.af-sdot.s-started::before,
+.af-sdot.s-ready::before{background:linear-gradient(to bottom left,transparent 50%,currentColor 50%)}
+.af-sdot.s-reviewed,.af-sdot.s-inprogress{color:var(--info,#1F76B8)}
+.af-sdot.s-reviewed::before,.af-sdot.s-inprogress::before{background:linear-gradient(to bottom left,transparent 50%,currentColor 50%)}
+.af-sdot.s-ready{color:var(--t2)}
+/* Half filled, matching the chip. This rule came after the shared one and
+   was filling it solid again. */
+.af-sdot.s-ready::before{background:linear-gradient(to bottom left,transparent 50%,currentColor 50%)}
+.af-sdot.s-complete{color:var(--success,#2E9048)}
+.af-sdot.s-complete::before{background:currentColor}
+.af-sdot.s-rework{color:var(--error,#C0443A)}
+/* Two states carried a fill but no colour, so their diamonds came out
+   neutral and the menu stopped colour-coding at exactly the rows a
+   reader is scanning for. */
+.af-sdot.s-missing{color:var(--error,#C0443A)}
+.af-sdot.s-inreview{color:var(--info,#1F76B8)}
+.af-sdot.s-inreview::before{background:linear-gradient(to bottom left,transparent 50%,currentColor 50%)}
+.af-showing{font-family:var(--mono);font-size:10px;color:var(--t3);letter-spacing:.03em}
+.af-clear{font-size:10px;font-weight:700;color:var(--error);background:none;border:none;cursor:pointer;padding:0}
+.af-clear:disabled{color:var(--t3);cursor:default}
+
+.btn-primary{height:36px;padding:0 18px;background:var(--accent);border:none;color:var(--ink);font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;transition:background .12s;white-space:nowrap}
+.btn-primary:hover{background:var(--accent-deep)}
+.btn-primary:disabled{background:rgba(255,255,255,.14);color:rgba(255,255,255,.4);cursor:default}
+
+/* ── BODY: two-pane ── */
+.body{flex:1;display:flex;min-height:0;overflow:hidden}
+

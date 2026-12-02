@@ -1,0 +1,792 @@
+/* ══ Audio workbench, inside the fullsize video view ═══════════════
+   The lanes were built for the module's dark ground; here they sit on the
+   light panel the media view uses. The block keeps the ink ground so the
+   waveform artwork reads exactly as it did rather than being restyled into
+   a second, nearly-identical treatment. */
+/* ══ Ask Kai ═══════════════════════════════════════════════════════
+   What sits under the clip. It was a waveform editor — takes, patches,
+   overwriting — which is a tool for changing the recording, when the thing
+   people want is to tell Kai something about what it is looking at. A
+   thread does that, and it takes dictation for the times your hands are
+   full or you are standing in the room. */
+.v2g-chat{display:flex;flex-direction:column;background:var(--white);border-top:1px solid var(--stroke);min-height:0}
+/* The thread takes whatever height is left and scrolls inside it; the
+   composer is mounted to the bottom of the drawer rather than floating at
+   the end of a list, so the place you type never moves. */
+.v2g-thread{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:14px 18px;overflow-y:auto}
+/* Kai answers in two or three short lines — what it heard, what it did,
+   what it needs — so the newlines have to survive. */
+.v2g-msg{max-width:78%;padding:10px 12px;font-family:var(--body);font-size:13px;line-height:1.4;white-space:pre-line}
+/* Kai speaks from the left on the page's own ground; you speak from the
+   right on the sunken one. No bubbles with rounded ends — this panel is
+   square everywhere else. */
+/* Kai is the page talking: plain text, full width, no ground and no label.
+   A bordered block read as a note, and this panel sits two inches from a
+   notes module that means something else entirely. You are the one who
+   speaks in a bubble, which is what tells the two apart. */
+.v2g-msg.is-kai{align-self:stretch;width:100%;max-width:100%;padding:2px 0;background:none;color:var(--ink)}
+/* ── Telling the two voices apart without a second bubble ───────────────
+   The person's message is a transcript of what they said, so it stays
+   exactly as it is: a bubble, right-aligned, every word level with every
+   other. Kai's is written, so it can be typeset — and that asymmetry is
+   what makes the column scannable. Three moves, all on Kai's side:
+
+   1. The running text drops to secondary, so the bolded parts are the
+      first thing the eye lands on rather than one even grey block.
+   2. What it is asking for is bold ink. On the opener those are the three
+      things somebody standing in a room would actually report.
+   3. What it already did is dimmed — a fact you can skip, set below the
+      ask rather than competing with it. */
+.v2g-msg.is-kai.v2g-say{color:var(--t2);line-height:1.5;padding:4px 0 6px}
+.v2g-msg.is-kai.v2g-say b{font-weight:700;color:var(--ink)}
+/* Bold is what to do; italic is what it would sound like. Keeping the two
+   jobs apart means an instruction and an example never read as the same
+   kind of sentence. */
+.v2g-msg.is-kai.v2g-say i{font-style:italic;color:var(--t2)}
+/* The example of what to say. Its own line with air above it and a rule in
+   the margin, so it reads as a sample rather than as the next instruction —
+   somebody who reads one line of this message should read this one. */
+.v2g-msg.is-kai.v2g-say .v2g-eg{display:block;margin:7px 0 2px;padding-left:9px;
+  border-left:2px solid var(--stroke);font-style:italic;color:var(--t2);font-size:13px}
+/* What Kai already did, as a footnote: smaller again and on its own line,
+   so it sits under the instruction rather than inside it. */
+/* The footnote in the product's own micro-label voice: mono, caps, tracked.
+   It is metadata about the clip rather than part of what Kai is saying, and
+   this is the treatment every other piece of metadata in Kai already wears —
+   so it reads as a caption at a glance and never as the next sentence. Kept
+   short for that reason: caps at this size cannot carry two sentences. */
+.v2g-msg.is-kai.v2g-say .v2g-dim{display:block;margin-top:8px;color:var(--t3);
+  font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;line-height:1.55}
+/* Leading the message rather than closing it, the space belongs underneath.
+   Both positions are in use — the caption opens a panel, and can still sit
+   under a line Kai writes later — so the margin follows the position. */
+.v2g-msg.is-kai.v2g-say .v2g-dim:first-child{margin:0 0 7px}
+/* The heading of a Kai message: the question it is actually asking. Set a
+   step up and on its own line, so the eye has somewhere to land before it
+   decides whether to read the rest. */
+.v2g-msg.is-kai.v2g-say .v2g-say-lead{display:block;font-size:15px;font-weight:700;
+  color:var(--ink);letter-spacing:-.005em;line-height:1.3;margin-bottom:4px}
+/* Even on every side. pre-line was adding a line's worth of space at the
+   top and bottom of a one-line bubble, so the same 10px read as more
+   vertically than horizontally. */
+.v2g-msg.is-you{align-self:flex-end;background:var(--sunken);color:var(--ink);white-space:pre-wrap}
+.v2g-msg-w{display:none}
+/* ── Actions in the stream ─────────────────────────────────────────
+   This is a transcript with things Kai did in it, not a conversation, so an
+   action is a small record set into the run of text: what it did, how sure
+   it was, where it filed it. The operation itself — gate, catalog match —
+   is engineering output and lives behind Why, because a column of it is
+   unreadable and nobody checks every one. */
+/* Specificity note: .v2g-msg.is-kai sets padding for every plain line Kai
+   speaks, and it is declared after these — so an action row written as
+   .v2g-act alone lost its padding and sat flush against its own bar. Each
+   of these carries the .is-kai it is competing with. */
+.v2g-msg.is-kai.v2g-act{align-self:stretch;width:100%;max-width:100%;padding:11px 13px;margin:3px 0;
+  background:var(--app-bg);border-left:3px solid var(--ink);white-space:normal}
+.v2g-act-top{display:flex;align-items:center;gap:10px}
+.v2g-act-lead{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--t2)}
+.v2g-act-conf{margin-left:auto;font-family:var(--mono);font-size:9px;font-weight:700;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--t3)}
+/* ── The four shapes a progress update takes ────────────────────────────
+   One block, four states, read in the order the questions come in: the
+   band says whether this is yours to decide, the lead says what kind of
+   thing it is, the path says what it is about.
+
+   The band is about the decision, not the type: accent while it is waiting
+   on you — whichever of the four it is — and the type's own colour once it
+   is settled. Four colours on four pending rows would have made "your
+   move" a thing you work out per row instead of see down the column. The
+   pending rule lives further down this file and outranks these, which is
+   the behaviour wanted; these are what the row becomes afterwards. */
+/* Something that costs money: it leaves the scope and goes for signature. */
+.v2g-act.is-co{border-left:3px solid var(--error,#C0443A)}
+/* A task Kai wants to add — a decision, but an ordinary one. */
+.v2g-act.is-new{border-left:3px solid var(--info,#1F76B8)}
+/* Two tasks that may be one. Unresolved rather than wrong, so midtone
+   rather than an alarm colour. */
+.v2g-act.is-dupe{border-left:3px solid var(--midtone,#7D7469)}
+/* Media landing on a task nothing else happened to. Nothing to decide, so
+   the quietest band, no buttons and no confidence. */
+.v2g-act.is-upd{border-left:3px solid var(--info,#1F76B8);background:none}
+.v2g-act.is-upd .v2g-act-lead{color:var(--t2)}
+/* Says which kind of thing the decision is, beside the lead rather than
+   buried in the detail. */
+.v2g-act-co{font-family:var(--mono);font-size:8.5px;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;padding:2px 5px;background:var(--error,#C0443A);color:var(--white);white-space:nowrap}
+/* Was and now, on the row proposing it. */
+.v2g-act-diff{display:block;margin-top:7px}
+.v2g-act-drow{display:flex;align-items:baseline;gap:7px;padding:1px 0}
+.v2g-act-dv{flex:1;min-width:0;display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+.v2g-act-drow em{font-style:normal;font-family:var(--mono);font-size:9px;font-weight:700;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--t3);min-width:62px}
+.v2g-act-drow s{color:var(--t2);opacity:.7}
+.v2g-act-drow i{font-style:normal;font-weight:700;color:var(--ink)}
+/* What landed, for the rows with no decision in them. */
+.v2g-act-got{margin-top:5px;font-size:12px;color:var(--t2)}
+/* Below the gate the number is the whole reason for the question, so it is
+   a chip in the warning colour rather than four grey characters. */
+.v2g-act.is-pending .v2g-act-conf.is-low{padding:3px 6px;background:rgba(192,68,58,.12);color:#B23A2E;font-size:9.5px}
+/* Once it is decided the number is history, not a warning. */
+.v2g-act:not(.is-pending) .v2g-act-conf.is-low{color:var(--t3)}
+.v2g-act-path{margin-top:5px;font-family:var(--body);font-size:13px;line-height:1.4}
+/* Where it went, what it is, what was decided — the middle one is the one
+   you scan for. */
+.v2g-act-where{color:var(--t3)}
+.v2g-act-what{font-weight:700;color:var(--ink)}
+.v2g-act-how{color:var(--t2)}
+.v2g-act-sep,.v2g-ap-sep{padding:0 5px;color:var(--midtone);font-weight:400}
+/* Waiting on you: the bar and the ground both go yellow, and they stay
+   that way until one of the two buttons is pressed. */
+.v2g-msg.is-kai.v2g-act.is-pending{border-left-color:var(--accent);background:#FEFFE8}
+.v2g-act.is-pending .v2g-act-lead{color:var(--ink)}
+.v2g-act.is-pending .v2g-act-what{color:var(--ink)}
+.v2g-msg.is-kai.v2g-act.is-dismissed{border-left-color:var(--stroke);background:none;opacity:.6}
+.v2g-act.is-dismissed .v2g-act-path{text-decoration:line-through;color:var(--t3)}
+.v2g-act.is-dismissed .v2g-act-what{font-weight:400;color:var(--t3)}
+/* Wraps rather than squeezing: three buttons on a narrow panel would
+   otherwise shrink their labels to nothing. */
+.v2g-act-btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.v2g-act-y,.v2g-act-n{padding:6px 14px;border:1px solid var(--ink);background:var(--ink);color:var(--white);
+  cursor:pointer;font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.v2g-act-n{background:none;color:var(--ink);border-color:var(--midtone)}
+.v2g-act-n:hover{border-color:var(--ink)}
+.v2g-act-why{margin-top:9px;padding:0;border:0;background:none;color:var(--t3);cursor:pointer;
+  font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  text-decoration:underline;text-underline-offset:2px}
+.v2g-act-why:hover{color:var(--ink)}
+.v2g-act-det{display:none;margin-top:7px;padding-top:7px;border-top:1px solid var(--stroke)}
+/* What was said, first: the words are the evidence, and they are the thing
+   a person can actually judge. */
+.v2g-act-said{display:block;font-family:var(--body);font-size:13px;font-style:italic;color:var(--t2);line-height:1.4}
+.v2g-act-op{display:block;margin-top:6px;font-family:var(--mono);font-size:9.5px;line-height:1.55;
+  color:var(--t3);word-break:break-word}
+.v2g-act.is-why .v2g-act-det{display:block}
+/* Recorded, not applied: a label and the line, at the weight of an aside.
+   These are the cases with no action attached, and dressing them like one
+   would claim something happened. */
+.v2g-msg.is-kai.v2g-note2{display:flex;gap:10px;align-items:baseline;padding:6px 0;white-space:normal}
+.v2g-note2-t{flex:none;min-width:96px;font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--t3);padding-top:1px}
+/* Two of these carry a consequence — one wants a measure, one may be a
+   second copy of work already scoped — so they are coloured; the rest are
+   filing, and stay grey. */
+.v2g-note2.is-warn .v2g-note2-t{color:#B23A2E}
+.v2g-note2.is-dupe .v2g-note2-t{color:#9E6B2F}
+.v2g-note2-b{min-width:0;font-family:var(--body);font-size:13px;color:var(--t2);line-height:1.4}
+/* No label, no gutter. */
+.v2g-msg.is-kai.v2g-note2.is-bare{padding:4px 0}
+/* The subject of the line, in the body's own colour — enough to scan a
+   column of notes for the thing they are about. */
+.v2g-note2-b b{font-weight:700;color:var(--ink)}
+/* The run, closing out: the only row that reports on the whole clip. */
+.v2g-msg.is-kai.v2g-sum{align-self:stretch;width:100%;max-width:100%;padding:11px 13px;background:var(--sunken);
+  font-size:13px;color:var(--ink);white-space:normal}
+.v2g-sum-t{display:block;margin-bottom:3px;font-family:var(--mono);font-size:9px;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--t2)}
+/* A still: a thumbnail the size of a mark, with the line beside it. */
+.v2g-msg.is-kai.v2g-shot{display:flex;align-items:center;gap:10px;padding:5px 0}
+.v2g-shot-img{flex:none;width:44px;height:44px;border:1px solid var(--stroke)}
+.v2g-shot-t{min-width:0;font-family:var(--body);font-size:13px;color:var(--ink)}
+.v2g-shot-t em{display:block;font-style:normal;font-family:var(--mono);font-size:9px;font-weight:700;
+  letter-spacing:.08em;color:var(--t3);margin-top:2px}
+.v2g-msg-q{display:block;margin-top:6px;padding-left:9px;border-left:1px solid var(--stroke);
+  color:var(--t3);font-style:italic}
+/* Kai thinking: three squares, not a spinner — the panel has one spinner
+   already and it means a run is happening. */
+/* ── Kai working, and the record of it afterwards ───────────────────────
+   Kai's side of the thread, so it is left-aligned and unbubbled like
+   everything else Kai says — but quieter than a message, because it is not
+   one. While it runs the label advances and the clock ticks; when it stops
+   it keeps its place as a line you can open. Squares rather than circles:
+   this panel is square everywhere else. */
+.v2g-wk{align-self:stretch;width:100%;max-width:100%;padding:2px 0}
+.v2g-wk-row{display:flex;align-items:center;gap:9px;width:100%;padding:5px 0;
+  background:none;border:0;cursor:pointer;text-align:left;font-family:var(--body)}
+.v2g-wk-dots{flex:none;display:grid;grid-template-columns:repeat(2,4px);gap:3px}
+.v2g-wk-dots i{width:4px;height:4px;background:var(--ink);opacity:.25;
+  animation:v2gWk 1.1s steps(1,end) infinite}
+.v2g-wk-dots i:nth-child(2){animation-delay:.14s}
+.v2g-wk-dots i:nth-child(3){animation-delay:.42s}
+.v2g-wk-dots i:nth-child(4){animation-delay:.28s}
+@keyframes v2gWk{0%,40%{opacity:1}41%,100%{opacity:.22}}
+/* Finished: the cluster stops and holds, so a still row never reads as a
+   stalled one. */
+.v2g-wk.is-done .v2g-wk-dots i{animation:none;opacity:.32}
+.v2g-wk-t{flex:1;min-width:0;font-size:13px;color:var(--t2);overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+.v2g-wk-row:hover .v2g-wk-t{color:var(--ink)}
+/* The clock in mono, like every other number in this product. */
+.v2g-wk-s{flex:none;font-family:var(--mono);font-size:9.5px;font-weight:700;
+  letter-spacing:.06em;color:var(--t3);font-variant-numeric:tabular-nums}
+.v2g-wk-c{flex:none;width:11px;height:11px;fill:none;stroke:var(--t3);stroke-width:1.8;
+  stroke-linecap:round;stroke-linejoin:round;transition:transform .12s}
+.v2g-wk.is-open .v2g-wk-c{transform:rotate(90deg)}
+/* The steps themselves, indented to the label and ruled back to the dots,
+   so the list reads as belonging to the row that opened it. */
+.v2g-wk-steps{display:block;margin:1px 0 6px 5px;padding-left:12px;
+  border-left:1px solid var(--stroke)}
+.v2g-wk-step{display:block;padding:2px 0;font-size:12px;color:var(--t3)}
+.v2g-wk-step.is-done{color:var(--t2)}
+.v2g-wk-step.is-now{color:var(--ink);font-weight:700}
+.v2g-typing{align-self:flex-start;display:inline-flex;gap:4px;padding:6px 0}
+.v2g-typing i{width:5px;height:5px;background:var(--midtone);animation:v2gType 1s steps(1,end) infinite}
+.v2g-typing i:nth-child(2){animation-delay:.18s}
+.v2g-typing i:nth-child(3){animation-delay:.36s}
+@keyframes v2gType{0%,49%{opacity:1}50%,100%{opacity:.25}}
+.v2g-composer{flex:none;border-top:1px solid var(--stroke);padding:10px 18px 14px;background:var(--white)}
+.v2g-ci{width:100%;box-sizing:border-box;min-height:62px;resize:vertical;padding:9px 10px;
+  border:1px solid var(--stroke);background:var(--app-bg);color:var(--ink);
+  font-family:var(--body);font-size:13px;line-height:1.45}
+.v2g-ci:focus{outline:none;border-color:var(--ink)}
+.v2g-crow{display:flex;align-items:center;gap:8px;margin-top:8px}
+.v2g-cbtn{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid var(--stroke);
+  background:var(--white);color:var(--ink);cursor:pointer;
+  font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.v2g-cbtn:hover{border-color:var(--ink)}
+.v2g-cbtn svg{width:13px;height:13px;stroke:currentColor;stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+/* Listening is a state of the whole composer, not a label on a button:
+   what you say is going to land in the box, so the box is what changes. */
+.v2g-cbtn.is-live{background:var(--error,#C0443A);border-color:var(--error,#C0443A);color:#fff}
+.v2g-cbtn.is-live svg{display:none}
+.v2g-recdot2{width:7px;height:7px;background:#fff;animation:kaiBlink2 .9s steps(1,end) infinite}
+@keyframes kaiBlink2{0%,49%{opacity:1}50%,100%{opacity:.2}}
+.v2g-send{margin-left:auto;padding:7px 14px;border:1px solid var(--ink);background:var(--ink);color:var(--white);
+  cursor:pointer;font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.v2g-send[disabled]{opacity:.35;cursor:default}
+.v2g-chint{margin-top:7px;font-family:var(--body);font-size:10px;color:var(--t3);line-height:1.35}
+.v2g-wb{border:1px solid var(--ink);background:var(--ink);color:var(--white)}
+/* Its own section in the right panel's scroll, so it sits flush with the
+   fields above and below rather than floating inside them. */
+.po-section-wb{padding:0}
+/* ── Video view header ──────────────────────────────────────────────
+   The file name sits on the close button's line rather than below it, so
+   the panel opens by saying which clip this is. Padded clear of the X and
+   truncated rather than wrapped: a long filename wrapping to three lines
+   pushed the audio it sits above off the first screen. */
+/* Sticky: the file name and the close button are the two things you want
+   reachable wherever you are in the panel, and the panel now scrolls past
+   several sections. Opaque ground so the content passes behind it. */
+/* z-index above the audio playhead (6) and the selection overlay. Sticky at
+   5, the line drawn on the waveform painted straight over the file name as
+   soon as the panel scrolled — z-index only competes within a stacking
+   context, and both sit in the panel's. */
+.po-vid-hd{position:sticky;top:0;z-index:20;display:flex;align-items:center;min-height:52px;padding:12px 22px;
+  background:var(--white)}
+/* No filename bar in the gallery. The gallery's own header already names
+   what you are looking at, so this was a second title — in a black bar,
+   against a pane that is otherwise white. Hidden here rather than at render
+   time: which pane is "current" is read from flags that disagree while both
+   are open, and the stylesheet knows for certain. */
+.pm-photo-panes .po-vid-hd{display:none}
+/* …but the tray shares this container, and it needs its title: it is a
+   panel beside the editor with no header of its own. */
+#poModal.is-tray .po-vid-hd{display:flex}
+#poModal.is-video .po-close{position:absolute}
+.po-vid-title{flex:1;min-width:0;font-family:var(--display);font-size:15px;font-weight:700;
+  color:var(--ink);letter-spacing:-.005em;padding-right:12px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Room for the two icon controls at the right of the title bar. */
+#poModal.is-tray .po-vid-hd{padding-right:78px}
+/* Bare glyph in this view. The ring reads as a button worth aiming at when
+   it floats over a photo; against a panel header it was a third object
+   competing with the title beside it. */
+/* ══ "What should Kai do with this video?" ═════════════════════════
+   Three outcomes, stated as what happens rather than as methods. Every
+   path adds the video, so the labels don't say so — the difference is at
+   the end of each line, where it is read last. */
+/* The choice, inside the upload modal. Same cards, no scrim of their own. */
+.vid-intent{display:none;margin-top:18px;padding-top:16px;border-top:1px solid var(--stroke)}
+.vid-intent.on{display:block}
+.vidi-q{margin-bottom:12px;font-family:var(--display);font-size:15px;font-weight:700;color:var(--ink)}
+.vid-intent .v2gi-opts{padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.vid-intent .v2gi-opts.is-two{grid-template-columns:repeat(2,1fr)}
+.vid-intent .v2gi-opts.is-one{grid-template-columns:minmax(0,260px)}
+/* Once the choice is up, Cancel is the only footer control left. */
+.vid-foot.is-done .vid-hint{display:none}
+.v2gi-scrim{position:fixed;inset:0;z-index:9000;display:none;align-items:center;justify-content:center;
+  background:rgba(20,18,15,.5)}
+.v2gi-scrim.on{display:flex}
+/* Sized to the longest line rather than to a round number: the widest copy
+   is "Store it. Kai won't read it." at ~139px, plus even 16px padding each
+   side, times three, plus the gaps and the card's own inset. Any wider and
+   the two shorter cards carry a pocket of empty space the first one
+   doesn't. */
+.v2gi-card{width:min(600px,94vw);background:var(--white);border:1px solid var(--ink);
+  box-shadow:0 24px 60px rgba(0,0,0,.3)}
+.v2gi-hd{display:flex;align-items:flex-start;gap:12px;padding:20px 22px 14px}
+.v2gi-t{flex:1;font-family:var(--display);font-size:18px;font-weight:700;color:var(--ink);line-height:1.3}
+.v2gi-x{width:26px;height:26px;flex:none;padding:0;background:none;border:0;color:var(--t3);cursor:pointer}
+.v2gi-x svg{width:14px;height:14px}
+.v2gi-x:hover{color:var(--ink)}
+/* Three across, not stacked. Side by side they are read as a choice between
+   peers; stacked, the eye takes the first and stops. */
+.v2gi-opts{padding:0 22px 22px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+/* Nothing preselected — picking one commits the next ten minutes, so the
+   screen shouldn't lean. */
+.v2gi-opt{position:relative;display:flex;flex-direction:column;align-items:flex-start;text-align:left;
+  padding:16px;background:none;border:1px solid var(--stroke);cursor:pointer}
+.v2gi-opt:hover{border-color:var(--ink);background:var(--sunken)}
+.v2gi-ico{display:flex;align-items:center;justify-content:center;width:38px;height:38px;margin-bottom:12px;
+  color:var(--ink);background:var(--sunken);border:1px solid var(--stroke)}
+.v2gi-opt:hover .v2gi-ico{background:var(--ink);border-color:var(--ink);color:var(--white)}
+.v2gi-ico svg{width:19px;height:19px}
+.v2gi-opt-n{display:block;font-family:var(--display);font-size:14px;font-weight:700;color:var(--ink)}
+.v2gi-opt-s{display:block;margin-top:4px;font-family:var(--body);font-size:12px;color:var(--t2);line-height:1.4}
+/* Speed is the reason to pick the middle one, so it says so rather than
+   being implied by position. */
+.v2gi-tag{position:absolute;top:-1px;right:-1px;padding:3px 7px;background:var(--accent);color:var(--ink);
+  font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
+/* Two options get two columns, not three with a hole in it. */
+.v2gi-opts.is-two{grid-template-columns:repeat(2,1fr)}
+/* Nowhere to file it yet, so Run is the only answer — one card, kept to a
+   readable width rather than stretched across the modal. */
+.v2gi-opts.is-one{grid-template-columns:minmax(0,260px)}
+@media (max-width:640px){ .v2gi-opts{grid-template-columns:1fr} }
+
+/* ══ Video tray ════════════════════════════════════════════════════
+   A panel over the right two-thirds rather than a full-bleed takeover. The
+   video is one thing among several here — audio, stills, details — and a
+   whole-screen layout gave the footage two thirds of the pixels while the
+   things you act on shared a 400px column. One scrolling column instead,
+   with the frame pinned under the title so it stays available while you
+   read past it. The photo lightbox keeps the full-bleed shell. */
+/* No scrim wash. The point of a tray rather than a takeover is watching the
+   scope fill in behind it as Kai works — dimming the thing you came to
+   watch would have defeated it. Clicking out still closes. */
+#poModal.is-tray .po-scrim{background:none}
+/* poPop scales up from the middle of the screen, which for a right-anchored
+   panel read as appearing in the centre and then jumping to the edge. */
+#poModal.is-tray .po-card{animation:poSlideIn .22s cubic-bezier(.22,.61,.36,1)}
+@keyframes poSlideIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
+/* Returning from full size: the panel collapses from the left edge in to
+   its own width. No `to` frame, so it lands on whatever width the viewport
+   gives it rather than a hardcoded one. */
+#poModal.is-tray.is-shrink .po-card{animation:poShrink .28s cubic-bezier(.22,.61,.36,1)}
+@keyframes poShrink{from{width:100vw;max-width:100vw}}
+#poModal.is-tray .po-card{left:auto;right:0;width:34vw;max-width:34vw;min-width:400px;
+  /* Rules along the top and the side. The panel butts straight up against
+     the app's nav bar, and with both being dark the edge between them was
+     invisible. Same hairline the full-size module uses — var(--stroke) is a
+     light tan meant for rules on the light page, and against this dark
+     ground it read as a white line drawn on top rather than as an edge. */
+  border-left:1px solid var(--stroke);border-top:1px solid var(--stroke);
+  box-shadow:-18px 0 40px rgba(0,0,0,.28)}
+#poModal.is-tray .po-left{display:none}
+#poModal.is-tray .po-right{width:100%;border-left:0}
+/* Beats the three-column rules that still match: .po-right's fixed 400px and
+   the has-stills 330px narrowing, both written for the old layout. */
+#poModal.is-tray.has-stills .po-right,
+#poModal.is-tray .po-right{width:100%;border-left:0}
+/* The tray is a column with one scrolling region in it: the thread. The
+   video is pinned at the top, the composer at the bottom, and everything
+   between them belongs to the conversation. */
+#poModal.is-tray .po-detail{padding-bottom:0;display:flex;flex-direction:column;overflow:hidden}
+#poModal.is-tray .po-detail > .po-vid-hd{flex:none}
+/* The clip can be compressed; the conversation cannot. Pinned at flex:none
+   it held its full height on a 460px window and left the thread one line,
+   which is the state where the panel stops being usable at all. */
+#poModal.is-tray .po-detail > .po-tray-video{flex:0 1 auto;min-height:0;overflow:hidden}
+#poModal.is-tray .v2g-chat{flex:1;min-height:0}
+/* ── The tray on a short window ─────────────────────────────────────────
+   .po-right is flex:0 0 auto from the three-column layout, where its height
+   came from the row it sat in. In the tray it is the column itself, so not
+   growing meant it was sized by its contents: on a 508px-tall window the
+   card was 508 and the column 228, with 280px of empty card under the
+   composer and the thread — the only part meant to flex — squeezed to a
+   single line. .po-detail's min-height:auto then stopped it shrinking past
+   its contents, which is the other half of the same failure. */
+#poModal.is-tray .po-right{flex:1 1 auto;min-height:0}
+#poModal.is-tray .po-detail{min-height:0}
+/* The clip is reference while you talk, so it yields first: at full height
+   it keeps its 16:9, and on a short window it gives up what the thread
+   needs rather than the thread disappearing under it. */
+#poModal.is-tray .po-tray-video{max-height:34vh}
+#poModal.is-tray .po-tray-video video,
+#poModal.is-tray .po-tray-video .po-hero-video{max-height:34vh;object-fit:cover}
+/* The composer holds a floor, not a fixed height: three lines of room on a
+   tall window, one and a half on a short one. It was 128px at every size,
+   which on a 500px window was a quarter of the panel spent on an empty box. */
+.v2g-composer{flex:none}
+@media (max-height:760px){
+  .v2g-ci{min-height:46px}
+  .v2g-composer{padding:8px 18px 10px}
+}
+@media (max-height:620px){
+  .v2g-ci{min-height:36px;font-size:13px}
+  .v2g-composer{padding:6px 14px 8px}
+  .v2g-crow{margin-top:6px}
+  #poModal.is-tray .po-tray-video{max-height:26vh}
+  #poModal.is-tray .po-tray-video video,
+  #poModal.is-tray .po-tray-video .po-hero-video{max-height:26vh}
+}
+/* Full size is the same panel with more room, so the conversation is laid
+   out the same way: one scrolling thread between a pinned clip and a pinned
+   composer. Without these .po-detail was an ordinary scrolling block and
+   .v2g-chat had nothing telling it to fill, so the thread came out at zero
+   height and the panel looked empty. */
+.pm-photo-panes.is-vid .po-detail{display:flex;flex-direction:column;overflow:hidden;min-height:0;padding-bottom:0}
+.pm-photo-panes.is-vid .po-detail > .po-vid-hd{flex:none}
+.pm-photo-panes.is-vid .po-detail > .po-tray-video{flex:0 1 auto;min-height:0;overflow:hidden}
+.pm-photo-panes.is-vid .v2g-chat{flex:1;min-height:0}
+.pm-photo-panes.is-vid .v2g-thread{min-height:84px}
+/* Below 960 the gallery stacks. That rule was written for .po-card and only
+   half-reached this container: .po-right picked up height:45% while the panes
+   stayed a row, so the clip was crushed to a sliver and the composer sat on
+   top of the thread. Stacked properly it is the right shape anyway — clip
+   above, conversation below — so it is made explicit here. */
+@media (max-width:960px){
+  .pm-photo-panes.is-vid{flex-direction:column}
+  /* An explicit basis, not auto: stacked, the video stage has no intrinsic
+     height to be sized by, so flex:auto collapsed the clip to nothing. It
+     can still shrink below that basis, because the conversation's floor —
+     a readable thread plus the composer — has to come out of the clip's
+     share rather than off the bottom of the panel. */
+  .pm-photo-panes.is-vid .po-left{flex:0 1 42%;min-height:88px;width:auto}
+  .pm-photo-panes.is-vid .po-right{width:auto;height:auto;flex:1 1 auto;min-height:232px;
+    border-left:0;border-top:1px solid var(--stroke)}
+}
+/* A floor under the conversation. Below this the clip is a strip you scrub
+   rather than something you watch, which is the right trade: the panel is
+   for talking, and a thread you cannot read makes the whole thing pointless. */
+#poModal.is-tray .v2g-thread{min-height:84px}
+@media (max-height:520px){
+  .v2g-ci{min-height:30px}
+  .v2g-crow{margin-top:5px}
+  .v2g-cbtn,.v2g-send{padding:5px 9px}
+  #poModal.is-tray .po-tray-video{max-height:18vh}
+  #poModal.is-tray .po-tray-video video,
+  #poModal.is-tray .po-tray-video .po-hero-video{max-height:18vh}
+}
+#poModal.is-tray .po-footer{position:static;border-top:1px solid var(--stroke)}
+@media (max-width:1100px){ #poModal.is-tray .po-card{width:52vw;max-width:52vw} }
+@media (max-width:820px){ #poModal.is-tray .po-card{width:100vw;max-width:100vw;min-width:0} }
+
+/* The frame, pinned under the title. */
+.po-tray-video{position:sticky;top:52px;z-index:9;background:#0f0f0f}
+/* The camera alone. With a word beside it, it read as a third control in a
+   panel that already has two; as an icon on the frame it reads as what it
+   is — take this picture. */
+.po-grab{position:absolute;right:12px;bottom:56px;z-index:12;display:inline-flex;align-items:center;justify-content:center;
+  width:32px;height:32px;padding:0;border:1px solid rgba(255,255,255,.4);background:rgba(26,26,26,.72);color:#fff;cursor:pointer}
+.po-grab:hover{border-color:#fff;background:rgba(26,26,26,.9)}
+.po-grab svg{width:14px;height:14px}
+.po-tray-video .po-hero{height:min(42vh,380px);flex:none}
+
+/* Sections that open and close. Everything but the stills starts shut: the
+   stills are what a run produced and the reason for opening this at all. */
+.po-acc{border-bottom:1px solid var(--stroke)}
+.po-acc-hd{display:flex;align-items:center;gap:10px;width:100%;padding:14px 22px;background:none;border:0;
+  cursor:pointer;text-align:left;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--ink)}
+/* Section labels in tan, not white. Everything in this panel was white —
+   the file name, the three headings and the task names under them — so the
+   headings and the content they contain carried identical weight and the
+   list read as one block. Dropping the labels a step back lets the data sit
+   forward. */
+.pm-photo-panes .po-acc-hd{color:rgba(221,214,200,.78)}
+.pm-photo-panes .po-acc{border-bottom-color:rgba(255,255,255,.12)}
+.po-acc-hd .po-acc-caret{width:11px;height:11px;flex:none;transition:transform .14s}
+.po-acc.is-open .po-acc-caret{transform:rotate(90deg)}
+.po-acc-hd .po-acc-n{font-weight:700;color:var(--t3);letter-spacing:.08em}
+.po-acc-hd .po-acc-sp{flex:1}
+.po-acc-body{display:none;padding:0 22px 18px}
+.po-acc.is-open .po-acc-body{display:block}
+/* The audio block sits last inside its section, so its own bottom edge
+   landed a hairline above the section's — two rules a few pixels apart
+   under the Record button. The section's border closes it. */
+.po-acc-body .v2g-wb{border-left:0;border-right:0;border-bottom:0}
+
+/* Footer: Delete on the left, Run on the right, pinned. */
+.po-foot-sp{flex:1}
+/* Written with .pm-photo-panes because the panel's generic .po-btn rule
+   below carries the same specificity and comes later in the file — without
+   it, Run Kai inherited the transparent outline meant for Delete. */
+.po-btn.po-run,
+.pm-photo-panes .po-btn.po-run{background:var(--accent);border-color:var(--accent);color:var(--ink);font-weight:700}
+.po-btn.po-run:hover,
+.pm-photo-panes .po-btn.po-run:hover{background:var(--ink);border-color:var(--ink);color:var(--white)}
+/* Read already, audio unchanged: available, but not asking to be pressed. */
+/* Held while the take uploads. */
+.po-save-state{margin-right:12px;font-family:var(--mono);font-size:9.5px;font-weight:700;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--t3)}
+.pm-photo-panes .po-save-state{color:rgba(255,255,255,.6)}
+.pm-photo-panes.is-light .po-save-state{color:var(--t3)}
+.po-btn.po-run[disabled]{opacity:.4;cursor:default;pointer-events:none}
+.po-save-state.is-done{color:var(--ink)}
+.pm-photo-panes.is-light .po-save-state.is-done{color:var(--ink)}
+.po-btn.po-run.is-quiet{background:none;border-color:var(--stroke);color:var(--t2);font-weight:700}
+.pm-photo-panes .po-btn.po-run.is-quiet{background:none;border-color:rgba(255,255,255,.28);color:rgba(255,255,255,.72)}
+.po-btn.po-run.is-quiet:hover{background:var(--ink);border-color:var(--ink);color:var(--white)}
+.po-run-state{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:10px;
+  font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--t2)}
+.po-run-state .v2g-spin{width:16px;height:16px}
+
+/* Stills run across the tray now, not down a 172px column. */
+/* The strip was built as a fixed-width column that fills its pane's height;
+   here it is a block that grows with its contents, so the flex sizing and
+   the clipping both have to come off or the thumbs render at zero height. */
+#poModal.is-tray .po-strip-wrap{display:block;width:auto;background:none;border-left:0;padding:0;overflow:visible}
+#poModal.is-tray .po-strip-group{display:block;flex:none;min-height:0;overflow:visible;margin-bottom:16px}
+#poModal.is-tray .po-strip-group + .po-strip-group{border-top:0;padding-top:0}
+#poModal.is-tray .po-strip{display:flex;flex-direction:row;flex-wrap:wrap;gap:8px;overflow:visible;padding:0}
+#poModal.is-tray .po-thumb{width:calc(33.333% - 6px);flex:0 0 auto}
+#poModal.is-tray .po-tray-video .po-hero{height:min(30vh,260px)}
+
+/* Above the sticky header. The header gained a z-index and an opaque ground
+   so content passes behind it, and it was passing in front of the X. */
+/* Same treatment as the close glyph beside it. */
+/* Grey, and quiet — it reports, it is not a control. */
+.po-vid-prog{position:absolute;top:0;right:82px;height:52px;display:inline-flex;align-items:center;
+  font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--t3);pointer-events:none;z-index:21}
+.pm-photo-panes .po-vid-prog{color:rgba(255,255,255,.55)}
+.po-vid-expand{position:absolute;top:12px;right:48px;width:28px;height:28px;padding:0;display:inline-flex;
+  align-items:center;justify-content:center;background:none;border:0;color:rgba(255,255,255,.6);cursor:pointer;z-index:21}
+.po-vid-expand:hover{color:#fff}
+.po-vid-expand svg{width:15px;height:15px}
+#poModal.is-video .po-close{top:12px;right:16px;width:28px;height:28px;border:0;border-radius:0;
+  background:none;color:rgba(255,255,255,.6);z-index:21}
+#poModal.is-video .po-close:hover{background:none;color:#fff}
+/* Section labels in this panel, matching the audio block's — one treatment
+   for every heading that isn't the file name, so the title is the only
+   thing wearing title weight. */
+.po-sub-title{display:block;font-family:var(--mono);font-size:10px;font-weight:700;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--ink);margin-bottom:12px}
+.po-section-wb .v2g-wb{border-left:0;border-right:0}
+/* Stacked, not inline: at 400px a label and a hint on one row wrapped into
+   each other and the hint lost its own line. */
+.v2g-wb-hd{display:block;padding:12px 18px 10px;border-bottom:1px solid #3A352D}
+.v2g-wb-t{display:block;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#fff}
+.v2g-wb-hint{display:block;margin-top:5px;font-family:var(--body);font-size:10px;font-weight:400;letter-spacing:0;text-transform:none;color:#B8B2A6;line-height:1.4}
+.v2g-wb .v2g-aud{padding:14px 18px 4px}
+.v2g-wb-ft{display:flex;align-items:center;gap:8px;padding:10px 18px 14px}
+.v2g-wb-new{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  height:28px;padding:0 12px;background:none;border:1px solid #5A544A;color:#D6D0C4;cursor:pointer}
+.v2g-wb-new:hover{border-color:var(--white);color:var(--white)}
+.v2g-wb-run{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  height:28px;padding:0 14px;background:var(--accent);border:1px solid var(--accent);color:var(--ink);cursor:pointer}
+.v2g-wb-run:hover{background:var(--white);border-color:var(--white)}
+.v2g-wb-state{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:9.5px;
+  font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#B8B2A6}
+.v2g-wb-state .v2g-spin{width:16px;height:16px}
+.v2g-takeblk{margin-bottom:10px}
+
+/* ══ Run, on the group header ══════════════════════════════════════
+   Sits left of the group total. Primary while the group is unread, and a
+   quiet outline once it has been read — at that point it is the retry
+   path, not the main event, but it never leaves. */
+/* In the media section header, with Add and Gallery — the footage it reads
+   is directly below it. On the group header it was the loudest control on
+   the page and the furthest thing from what it acts on. */
+.pgd-sec-hd-r .v2g-hrun-btn{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 13px;
+  font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  background:var(--ink);color:var(--white);border:1px solid var(--ink);cursor:pointer;margin-right:8px}
+.pgd-sec-hd-r .v2g-hrun-btn svg{width:13px;height:13px}
+.pgd-sec-hd-r .v2g-hrun-btn:hover{background:var(--accent);border-color:var(--accent);color:var(--ink)}
+.pgd-sec-hd-r .v2g-hrun-btn.ghost{background:none;color:var(--t2);border-color:var(--stroke,#D8D2C4)}
+.pgd-sec-hd-r .v2g-hrun-btn.ghost:hover{background:var(--ink);border-color:var(--ink);color:var(--white)}
+.pgd-sec-hd-r .v2g-hrun{display:inline-flex;align-items:center;gap:8px;margin-right:8px}
+.pgd-sec-hd-r .v2g-hrun-t{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--t2)}
+.pgd-sec-hd-r .v2g-hrun .v2g-spin{width:17px;height:17px}
+
+/* ══ Walkthrough tile in the reel ══════════════════════════════════
+   The footage sits in the strip with the stills rather than in a module
+   above it. Same tile box as a photo — it is one more piece of media, and
+   sizing it differently would have claimed otherwise. */
+.pgd-vid{position:relative}
+.pgd-vid-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:34px;height:34px;
+  display:inline-flex;align-items:center;justify-content:center;background:rgba(0,0,0,.46);
+  border:1.4px solid rgba(255,255,255,.8);color:#fff;pointer-events:none}
+.pgd-vid-play svg{width:13px;height:13px;fill:currentColor;margin-left:2px}
+.pgd-vid:hover .pgd-vid-play{background:var(--accent);border-color:var(--accent);color:var(--ink)}
+.pgd-vid-len{position:absolute;right:5px;bottom:5px;font-family:var(--mono);font-size:9px;font-weight:700;
+  letter-spacing:.04em;color:#fff;background:rgba(0,0,0,.62);padding:2px 5px;pointer-events:none}
+/* Whether this group's audio is recorded. The one piece of state the module
+   used to hold that someone still needs before they run. */
+.pgd-vid-aud{position:absolute;left:5px;bottom:5px;font-family:var(--mono);font-size:8.5px;font-weight:700;
+  letter-spacing:.06em;text-transform:uppercase;padding:2px 5px;pointer-events:none}
+.pgd-vid-aud.is-todo{background:var(--accent);color:var(--ink)}
+.pgd-vid-aud.is-ready{background:rgba(255,255,255,.92);color:var(--ink)}
+.pgd-vid-aud.is-running{background:var(--ink);color:var(--accent)}
+
+/* Video tile. Sized by the same grid track as the photos around it, so a
+   group's footage sits with its stills rather than in a strip of its own. */
+.pm-tile-video{display:flex;flex-direction:column;gap:6px}
+.pm-vid-frame{position:relative;width:100%;aspect-ratio:4/3;background:#101010;border:1px solid rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:border-color .12s}
+.pm-vid-frame:hover{border-color:rgba(255,255,255,.5)}
+.pm-vid-frame:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* Fullsize video hero. Same box as the photo hero — the modal is the same
+   shell — with the frame standing in for an image it can't show yet. */
+.po-hero-video{position:relative;display:flex;align-items:center;justify-content:center}
+/* Absolute, or the flex centring that positions the play button pulls the
+   walk tag into the middle of the frame on top of it. */
+.po-vid-walk{position:absolute;left:14px;top:14px;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:rgba(26,26,26,.7);border:1px solid rgba(255,255,255,.35);padding:3px 8px}
+/* Ink on the poster rather than white on black — the frame behind it is a
+   real photo now, and a translucent white button disappeared into a light
+   one. Same treatment the tile in the grid uses, scaled up. */
+.po-vid-play{width:78px;height:78px;display:inline-flex;align-items:center;justify-content:center;background:rgba(26,26,26,.72);border:1px solid rgba(255,255,255,.7);cursor:pointer;transition:background .12s}
+.po-vid-play:hover{background:rgba(26,26,26,.88)}
+.po-vid-play svg{width:32px;height:32px;fill:#fff}
+.po-hero-video .po-vid-len{position:absolute;right:14px;bottom:14px;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.04em;color:#fff;background:rgba(0,0,0,.6);padding:3px 8px}
+/* A row you can act on, so it behaves like one: full width, hover state,
+   and the name gives way rather than wrapping the count onto a second line. */
+.po-vid-task{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;
+  padding:9px 0;border:0;border-bottom:1px solid var(--stroke);background:none;cursor:pointer;text-align:left}
+.po-vid-task:last-child{border-bottom:0}
+.po-vid-task:hover .po-vid-task-n{text-decoration:underline}
+/* The group row reports, it doesn't navigate — there is no chapter to seek. */
+.po-vid-task.is-static{cursor:default}
+/* One row per thing this video did. Reason under the name, the swap under
+   that, the decision on the right once one has been made. */
+.po-built{align-items:flex-start}
+.po-built-reason{display:block;margin-top:2px;font-family:var(--mono);font-size:9.5px;font-weight:700;
+  letter-spacing:.07em;text-transform:uppercase;color:var(--t3)}
+.po-built-swap{display:block;margin-top:4px;font-family:var(--body);font-size:12px;line-height:1.4}
+.po-built-swap s{color:var(--t3);margin-right:6px}
+.po-built-of{color:var(--t3)}
+.pm-photo-panes .po-built-of{color:rgba(255,255,255,.55)}
+.po-built-swap i{font-style:normal;font-weight:700;color:var(--ink)}
+.pm-photo-panes .po-built-swap i{color:#fff}
+/* What the person decided. Muted — it is the settled half of the row. */
+.po-built-out{flex:none;margin-left:12px;font-family:var(--mono);font-size:9px;font-weight:700;
+  letter-spacing:.07em;text-transform:uppercase;color:var(--t3);border:1px solid var(--stroke);padding:2px 6px}
+.pm-photo-panes .po-built-out{border-color:rgba(255,255,255,.22);color:rgba(255,255,255,.6)}
+.po-vid-task.is-static:hover .po-vid-task-n{text-decoration:none}
+.po-vid-task-l{min-width:0;display:flex;flex-direction:column;gap:2px}
+.po-vid-task-n{display:block;font-family:var(--body);font-size:13px;font-weight:700;color:var(--ink);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.po-vid-task-code{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.07em;color:var(--t3)}
+.po-vid-task-c{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--t3);flex-shrink:0}
+.pm-vid-play{width:34px;height:34px;flex:none;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.5)}
+.pm-vid-play svg{width:15px;height:15px;display:block;fill:#fff}
+/* The hover panel is the photos' own .pgd-photo-meta, reused rather than
+   rebuilt, so the two kinds of tile reveal their provenance identically. */
+.pm-vid-frame:hover .pm-vid-meta,.pm-vid-frame:focus-visible .pm-vid-meta{opacity:1;transform:none}
+/* Names the group, on ink, exactly like the room tags on the photos beside
+   it — the tile is already unmistakably a video from its play button and
+   black frame, so spending the tag on the word "video" said the one thing
+   you could already see and withheld the one you couldn't. */
+.pm-vid-tag{position:absolute;left:5px;top:5px;z-index:1;font-family:var(--mono);font-size:8.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#fff;background:var(--ink);padding:2px 5px;max-width:calc(100% - 10px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* The caption takes the photo date's treatment through .pgd-photo-cap, so
+   the row of dates under a mixed grid stays on one baseline. */
+.pm-tile-video .pgd-photo-cap{margin-top:6px}
+.pm-tile .pgd-photo-fig{flex:none;min-width:0}
+.pm-tile .pgd-photo{width:100%}
+.pm-tile .pgd-photo-date{color:rgba(255,255,255,.62)}
+.pm-tile .pgd-photo-date .pgd-photo-date-walk{color:rgba(255,255,255,.4)}
+/* Selection. Top-right: the tile's own tag (the room or task name) holds the
+   top-left, and the box was landing on top of it. The source glyph sits at the
+   right of the hover overlay's bottom row, so nothing collides here either. */
+/* White with an ink border — it reads as a control against any photo, where a
+   translucent dark box disappeared into a dark image. */
+.pm-check{position:absolute;top:8px;right:8px;z-index:3;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;padding:0;background:#fff;border:1.5px solid var(--ink);color:transparent;cursor:pointer;transition:background .12s,border-color .12s,color .12s,box-shadow .12s,transform .12s}
+.pm-check svg{width:12px;height:12px;stroke:currentColor;stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+/* Hover shows the tick it would set, at low contrast, and lifts the box off
+   the photo with a ring — so the affordance reads on a busy image. */
+.pm-tile:hover .pm-check{color:var(--midtone);box-shadow:0 0 0 3px rgba(255,255,255,.45);transform:scale(1.08)}
+.pm-check:hover{color:var(--ink);box-shadow:0 0 0 4px rgba(255,255,255,.6)}
+.pm-tile.is-sel .pm-check{background:var(--accent);border-color:var(--ink);color:var(--ink)}
+.pm-tile.is-sel:hover .pm-check{color:var(--ink)}
+.pm-tile.is-sel .pgd-photo{outline:2px solid var(--accent);outline-offset:-2px}
+.pm-empty{padding:60px 0;text-align:center;font-family:var(--body);font-size:13px;color:rgba(255,255,255,.5)}
+/* Pinned once anything is picked, so the count survives scrolling. */
+.pm-bar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:14px;padding:14px 24px;background:#1F1F1F;border-top:1px solid rgba(255,255,255,.16)}
+.pm-bar-n{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#fff}
+.pm-bar-sp{flex:1}
+.pm-bar-soon{font-family:var(--body);font-size:12px;color:rgba(255,255,255,.4)}
+.pm-bar-clear{padding:7px 13px;background:none;border:1px solid rgba(255,255,255,.3);color:#fff;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:background .12s,border-color .12s}
+.pm-bar-clear:hover{background:rgba(255,255,255,.1);border-color:#fff}
+
+/* ── Photo mode ──────────────────────────────────────────────────────
+   The takeover's body, swapped. Panes are the lightbox's own — .po-left
+   holds the hero, .po-right the detail — laid out here rather than inside
+   .po-card, which the popup owns. */
+.pm-body.is-photo{display:flex;flex-direction:column;padding:0;overflow:hidden}
+/* Sits beside the name rather than above it, so photo mode costs no extra
+   row and the header keeps its shape when a photo opens. */
+/* Baseline rather than centre: the count is 12px mono against a 20px display
+   title, so centring floated it above the title's baseline. Baseline sits the
+   two on the same line, which is what "bottom aligned" reads as for type. */
+/* Level trail above the title, so scope, group and task are all one click
+   apart without leaving the gallery. */
+.pm-title-stack{display:flex;flex-direction:column;gap:5px;min-width:0}
+.pm-title-line{display:flex;align-items:baseline;gap:12px;min-width:0}
+.pm-crumbs{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0}
+.pm-crumb{background:none;border:0;padding:0;cursor:pointer;
+  font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  color:#8A857C;border-bottom:1px solid transparent}
+.pm-crumb:hover{color:var(--white);border-bottom-color:var(--white)}
+.pm-crumb.is-here{color:var(--white);cursor:default}
+.pm-crumb-sep{color:#5A544A;font-size:10px;line-height:1}
+.pm-title-row{display:flex;align-items:baseline;gap:12px;min-width:0}
+.pm-title-row .pm-title{min-width:0}
+.pm-back{flex-shrink:0;display:inline-flex;align-items:center;gap:7px;padding:5px 10px 5px 7px;background:none;border:1px solid rgba(255,255,255,.22);color:#fff;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:background .12s,border-color .12s}
+.pm-back:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.5)}
+.pm-back svg{width:12px;height:12px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+/* The panes are the lightbox's, and its internals — .po-hero-col, the
+   filmstrip, .po-cap, the hero nav — are laid out against .po-card's box.
+   This gives them that box and then leaves them alone: overriding .po-left
+   and .po-right is what tore the hero apart, since .po-left is a flex ROW
+   holding the hero column beside the strip. */
+/* Even inset. The extra 6px at the bottom was making room for the caption
+   bar that used to sit under the image; with that gone it read as the image
+   stopping short of the panel rather than as a frame around it. */
+.pm-photo-stage{flex:1;display:flex;min-height:0;padding:16px 20px}
+.pm-photo-panes{flex:1;display:flex;min-width:0;overflow:hidden;background:#1A1A1A;color:#fff}
+/* ── The detail pane, inverted ────────────────────────────────────────
+   Scoped to the takeover so the popup keeps its light treatment. The
+   lightbox's own values are all light-ground assumptions — --ink on white,
+   --t3 labels, --stroke rules — so each gets its dark counterpart rather
+   than a filter over the whole pane, which would have muddied the photo
+   thumbnails in the strip too. */
+.pm-photo-panes .po-right{background:#1A1A1A;border-left-color:rgba(255,255,255,.14)}
+.pm-photo-panes .po-section{border-bottom-color:rgba(255,255,255,.12)}
+/* Own rules, not appended to the list below — that list carries a comment
+   explaining why inserting into it splits the selector. */
+.pm-photo-panes .po-vid-title{color:#fff}
+.pm-photo-panes .po-sub-title{color:#fff}
+.pm-photo-panes .po-header-title,
+.pm-photo-panes .po-grid-val,
+.pm-photo-panes .po-tl-who,
+.pm-photo-panes .po-header-totalrow-lbl,
+.pm-photo-panes .po-grid-total-lbl,
+.pm-photo-panes .po-vid-task-n{color:#fff}
+.pm-photo-panes .po-vid-task-code{color:rgba(255,255,255,.5)}
+.pm-photo-panes .po-vid-task{border-bottom-color:rgba(255,255,255,.12)}
+/* Kept clear of the list above. Inserting into the middle of a
+   comma-separated selector list splits it: everything before the insertion
+   point binds to the new declaration instead, which is how the task title
+   and Task total came out highlighted lemon. */
+/* justify-self, not display. As a grid item it stretched to the whole
+   column whatever its display was, so the lemon ran the full width of the
+   value column with the word sitting at one end of it. */
+.po-grid-val.po-grid-ai{justify-self:end;background:var(--accent);color:var(--ink);padding:1px 6px;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.pm-photo-panes .po-grid-val.po-grid-ai{color:var(--ink)}
+.pm-photo-panes .po-header-group,
+.pm-photo-panes .po-tl-action{color:rgba(255,255,255,.72)}
+.pm-photo-panes .po-section-title,
+.pm-photo-panes .po-grid-lbl,
+.pm-photo-panes .po-note-meta,
+/* The video pane's rows join the two lists the takeover already inverts.
+   They were left on --ink, invisible against the dark pane — the task name
+   was rendering and simply couldn't be seen. */
+.pm-photo-panes .po-tl-time,
+.pm-photo-panes .po-vid-task-c{color:rgba(255,255,255,.5)}
+.pm-photo-panes .po-vid-task{border-bottom-color:rgba(255,255,255,.12)}
+.pm-photo-panes .po-header-totalrow-edit{color:#fff}
+/* The note keeps its left rule as the thing that marks it, on a panel one
+   step up from the pane rather than the cream it uses on white. */
+.pm-photo-panes .po-note-box{background:#242424;border-left-color:rgba(255,255,255,.35);color:#fff}
+.pm-photo-panes .po-tl-dot{background:#1A1A1A;border-color:rgba(255,255,255,.45)}
+/* The filmstrip sits in the same pane family, so it follows. */
+.pm-photo-panes .po-strip-wrap{background:#1A1A1A;border-left-color:rgba(255,255,255,.14)}
+.pm-photo-panes .po-strip-title{color:rgba(255,255,255,.72)}
+/* Footer: the actions keep their own colours — approve green, delete red —
+   but the ground and the outline button invert with the pane. */
+.pm-photo-panes .po-footer{background:#141414;border-top-color:rgba(255,255,255,.16)}
+.pm-photo-panes .po-btn{border-color:rgba(255,255,255,.28);color:#fff;background:transparent}
+

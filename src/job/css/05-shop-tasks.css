@@ -1,0 +1,1323 @@
+/* ════════════════════════════════════════════════
+   RIGHT : SHOP MODE
+   ════════════════════════════════════════════════ */
+.shop{max-width:none;margin:0;padding:20px 28px 56px;display:flex;flex-direction:column;gap:18px}
+
+/* Task context header */
+.shop-head{background:var(--white);border:1px solid var(--ink);padding:20px 22px}
+.shop-head-top{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:14px}
+.shop-head-room{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--t3);margin-bottom:4px}
+.shop-head-name{font-family:var(--display);font-size:18px;font-weight:700;color:var(--ink);line-height:1.25;letter-spacing:-.01em}
+.shop-head-opt{font-size:15px;color:var(--t2);margin-top:4px}
+.shop-head-stat{text-align:right;flex-shrink:0;display:flex;flex-direction:column;gap:2px;min-width:100px}
+.shop-head-stat .k{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--t3)}
+.shop-head-stat .v{font-family:var(--display);font-size:15px;font-weight:700;color:var(--ink)}
+.shop-head-stat .vs{font-family:var(--mono);font-size:10px;color:var(--t2)}
+.shop-head-desc{font-size:12px;color:var(--t2);line-height:1.5;padding-top:12px;border-top:1px solid var(--stroke);margin-bottom:14px}
+
+/* Photo strip */
+.shop-photos{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+/* Standalone photo strip wrapper — replaces the old shop-head container so
+   the photos still have breathing room at the top of the shop grid without
+   the redundant task-info card. */
+.shop-photos-only{background:var(--white);border:1px solid var(--stroke);padding:14px 16px;margin-bottom:14px}
+/* ── SHOP-EDIT VARIANT: task-detail editable card at top of Shop ───
+   The sidebar is read-only in this variant; all task-field editing (desc,
+   product, contractor, cost / qty / rate, modifiers) happens in this card
+   which sits above the Shop's photo strip and product tiers. */
+/* Task detail card — quiet container. Removed the amber accent bar and
+   dropped the outer border in favor of a subtle bottom hairline; spacing
+   between sections carries the structure instead of nested boxes. */
+.sec-taskcard{background:var(--white);padding:18px 22px 22px;margin-bottom:14px;display:flex;flex-direction:column;gap:16px;border-bottom:1px solid var(--stroke)}
+.sec-taskcard-hdr{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.sec-taskcard-hdr-l{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.sec-taskcard-eyebrow{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--t3)}
+.sec-taskcard-sep{margin:0 4px;color:var(--midtone)}
+.sec-taskcard-title{font-family:var(--display);font-size:18px;font-weight:700;color:var(--ink);letter-spacing:-.005em;line-height:1.2}
+.sec-taskcard-opt{font-family:var(--body);font-size:13px;color:var(--t2);line-height:1.35}
+.sec-taskcard-hdr-r{flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.sec-taskcard-amt{font-family:var(--body);font-size:18px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+/* Wraps the amount + delta chip so they sit on a single baseline. The
+   delta chip reads the same visual as it does in the sidebar rollups
+   (uses the shared .cost-delta styles). */
+.sec-taskcard-amt-line{display:inline-flex;align-items:baseline;gap:0;white-space:nowrap;justify-content:flex-end}
+.sec-taskcard-amt-line .cost-delta{font-size:13px}
+/* "Editing" chip on the task-detail card header — signals that changes
+   in this card save automatically. Yellow accent fill echoes the accent
+   bar on the card's left edge so the pair reads as "this is the editing
+   surface". */
+.sec-taskcard-editing{display:inline-flex;align-items:center;gap:5px;padding:3px 8px 3px 7px;background:var(--accent);color:var(--ink);font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;line-height:1;border:1px solid var(--accent-deep,#B7A82C)}
+.sec-taskcard-editing svg{width:11px;height:11px;stroke:currentColor;fill:none;flex-shrink:0}
+.sec-taskcard-section{display:flex;flex-direction:column;gap:5px}
+.sec-taskcard-lbl{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--t3)}
+.sec-taskcard-field{font-family:var(--body);font-size:14px;color:var(--ink);background:var(--white);border:1px solid var(--stroke);padding:8px 10px;outline:none;transition:border-color .12s,box-shadow .12s;line-height:1.4;width:100%;box-sizing:border-box}
+.sec-taskcard-field:hover{border-color:var(--midtone)}
+.sec-taskcard-field:focus{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.sec-taskcard-field::placeholder{color:var(--t3);font-style:italic}
+/* Plain read-only text — no border, no fill, not an editable field. */
+.sec-taskcard-desc{font-family:var(--body);font-size:14px;color:var(--ink);line-height:1.5;white-space:pre-wrap}
+.sec-taskcard-desc-empty{color:var(--t3);font-style:italic}
+/* Editable fields on a custom task. Invisible until pointed at — the card
+   should read as content, not as a form, so the affordance arrives on hover
+   rather than sitting there as a permanent box. */
+.sec-taskcard-title.is-editable,.sec-taskcard-desc.is-editable{
+  border:1px solid transparent;border-radius:0;margin:-3px -6px;padding:3px 6px;cursor:text;
+  transition:border-color .12s,background .12s}
+.sec-taskcard-title.is-editable:hover,.sec-taskcard-desc.is-editable:hover{
+  border-color:var(--stroke);background:var(--white)}
+.sec-taskcard-title.is-editable:focus,.sec-taskcard-desc.is-editable:focus{
+  outline:none;border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);background:var(--white)}
+/* The prompt is the empty state and the target at once. */
+.sec-taskcard-desc.is-editable.is-blank:not(:focus)::before{
+  content:attr(data-ph);color:var(--t3);font-style:italic}
+/* Collapsed variant clamps to ~2 lines and fades the bottom edge to hint
+   there's more content. The "Show more" toggle removes the cap. */
+.sec-taskcard-desc.is-collapsed{max-height:2.9em;overflow:hidden;mask-image:linear-gradient(to bottom,#000 60%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 60%,transparent 100%)}
+.sec-taskcard-desc-toggle{align-self:flex-start;background:none;border:0;padding:2px 0;margin-top:-2px;font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--t2);cursor:pointer;transition:color .12s}
+.sec-taskcard-desc-toggle:hover{color:var(--ink)}
+/* Task status row — dedicated update surface at the top of the card
+   (below the header). Left: mono label. Right: colored dropdown tinted
+   by the currently-selected status so the pill and the picker feel
+   like one thing. Work + closeout modes only. */
+.sec-taskcard-status-row{display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--sunken);border:1px solid var(--stroke);margin-top:-4px}
+.sec-taskcard-status-row .sec-taskcard-lbl{margin:0;flex-shrink:0}
+.sec-taskcard-status-wrap{position:relative;display:inline-flex;align-items:center;margin-left:auto}
+.sec-taskcard-status-sel{appearance:none;-webkit-appearance:none;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);background:var(--white);border:1px solid var(--stroke);padding:6px 28px 6px 12px;cursor:pointer;outline:none;line-height:1.2;min-width:180px;transition:background .12s,border-color .12s}
+.sec-taskcard-status-sel:hover{border-color:var(--ink)}
+.sec-taskcard-status-sel:focus{border-color:var(--ink)}
+.sec-taskcard-status-sel:hover{filter:brightness(.97)}
+.sec-taskcard-status-sel:focus{box-shadow:0 0 0 2px rgba(26,26,26,.08)}
+/* Color-coded per status — same palette as the .task-status chip in the
+   sidebar (Scope panel) task row, so the two surfaces read consistently. */
+.sec-taskcard-status-sel.s-notstarted{color:var(--midtone);background-color:rgba(125,116,105,.08);border-color:rgba(125,116,105,.25)}
+.sec-taskcard-status-sel.s-inprogress{color:var(--info,#1F76B8);background-color:var(--info-fill,#E1EFFA);border-color:var(--info,#1F76B8)}
+.sec-taskcard-status-sel.s-rework{color:#A61A0F;background-color:#FBD5D0;border-color:#A61A0F}
+.sec-taskcard-status-sel.s-complete{color:var(--success,#2E9048);background-color:var(--success-fill,#DDF1E1);border-color:var(--success,#2E9048)}
+.sec-taskcard-status-caret{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:11px;height:11px;stroke:currentColor;fill:none;pointer-events:none;color:inherit}
+.sec-taskcard-product{display:flex;align-items:center;gap:10px}
+.sec-taskcard-product-current{flex:1;font-size:14px;color:var(--ink);line-height:1.4;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sec-taskcard-product-current.muted{color:var(--t3);font-style:italic}
+.sec-taskcard-product-browse{flex-shrink:0;display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);background:var(--white);border:1px solid var(--ink);padding:6px 12px;cursor:pointer;transition:background .12s,color .12s}
+.sec-taskcard-product-browse:hover{background:var(--ink);color:var(--white)}
+.sec-taskcard-product-browse svg{width:12px;height:12px;stroke:currentColor;fill:none}
+.sec-taskcard-row2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.sec-taskcard-field-wrap{display:flex;flex-direction:column;gap:5px;min-width:0}
+.sec-taskcard-select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M3 4.5L6 7.5l3-3' stroke='%237D7469' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:28px;cursor:pointer}
+.sec-taskcard-select.un{color:var(--error);font-style:italic}
+.sec-taskcard-num{font-family:var(--display);font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.sec-taskcard-qty-wrap{display:flex;align-items:stretch;gap:0}
+.sec-taskcard-qty-num{flex:1;min-width:0;text-align:left;border-right:0}
+.sec-taskcard-qty-unit{display:inline-flex;align-items:center;padding:8px 10px;background:var(--sunken);border:1px solid var(--stroke);border-left:0;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.04em;color:var(--t2);white-space:nowrap;cursor:not-allowed;user-select:none}
+/* Header-right chip stack — holds the Change Order / Editing chip plus
+   (when tracking is on and dirty) the Undo changes button, right-
+   aligned. Undo lives here instead of a footer row so it's spatially
+   next to the mode indicator it undoes. */
+.sec-taskcard-hdr-chips{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.sec-taskcard-undo{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;background:var(--white);border:1px solid var(--stroke);color:var(--t2);font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:color .12s,border-color .12s,background .12s;line-height:1}
+.sec-taskcard-undo svg{width:11px;height:11px;stroke:currentColor;fill:none;flex-shrink:0}
+.sec-taskcard-undo:hover{color:var(--ink);border-color:var(--ink);background:var(--sunken)}
+/* Discreet delete — shown in the header when the Approve / Request edit
+   row isn't present (draft, work, or a not-yet-scoped $0 task) so deleting
+   a task is still reachable without competing with the primary actions. */
+.sec-taskcard-delete-discreet{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;padding:0;background:transparent;border:0;color:var(--t3);cursor:pointer;transition:color .12s,background .12s}
+.sec-taskcard-delete-discreet:hover{color:var(--error);background:rgba(192,68,58,.08)}
+.sec-taskcard-delete-discreet svg{width:15px;height:15px}
+/* Change-order banner — now sits INSIDE the task-detail card at the top,
+   above the header row. Uses the card's edge-to-edge width (negative
+   margins offset the card's 18px 20px padding) so it reads as a
+   header strip rather than an indented block. Amber-tinted so it reads
+   as "attention" without being an error. */
+.sec-taskcard-co-banner{display:flex;align-items:flex-start;gap:10px;padding:10px 20px;margin:-18px -20px 14px;background:#FBF1E3;border-bottom:1px solid #E8D8BE;color:#7A5A24;font-family:var(--body);font-size:12px;line-height:1.45}
+.sec-taskcard-co-banner svg{width:15px;height:15px;stroke:currentColor;fill:none;flex-shrink:0;margin-top:1px}
+/* Kai's recommendation — the change order banner's slot and shape, in ink
+   so the two are never mistaken for each other. */
+/* New, Updated, Review — the three things a later walkthrough can do. */
+/* One mark, one treatment: these all say the same kind of thing — Kai did
+   something here and it wants a look. */
+/* Confirm dialog. */
+#v2gConfirm{position:fixed;inset:0;z-index:5000;display:flex;align-items:center;justify-content:center}
+.v2gc-scrim{position:absolute;inset:0;background:rgba(26,26,26,.55)}
+.v2gc-box{position:relative;width:min(420px,calc(100vw - 40px));background:var(--white);border:1px solid var(--ink);padding:20px}
+.v2gc-t{font-family:var(--display);font-size:15px;font-weight:700;letter-spacing:-.01em;margin-bottom:8px}
+.v2gc-b{font-size:13px;line-height:1.5;color:var(--t2);margin:0 0 18px}
+.v2gc-acts{display:flex;justify-content:flex-end;gap:8px}
+.v2gc-btn{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  padding:9px 14px;background:none;border:1px solid var(--stroke);color:var(--ink);cursor:pointer}
+.v2gc-btn:hover{border-color:var(--ink)}
+.v2gc-btn.is-danger{background:var(--error);border-color:var(--error);color:var(--white)}
+.v2gc-btn.is-danger:hover{background:#A63A31;border-color:#A63A31}
+.v2g-tag{display:inline-flex;align-items:center;padding:2px 6px;
+  font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  background:var(--ink);border:1px solid var(--ink);color:var(--white);white-space:nowrap}
+/* One black bar, aligned with the card's own padding so its text starts
+   where the fields below it start. */
+/* ══ Kai's banner on a task ════════════════════════════════════════
+   Info blue, matching the flag in the rail: same event, same colour. It was
+   error red, which made a task Kai had updated look like a task with a
+   problem — a new task and a missing contractor are not the same news.
+   Dark border with a light fill rather than a solid block — a solid bar
+   across the top of every touched task was the loudest thing on the page,
+   and after a run there can be a dozen. */
+.v2g-rec{margin:-18px -20px 14px;background:var(--info-fill,#E1EFFA);
+  /* Closed on all four sides. Open at the bottom it read as a torn edge
+     rather than a block. */
+  border:1px solid var(--info,#1F76B8);color:var(--ink);
+  font-family:var(--body);font-size:12px;line-height:1.45}
+/* Title, message and actions on one row. The title stays visible before
+   anything is opened — it is the answer to "why is this flagged", and it
+   was previously competing for the row with the proof. Wraps to two lines
+   rather than truncating. */
+/* align-items:center so the title sits on the buttons' midline — flex-start
+   left it a couple of pixels high against a 28px control. */
+.v2g-rec-top{display:flex;align-items:center;gap:10px;padding:9px 18px}
+.v2g-rec-ico{width:16px;height:16px;flex:none;color:var(--info,#1F76B8)}
+.v2g-rec-line{flex:1;min-width:0;display:block;color:var(--ink)}
+.v2g-rec-line b{font-weight:700;margin-right:6px}
+.v2g-rec-txt{color:var(--ink)}
+.v2g-rec-more{background:none;border:0;padding:0 0 0 6px;color:var(--ink);text-decoration:underline;
+  cursor:pointer;font-family:var(--body);font-size:12px}
+.v2g-rec-acts{flex:none;display:flex;align-items:center;gap:8px}
+/* Black, and ordered so the primary sits furthest right. */
+.v2g-rec-btn{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;height:28px;padding:0 12px;cursor:pointer;
+  background:var(--ink);border:1px solid var(--ink);color:var(--white)}
+.v2g-rec-btn:hover{background:var(--white);color:var(--ink)}
+.v2g-rec-btn.ghost{background:none;color:var(--ink)}
+.v2g-rec-btn.ghost:hover{background:var(--ink);color:var(--white)}
+/* The proof, once asked for. Full width under the row rather than inset
+   beside it, so it takes fewer lines. */
+/* A hairline before the proof, so the summary row reads as its own thing.
+   Faint — it separates, it doesn't divide. */
+.v2g-rec-detail{display:block;padding:10px 18px 12px;color:var(--ink);
+  border-top:1px solid rgba(31,118,184,.24)}
+/* What was said, set apart from what Kai made of it: the quote is evidence,
+   the line under it is reasoning, and run together they read as one
+   sentence that changes voice halfway. */
+.v2g-rec-heard{display:block;color:var(--ink);font-style:italic}
+.v2g-rec-why{display:block;margin-top:7px;color:var(--t2);font-style:normal}
+.v2g-rec-diff{display:block;margin-top:6px}
+.v2g-rec-row{display:flex;align-items:baseline;gap:8px;padding:2px 0}
+.v2g-rec-row em{font-style:normal;font-family:var(--mono);font-size:9.5px;font-weight:700;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--ink);min-width:92px}
+.v2g-rec-row s{color:var(--ink);opacity:.55}
+.v2g-rec-row i{font-style:normal;font-weight:700;color:var(--ink)}
+/* One line at any width: the sentence truncates rather than wrapping under
+   itself, and "more" opens the full text. */
+/* The old dark-bar rules lived here and came after the new ones, so they
+   were still winning: accent-yellow "more", white buttons meant for an ink
+   ground, and a truncated single-line title. Replaced rather than patched
+   — the banner is light now and none of them applied. */
+.sec-taskhdr .v2g-rec{margin:-16px -18px 14px;padding:0}
+.sec-taskcard-co-banner-body{flex:1;min-width:0}
+.sec-taskcard-co-banner-body b{color:var(--ink);font-weight:700}
+/* Change-order "Editing" chip variant — when tracking is on, the yellow
+   pill becomes amber to match the banner and hint that changes are
+   being staged for review, not committed live. */
+.sec-taskcard-editing.sec-taskcard-editing-co{background:#FBF1E3;border-color:#E8D8BE;color:#7A5A24}
+/* Changed-field accents — when a field's current value differs from its
+   snapshot, its border deepens to amber so the diff is visible at a
+   glance without needing to hover the "Was $X" chip. */
+.sec-taskcard-field.is-changed{border-color:#9E6B2F;background:rgba(158,107,47,.05)}
+.sec-taskcard-field.is-changed:focus{border-color:#9E6B2F;box-shadow:inset 0 0 0 1px #9E6B2F}
+.sec-taskcard-product.is-changed{padding:8px 10px;border:1px solid #9E6B2F;background:rgba(158,107,47,.05)}
+.sec-taskcard-product.is-changed .sec-taskcard-product-current{color:var(--ink)}
+/* "Was $X" chip inline under a changed field, matches the sidebar's
+   .td-was styling (already in the file) — no extra styles needed. */
+/* Contractor (+ Status in work/closeout) share one row. Modifiers moved
+   to the per-product kebab menu, so this row is just Contractor alone,
+   or Contractor + Status — capped width so a lone Contractor cell
+   doesn't stretch the full card. */
+.sec-taskcard-cgmod-row{display:grid;grid-template-columns:1fr;gap:16px}
+.sec-taskcard-cgmod-row.has-status{grid-template-columns:1fr 1fr}
+.sec-taskcard-cgmod-cell.is-status{align-items:flex-start}
+.sec-taskcard-cgmod-cell.is-status .sec-taskcard-status-wrap{margin-left:0;width:100%}
+.sec-taskcard-cgmod-cell.is-status .sec-taskcard-status-sel{min-width:0;width:100%;padding:0 28px 0 12px;font-size:10px;height:38px;box-sizing:border-box}
+.sec-taskcard-cgmod-cell{display:flex;flex-direction:column;gap:6px;min-width:0;max-width:340px}
+/* Normalise the cgmod row's controls (Contractor / Status) to a single
+   38px height so they sit as a clean row of equal boxes. */
+.sec-taskcard-cgmod-row .sec-taskcard-field{height:38px;padding-top:0;padding-bottom:0;box-sizing:border-box}
+/* Height pinned here too: .sec-taskcard-field declares 38px but computes to
+   37.59 in this row, so the money fields sat a half pixel shy of the qty
+   stepper beside them. Same-height was the point. */
+.sec-taskcard-product-cell .sec-taskcard-field{padding-left:7px;padding-right:7px;height:38px;line-height:36px}
+/* Product list — one row per product, tied to its parent option and fixed
+   to that option's curated candidates (no add/remove). Grid: thumb | name
+   block | qty | parts | labor | line total. Setting qty to 0 IS
+   how a candidate is deselected — there's no separate remove control. A
+   product can carry Parts, Labor, or both; whichever is left blank
+   contributes $0. Catalog-backed rows (real SKU) are clickable to open
+   the product detail drawer (openFly) — see .is-catalog. The kebab opens
+   a per-product modifier checklist (see .mod-pop / openProductModAdd).
+*/
+.sec-taskcard-products{display:flex;flex-direction:column;gap:8px}
+/* Columns. Qty widened to hold 4 characters — the stepper's buttons are
+   28px each, so the column is input + 56. Parts and Labor cut back: the
+   widest real value in the scope renders at 43px, so 92px was carrying
+   about 30px of dead air each. Trimmed to 62 with tighter padding, which
+   still clears a five-figure amount. Everything the columns give back goes
+   to the product name, the one thing that was truncating. */
+.sec-taskcard-product-row{position:relative;display:grid;grid-template-columns:40px minmax(0,1.5fr) 78px 62px 84px;gap:10px;align-items:start;padding:10px 12px;background:var(--white);border:1px solid var(--stroke)}
+.sec-taskcard-product-row.is-changed{border-color:#9E6B2F;background:rgba(158,107,47,.04)}
+.sec-taskcard-product-row.is-catalog{cursor:pointer;transition:border-color .12s}
+.sec-taskcard-product-row.is-catalog:hover{border-color:var(--ink)}
+.sec-taskcard-product-thumb{width:40px;height:40px;flex-shrink:0;border:1px solid var(--stroke);background:var(--sunken);display:flex;align-items:center;justify-content:center;color:var(--t3);overflow:hidden}
+/* The contractor field in an error state — but only when the task is
+   actually flagged. It keyed off the field being empty, which meant an Empty
+   task got a red callout for not having a contractor when it has nothing
+   else either: no product, no price, no photos. Calling out one blank on a
+   row that's blank throughout says the wrong thing, and it contradicted the
+   rail, which stopped flagging empty tasks. */
+/* is-un lands on the .pgd-filter wrapper, not the button inside it — the
+   button is a child, so the rule has to descend rather than match. */
+.sec-taskdesc-gc .pgd-filter.is-un > .pgd-filter-btn{border-color:var(--error,#C0443A);color:var(--error,#C0443A);box-shadow:inset 0 0 0 1px var(--error,#C0443A)}
+.sec-taskdesc-gc .pgd-filter.is-un > .pgd-filter-btn svg{stroke:var(--error,#C0443A)}
+
+/* Sits above the brand and name, aligned to the start of the block so it
+   reads as a banner on the row rather than a tag floating beside the title.
+   Error fill and ink-red, the same pairing the Rework pill uses — both mean
+   "this line needs attention before it can move". */
+/* Chip and brand share the eyebrow line rather than stacking. The chip was
+   on its own row above, which pushed the brand and name down and left it
+   sitting in space of its own — as one line it reads as a qualifier on the
+   product rather than a banner over the row. */
+.sec-taskcard-product-eyerow{display:flex;align-items:center;gap:8px;min-width:0}
+.sec-taskcard-product-eyerow .sec-taskcard-product-brand{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Pale red field, dark red text and glyph. With the row itself back to white
+   the chip carries the colour — a solid red block was the loudest thing on a
+   quiet row, and the outline is already doing the work of saying "this one". */
+.prod-flag{flex-shrink:0;display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--error,#C0443A);background:var(--error-fill,#FBEDEB);padding:3px 7px;white-space:nowrap}
+.prod-flag svg{width:11px;height:11px;flex:none}
+.prod-flag svg path:last-of-type{fill:currentColor}
+.sec-taskcard-product-thumb svg{width:18px;height:18px}
+/* Slightly larger than the old camera: the slash runs corner to corner, so
+   at 18px the glyph inside it was reading as noise. */
+.sec-taskcard-product-thumb svg.prod-nophoto{width:21px;height:21px}
+/* The hero is a large empty panel, so the mark scales up with it rather than
+   sitting as a 40px speck in the middle of 300px of nothing. */
+.fly-hero svg.prod-nophoto{width:64px;height:64px;stroke-width:1.2}
+/* Icon over a line of text, centred in the frame. The label matters as much
+   as the mark: an icon alone reads as a placeholder that might still fill in,
+   where the sentence says the catalogue has no picture for this product. */
+.fly-noimg{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:100%;height:100%;color:var(--t3)}
+.fly-noimg span{font-family:var(--body);font-size:13px;color:var(--t3)}
+.fly-thumb.is-noimg{display:inline-flex;align-items:center;justify-content:center;color:var(--t3)}
+.fly-thumb.is-noimg svg.prod-nophoto{width:20px;height:20px}
+/* Sits left of the label at the type's own size, ink like the label. */
+.sec-mod-add{display:inline-flex;align-items:center}
+.sec-mod-add .sec-mod-ico{width:12px;height:12px;flex:none;margin-right:6px;stroke-width:1.7;color:var(--ink)}
+/* Quieter than the manage button beside it — this is the shortcut, not the
+   headline. Glyph only: the tooltip carries the wording, and a labelled
+   second button would compete with the one next to it. */
+.sec-mod-plus{display:inline-flex;align-items:center;justify-content:center;width:26px;height:24px;margin-right:6px;padding:0;background:none;border:1px solid var(--stroke);color:var(--t2);cursor:pointer;transition:background .12s,border-color .12s,color .12s}
+.sec-mod-plus:hover{background:var(--ink);border-color:var(--ink);color:var(--white)}
+.sec-mod-plus svg{width:12px;height:12px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round}
+.sec-taskcard-product-thumb img{width:100%;height:100%;object-fit:cover}
+/* Centred against the row's height. The row aligns to the top so an edited
+   field can push it taller without dragging the labels down — but identity
+   isn't part of that stack, so the thumbnail and name centre on whatever
+   height the row ends up at, like the total does. */
+.sec-taskcard-product-name-block{display:flex;flex-direction:column;justify-content:center;align-self:stretch;gap:2px;min-width:0}
+.sec-taskcard-product-row > .sec-taskcard-product-thumb{align-self:center}
+.sec-taskcard-product-brand{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--t3)}
+.sec-taskcard-product-name{font-family:var(--body);font-size:13px;font-weight:700;color:var(--ink);line-height:1.3;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.sec-taskcard-product-sku{font-size:10px;color:var(--t3)}
+/* Product modifier. The tag and the control are one element: outline and
+   quiet while unset, filled once a modifier is on it. Same mono/9px as the
+   chip it replaces, so nothing about the row's rhythm changes. */
+.prod-mod{position:relative;display:inline-flex}
+/* ── Product modifier: tag + hover dots ───────────────────────────
+   The set modifier is a static tag under the amount — state, not a
+   control. The control is the dots, out of flow at the row's right edge
+   and revealed on hover, exactly like the sidebar rows.
+
+   The amount slides left to open the gutter rather than the row reflowing.
+   The total cell is 84px with a right-aligned amount that runs ~50px, so
+   the slack it needs is already inside its own column: nothing else on the
+   row moves, and the product name can't re-truncate on hover. */
+/* Outlined, not filled, and rounded — the same treatment as the rail's
+   tag so Resident reads the same wherever it appears. A rounded corner
+   rather than a full pill: at this height a radius past about 7px closes
+   into a lozenge, so 6px is what actually draws the corner in the
+   reference. */
+.prod-mod-tag{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--t2);background:none;border:1.5px solid var(--midtone);border-radius:6px;padding:2px 7px;line-height:1.3;white-space:nowrap}
+.sec-taskcard-product-total{transition:transform .12s ease-out}
+/* Only picked rows. The dots render on a picked product and nowhere else,
+   so an unselected line was sliding its amount aside to make room for a
+   control that never appeared. */
+.sec-taskcard-product-row.is-picked:hover .sec-taskcard-product-total,
+.sec-taskcard-product-row:has(.prod-dots-wrap.is-open) .sec-taskcard-product-total{transform:translateX(-24px)}
+
+.prod-dots-wrap{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:inline-flex}
+.prod-dots{width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;padding:0;background:none;border:0;cursor:pointer;color:var(--t3);visibility:hidden}
+.prod-dots svg{width:16px;height:16px;fill:currentColor}
+.prod-dots:hover{color:var(--ink)}
+.sec-taskcard-product-row:hover .prod-dots,
+.prod-dots-wrap.is-open .prod-dots,
+.prod-dots:focus-visible{visibility:visible}
+.prod-dots-wrap.is-open .prod-dots{color:var(--ink)}
+/* The open menu has to clear the rows stacked after it. */
+.prod-dots-wrap.is-open{z-index:80}
+.sec-taskcard-product-row:has(.prod-dots-wrap.is-open){z-index:75}
+.prod-mod-btn{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+  color:var(--t3);background:none;border:1px dashed var(--stroke);padding:2px 6px;line-height:1.4;cursor:pointer;
+  transition:color .12s,border-color .12s,background .12s}
+.prod-mod-btn:hover{color:var(--ink);border-color:var(--midtone)}
+.prod-mod.is-set .prod-mod-btn{color:var(--t2);background:none;border:1.5px solid var(--midtone);border-radius:6px}
+.prod-mod.is-open .prod-mod-btn{color:var(--ink);border-color:var(--ink)}
+.prod-mod-menu{position:absolute;top:calc(100% + 3px);right:0;z-index:40;min-width:140px;
+  background:var(--white);border:1px solid var(--stroke);box-shadow:0 8px 20px rgba(26,26,26,.14);
+  display:flex;flex-direction:column;padding:3px 0}
+/* Names what the list is. Without it the menu opens as three bare choices
+   with no indication of what they set. */
+.prod-mod-menu-hd{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--t3);padding:7px 10px 5px;border-bottom:1px solid var(--stroke)}
+.prod-mod-item{display:flex;align-items:center;gap:7px;width:100%;padding:6px 10px;background:none;border:0;
+  cursor:pointer;text-align:left;color:var(--ink);font-family:var(--body);font-size:12px;white-space:nowrap}
+.prod-mod-item:hover{background:var(--sunken)}
+.prod-mod-item .tick{width:11px;flex-shrink:0;color:transparent;font-size:10px;line-height:1}
+.prod-mod-item.on .tick{color:var(--ink)}
+.sec-taskcard-product-cell{display:flex;flex-direction:column;gap:5px;min-width:0}
+.sec-taskcard-product-cell .sec-taskcard-lbl{font-size:10px}
+/* Centred against the row's full height. The row aligns its items to the
+   top so an edited field can push the row down without lifting the product
+   name — but the total isn't part of that stack, it's the row's result, so
+   it centres on whatever height the row ends up at. */
+.sec-taskcard-product-total{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;align-self:stretch;gap:5px;text-align:right;white-space:nowrap}
+.sec-taskcard-product-amt{font-family:var(--body);font-size:14px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+/* $0 recedes to metadata weight, the same rule the rail follows at Step 1 —
+   a real amount is ink, a zero is a placeholder for one that isn't set yet
+   and shouldn't carry the same weight as a priced line beside it. */
+.sec-taskcard-product-amt.is-zero{color:var(--t3)}
+/* Editable and not, told apart at rest rather than on click. An open field
+   keeps its white ground and border; a locked one drops both and sits on the
+   card, which is how the rest of the interface shows plain text. */
+/* Inside the field's own box, under the value it replaced — one bordered
+   control holding both figures rather than a number floating below the
+   frame. The input gives up its border to the wrapper so the two read as
+   one object. Still the reset: clicking the struck figure restores it. */
+/* Side by side, not stacked — stacking made these rows taller than every
+   other row in the list, and the columns had width to spare where the row
+   had no height to give. */
+.fld-stack{display:flex;align-items:stretch;border:1px solid var(--stroke);background:var(--white)}
+/* !important because the field's own border rule is declared later and was
+   redrawing a box inside the wrapper's box. */
+/* The field keeps its own box; the reset sits under it as a labelled link.
+   Striking the old value inside the input crowded the number and forced the
+   money columns wider than the product name could spare. */
+.fld-stack{display:block;border:0;background:none}
+.fld-stack .sec-taskcard-field{width:100%}
+
+
+.fld-was{display:inline-block;margin:4px 0 0 auto;padding:2px 5px;background:none;border:0;text-align:right;font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--t3);cursor:pointer;white-space:nowrap}
+/* Lemon on hover, matching "Edit in measurements" — both are the same kind
+   of thing: a small inline action attached to a field. The strikethrough
+   stayed behind from when this was the old value itself rather than a
+   labelled control, and reading "RESET 14" struck through implied the reset
+   was the thing being cancelled. */
+.fld-was:hover{background:var(--accent,#FDFF86);color:var(--ink);text-decoration:none}
+
+/* The stepper's number column, which now holds the struck default too. */
+.qty-col{display:flex;align-items:center;min-width:0}
+.opt-card-qty-stepper.has-was .opt-card-qty-input{flex:1 1 auto;min-width:0;width:auto;padding-left:6px}
+.opt-card-qty-stepper.has-was 
+
+.sec-taskcard-product-cell{position:relative}
+/* The cell is a column, so the link needs to be pushed to its right edge
+   rather than filling the width. */
+.sec-taskcard-product-cell{align-items:stretch}
+.fld-stack{display:flex;flex-direction:column;align-items:flex-end}
+/* Reset appears only on a row that has drifted, so it's never a control
+   sitting there doing nothing. */
+/* Reset lives in the row's own menu rather than as a control on the row.
+
+   As a button it was unclickable: editing a field schedules a re-render,
+   which fired between mousedown and mouseup, replaced the button mid-click,
+   and left the browser dispatching the click to the nearest surviving
+   ancestor — the row — which opened the product drawer. The menu survives
+   that, and it's where the row's other actions already live. */
+/* Drifted row. Blue rather than red: nothing is wrong, a number moved and
+   there's a decision to make — red belongs to flags. Loud enough to read
+   from across the card, which a 12px icon was not. */
+.sec-taskcard-product-row.is-drift[onclick]{cursor:pointer}
+/* Ink, not blue. Blue was doing double duty as "informational" and as the
+   In-progress status colour, and the outline only needs to say "this row is
+   different" — the tag and the struck figure carry the meaning. */
+.sec-taskcard-product-row.is-drift,
+.sec-taskcard-product-row.is-drift.is-picked{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);background:var(--white)}
+.sec-taskcard-product-row.is-drift:hover,
+.sec-taskcard-product-row.is-drift.is-picked:hover{background:#EDE9DE;border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+/* Top-left corner of the row, sitting on its edge — it labels the whole
+   row rather than the Parts field, which is where it read as a caption on
+   one cell. Solid fill so it stays legible against the blue outline it's
+   printed over. */
+/* The tag overhangs the row's top edge, so the first row in a list needs
+   clearance or the container crops it — visible on the top row only, which
+   is exactly the one most likely to carry a change. */
+.sec-taskcard-product-wrap{position:relative}
+.sec-taskcard-products{padding-top:9px}
+.cd-tag{position:absolute;top:-8px;left:10px;z-index:2;padding:2px 7px;background:var(--ink);color:var(--white);font-family:var(--mono);font-size:8.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;line-height:1.3}
+/* Both figures in the cell — old struck, new in blue. Says what changed
+   without needing to be opened. */
+/* ── Measurement lines ──────────────────────────────────────────────
+   A second row of columns under the price row, not three more cells beside
+   it — the first row was already at its limit, and measurement / overage /
+   coverage answer a different question from the prices above them. */
+/* The wrapper carries the row's own colours now that the price row inside
+   it has none — including the dark tan a selected row takes, which the
+   count-based rows have and these were missing. */
+.sec-taskcard-product-wrap.has-meas{border:1px solid var(--stroke);background:var(--white)}
+.sec-taskcard-product-wrap.has-meas:has(.is-picked){background:var(--white);border-color:var(--ink)}
+.sec-taskcard-product-wrap.has-meas:has(.is-picked):hover{background:var(--app-bg)}
+.sec-taskcard-product-wrap.has-meas .sec-taskcard-product-row{border:0;background:none;box-shadow:none}
+.sec-taskcard-product-wrap + .sec-taskcard-product-wrap{margin-top:8px}
+/* The same grid as the price row above it, so the two new fields sit in the
+   Qty and Parts columns — right-aligned with the row's own money, not
+   starting under the product name. */
+/* More air above and below than the 4px it had — the second row was sitting
+   almost on the divider, which made the two rows read as one cramped block
+   rather than a pair. */
+/* Six columns, matching the six cells: spacer, provenance, measurement,
+   coverage, qty, rate. The old five-column rule was left behind when the
+   fields moved down here, so the last one had nowhere to go and wrapped. */
+.sec-taskcard-product-wrap.has-meas .sec-taskcard-product-row{padding-bottom:12px}
+/* No explicit column — auto-placement puts the seven cells where they
+   belong, and the pinned `1 / span 2` was overlapping the chip onto the
+   thumbnail's column and pushing the last field onto a second line. */
+.meas-row > .meas-from{display:flex;align-items:center;gap:8px;align-self:center;justify-self:start}
+/* Provenance stated in words, not left to an icon — "where did this number
+   come from" is the question this row raises, and it deserves an answer that
+   can be read rather than decoded. */
+/* Lemon highlight rather than a blue link with an icon — this is the
+   system's mark for "this is the live thing", and the words alone say where
+   the number is from without a glyph to decode. */
+/* align-self keeps it to its content: the name block is a flex column, so
+   without it the chip stretched the full width of the product name. */
+.meas-from-btn{display:inline-flex;align-self:flex-start;align-items:center;gap:3px;margin-top:5px;background:var(--accent,#FDFF86);border:0;padding:2px 7px;font-family:var(--mono);font-size:8.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);cursor:pointer;white-space:nowrap}
+.meas-from-btn:hover{box-shadow:inset 0 -1px 0 var(--ink)}
+.meas-from-btn.is-manual{background:var(--sunken);color:var(--t3);cursor:default}
+.meas-from-btn.is-manual:hover{box-shadow:none}
+.meas-input-wrap{display:flex;align-items:center;gap:6px}
+.meas-input{width:100%;min-width:0;text-align:right;padding-right:7px}
+/* Beside the value, not under it. The unit overflows the column's right
+   edge — which is fine, the space to the right is the total's padding and
+   the cell keeps its width, so the columns above still line up. */
+.meas-ro-wrap{display:flex;align-items:center;gap:5px}
+.meas-ro-wrap .meas-input{flex:1 1 auto;min-width:0}
+.meas-unit{flex:none;font-family:var(--mono);font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--t3);white-space:nowrap}
+.meas-row .sec-taskcard-product-cell{display:flex;flex-direction:column}
+.meas-row .sec-taskcard-product-cell.is-locked{background:none;border:0}
+/* Presentation only: these explain the derived quantity, they aren't set
+   here — so they're plain text, which is what this build uses for read-only
+   throughout. */
+.meas-ro{flex:1 1 auto;font-family:var(--body);font-size:14px;color:var(--t2);height:38px;display:flex;align-items:center;justify-content:flex-end;padding-right:0;white-space:nowrap}
+/* Provenance, not a lock. The field is editable and looks it; this says the
+   number came from the plan and opens it. */
+.meas-src{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;margin-left:5px;padding:0;background:none;border:0;color:var(--info,#1F76B8);cursor:pointer;vertical-align:-2px}
+.meas-src:hover{color:var(--ink)}
+.meas-src svg{width:11px;height:11px;stroke:currentColor;stroke-width:1.4;fill:none}
+.meas-manual{margin-left:6px;padding:1px 5px;background:var(--sunken);color:var(--t3);font-size:8.5px;letter-spacing:.06em}
+.meas-reset{background:none;border:1px dashed var(--stroke);color:var(--t2);cursor:pointer;padding:4px 9px;font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.meas-reset:hover{border-style:solid;border-color:var(--ink);color:var(--ink)}
+/* Derived, so it reads as an output rather than a field to type in. */
+.sec-taskcard-product-cell.is-derived .meas-qty{font-family:var(--body);font-size:14px;color:var(--t2);height:38px;display:flex;align-items:center;justify-content:center;cursor:help}
+
+/* Stacked, not side by side — the two figures are the same measurement at
+   two moments, and reading down is how you compare them. Keeps the cell to
+   one column's width too, which side by side was straining. */
+.cd-vals{display:flex;flex-direction:column;align-items:flex-start;gap:1px;font-family:var(--body);font-size:14px;line-height:1.15}
+.cd-new{color:var(--ink);font-weight:700}
+.cd-old{font-size:12px;color:var(--t3);text-decoration:line-through}
+
+/* Drawer banner: where the change is explained and taken. */
+/* Same treatment as the modal — the two say the same thing about the same
+   line, so they shouldn't look like different features. Ink and tan, no
+   blue: blue was reading as a system message rather than as this row's
+   own state. */
+/* Beside the price, not beneath it — and deliberately quiet. These are
+   footnotes to the number, so they lose the filled boxes and drop to a
+   single line each: the price stays the only thing at display size. */
+.fly-price{display:flex;align-items:baseline;flex-wrap:wrap;gap:10px}
+.fly-cov{display:inline-flex;align-items:baseline;gap:14px;margin-left:6px;padding-left:14px;border-left:1px solid var(--stroke)}
+.fly-cov-i{display:inline-flex;align-items:baseline;gap:5px;font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--t3);white-space:nowrap}
+.fly-cov-i b{font-family:var(--body);font-size:12px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--t2)}
+
+.fly-drift{margin:0 0 16px;border:1px solid var(--ink);background:var(--white);padding:0}
+.fly-drift-hd{padding:12px 16px 0;font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--midtone)}
+.fly-drift-rows{display:flex;flex-direction:column;margin:10px 0 0;border-top:1px solid var(--stroke)}
+.fly-drift-r{display:flex;align-items:center;gap:10px;padding:11px 16px;font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--t3)}
+.fly-drift-r + .fly-drift-r{border-top:1px solid var(--stroke)}
+.fly-drift-r.is-new{background:#FAF7EF}
+.fly-drift-r > span{flex:1}
+.fly-drift-r s{font-family:var(--display);font-size:15px;font-weight:400;letter-spacing:0;color:var(--t3);text-decoration:line-through}
+.fly-drift-r b{font-family:var(--display);font-size:15px;letter-spacing:0;color:var(--ink)}
+.fly-drift-r em{font-style:normal}
+/* The banner states the case; the footer carries the action. */
+.fly-cta.is-drift{background:var(--ink);border-color:var(--ink)}
+.fly-cta.is-drift:hover{background:#000}
+
+/* ── Catalog update modal ── */
+.cd-ov{position:fixed;inset:0;z-index:400;display:none}
+.cd-ov.is-open{display:block}
+.cd-scrim{position:absolute;inset:0;background:rgba(26,26,26,.45)}
+.cd-modal{position:absolute;top:50%;left:50%;transform:translate(-50%,-52%);width:420px;max-width:calc(100vw - 40px);background:var(--white);border:1px solid var(--ink);box-shadow:0 24px 64px rgba(26,26,26,.28);padding:24px 26px 20px}
+.cd-eyebrow{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--midtone)}
+.cd-title{margin:6px 0 0;font-family:var(--display);font-size:18px;font-weight:700;color:var(--ink);letter-spacing:-.01em;line-height:1.2}
+/* One sentence. The original explained the catalogue, the sync and the
+   consequence in four; the numbers below say most of it without prose. */
+.cd-body{margin:10px 0 0;font-family:var(--body);font-size:13px;line-height:1.5;color:var(--t2)}
+.cd-body b{color:var(--ink);font-weight:700}
+.cd-compare{margin:18px 0 22px;border:1px solid var(--stroke)}
+.cd-row{display:flex;align-items:center;gap:10px;padding:11px 14px}
+.cd-row + .cd-row{border-top:1px solid var(--stroke)}
+/* The new figure's row is the one being proposed, so it carries the tint —
+   lightened from --sunken, which was dark enough that the red delta sat
+   into it rather than on it. */
+.cd-row.is-new{background:#FAF7EF}
+.cd-lbl{flex:1;font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--t3)}
+.cd-val{font-family:var(--display);font-size:15px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+/* The original reads as superseded: struck, lighter, and not competing in
+   weight with the number that replaces it. */
+.cd-row:not(.is-new) .cd-val{font-weight:400;color:var(--t3);text-decoration:line-through}
+.cd-delta{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.04em;padding:3px 8px;border:1px solid currentColor}
+.cd-delta.is-up{color:var(--error,#C0443A);background:var(--white)}
+.cd-delta.is-down{color:var(--success,#2E9048);background:var(--white)}
+.cd-delta:empty{display:none}
+.cd-foot{display:flex;justify-content:flex-end;gap:8px}
+.cd-btn{padding:9px 16px;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;border:1px solid var(--ink)}
+.cd-btn.ghost{background:none;color:var(--ink)}
+.cd-btn.ghost:hover{background:var(--sunken)}
+/* Ink, not green — the house primary. Green here reads as "safe/approve",
+   and taking a price change isn't inherently either. */
+.cd-btn.primary{background:var(--ink);color:var(--white)}
+.cd-btn.primary:hover{background:#000}
+
+.prod-mod-menu-sep{height:1px;margin:5px 0;background:var(--stroke)}
+.prod-mod-item.is-reset{display:flex;align-items:center;gap:8px}
+.prod-mod-reset-ico{width:12px;height:12px;flex:none;stroke:currentColor;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+/* The default never wraps the label onto a second line — it extends past
+   the cell instead, which the row has room for. */
+.sec-taskcard-lbl{white-space:nowrap}
+.sec-taskcard-field.is-locked{background:transparent;border-color:transparent;color:var(--t2);cursor:default;-webkit-text-fill-color:var(--t2);opacity:1}
+.sec-taskcard-field.is-locked:hover{border-color:transparent}
+.sec-taskcard-product-cell.is-locked .sec-taskcard-lbl{color:var(--t3)}
+/* The open ones say so on hover — a border that responds is the cheapest
+   signal that a field takes input. */
+.sec-taskcard-field:not(.is-locked):not([disabled]):hover{border-color:var(--midtone)}
+.sec-taskcard-field:not(.is-locked):focus{border-color:var(--ink);outline:none}
+/* Sits left of the title, sized to the type rather than to the gutter marks
+   in the rail — the card's title is much larger, and a rail-sized flag
+   beside it read as a stray mark. */
+/* The gap was 29px, not the 9px this rule set — the header row is a flex
+   container with a 20px gap of its own, which applies between the flag and
+   the title as much as between the title and the amount. Pulled back by
+   negative margin so the pair reads as one unit at ~14px rather than the
+   flag looking detached from the name it belongs to. */
+/* Above the card, at label scale — it orients rather than competes with the
+   title underneath it. Links take ink on hover; the current level stays
+   muted and inert. */
+/* The gap was 18px, not the 10px this set: .pgd is a flex column with a
+   22px gap of its own, and the padding stacked on top of it. Negative
+   margin pulls back against that so the crumbs sit ~9px above the card
+   rather than floating between it and the tab bar. */
+/* The crumbs sit inside a flex column whose own gap does the spacing, so the
+   padding I set was stacking on top of it. Pulled back with negative margin
+   instead — and the two containers differ (.pgd is 22px, .shop is 18px), so
+   each gets its own correction rather than one value that lands right on the
+   group page and tight on the task page. */
+/* Centred in the band between the tab bar and the header card, which also
+   puts it on the same line as the rail's own row text — the two panes read
+   as one horizontal line rather than the crumb floating high in its space.
+   Negative margins on both sides: the container's padding and gap do the
+   spacing, so the row has to pull back against both to sit centred without
+   moving the card underneath it. */
+.pgd-crumbs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:0}
+.pgd .pgd-crumbs{margin-top:-7px;margin-bottom:-6px}
+.shop > .pgd-crumbs{margin-top:-5px;margin-bottom:-4px}
+.pgd-crumb{background:none;border:0;padding:0;font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--t3);cursor:pointer;transition:color .12s}
+.pgd-crumb:hover{color:var(--ink);text-decoration:underline}
+.pgd-crumb.is-here{color:var(--ink);cursor:default;text-decoration:none}
+.pgd-crumb.is-here:hover{text-decoration:none}
+.pgd-crumb-sep{width:10px;height:10px;flex:none;stroke:var(--t3);stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+.sec-taskcard-flag{flex:none;display:inline-flex;align-items:center;justify-content:center;width:15px;height:19px;margin-right:-6px;color:var(--error,#C0443A)}
+/* The pending change order's mark, beside the task's name. Same filled
+   triangle the document's bar carries, so one shape means one thing. */
+.sec-taskcard-co{flex:none;display:inline-flex;align-items:center;justify-content:center;
+  width:15px;height:19px;color:var(--error)}
+.sec-taskcard-co svg{width:13px;height:13px;fill:var(--error);stroke:none}
+/* Solid pennant. The flag is two paths — a pole and a triangle — so the
+   fill lands on the triangle alone and the pole stays a stroke. */
+.sec-taskcard-flag svg{width:15px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
+.sec-taskcard-flag svg path:last-of-type{fill:currentColor}
+/* Same rule as the rail: blue when the only reason is an AI update. */
+.sec-taskcard-flag.is-info{color:var(--info,#1F76B8)}
+/* ── Custom options ──────────────────────────────────────────────── */
+.sec-taskcard-options-hdr{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.copt-add{width:auto;gap:6px;padding:0 10px}
+.copt-add span{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.copt-empty{padding:20px;text-align:center;font-family:var(--body);font-size:12px;color:var(--t3);font-style:italic}
+/* The two ways to extend an option, at the foot of its rows rather than in
+   the header — they add to this option, not to the task. */
+.copt-adds{display:flex;gap:8px;padding:10px 12px 2px}
+.copt-line-add{background:none;border:1px dashed var(--stroke);color:var(--t2);cursor:pointer;padding:6px 12px;font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;transition:border-color .12s,color .12s,background .12s}
+.copt-line-add:hover{border-color:var(--ink);border-style:solid;color:var(--ink);background:var(--white)}
+/* A custom row has no product behind it, so the columns differ: name, qty,
+   one rate, total, remove. */
+/* Qty first, then Measure, then the rate: the editable field leads instead
+   of sitting between two locked ones, and the order still reads as the
+   arithmetic — how many, of what area, at what price. Six columns, since a
+   measurement row carries one more than the others. */
+/* The measurement column carries a named label now — "Flooring area" needs
+   more room than "Measure" did — so it takes what it needs from the product
+   name, which has the most to spare. */
+.sec-taskcard-product-row.is-meas{grid-template-columns:40px minmax(0,1fr) 78px 100px 62px 84px}
+/* A longer name than the column can hold wraps rather than colliding with
+   the label beside it; the row already grows downward. */
+.sec-taskcard-lbl.is-meas-lbl{white-space:normal;line-height:1.25}
+.sec-taskcard-product-row.is-custom{grid-template-columns:40px minmax(0,1.5fr) 62px 62px 84px 26px}
+.sec-taskcard-product-thumb.is-custom svg{width:18px;height:18px;stroke:currentColor;fill:none;color:var(--t3)}
+.copt-line-x{width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;background:none;border:0;color:var(--t3);cursor:pointer;opacity:0;transition:opacity .12s,color .12s}
+.sec-taskcard-product-row.is-custom:hover .copt-line-x{opacity:1}
+.copt-line-x:hover{color:var(--error)}
+.copt-line-x svg{width:12px;height:12px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round}
+/* Placeholder for the typed fields — an empty contenteditable is invisible,
+   so a new line would otherwise look like a blank row. */
+.is-editable:empty::before{content:attr(data-ph);color:var(--t3);font-style:italic}
+.sec-taskcard-product-name.is-editable{outline:none;border-bottom:1px dashed transparent;cursor:text}
+.sec-taskcard-product-name.is-editable:hover{border-bottom-color:var(--stroke)}
+.sec-taskcard-product-name.is-editable:focus{border-bottom-color:var(--ink)}
+.opt-card-name.is-editable{outline:none;border-bottom:1px dashed transparent;cursor:text}
+.opt-card-name.is-editable:hover{border-bottom-color:var(--stroke)}
+.opt-card-name.is-editable:focus{border-bottom-color:var(--ink)}
+.sec-taskcard-product-empty{font-size:12px;color:var(--t3);font-style:italic;padding:4px 2px}
+.sec-taskcard-product-kebab{flex-shrink:0;width:26px;height:26px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:0;color:var(--t3);cursor:pointer;transition:color .12s,background .12s}
+.sec-taskcard-product-kebab:hover,.sec-taskcard-product-kebab.is-open{color:var(--ink);background:var(--sunken)}
+.sec-taskcard-product-kebab svg{width:14px;height:14px}
+/* Per-product modifier checklist — reuses the .mod-pop popover shell but
+   stays open across picks (checkbox rows, not a single-pick "add" list)
+   so a user can apply more than one modifier in one open. */
+.mod-pop-opt-l{display:inline-flex;align-items:center;gap:8px;min-width:0}
+/* Checkbox — matches the Kai styleguide checkbox component: square box,
+   --success fill + white check when on. */
+.mod-pop-ck{flex-shrink:0;width:15px;height:15px;border:1.4px solid var(--stroke);background:var(--white);display:inline-flex;align-items:center;justify-content:center;color:transparent;transition:background .12s,border-color .12s}
+.mod-pop-ck svg{width:9px;height:9px}
+.mod-pop-opt.is-on{background:var(--sunken)}
+.mod-pop-opt.is-on .mod-pop-ck{background:var(--success);border-color:var(--success);color:var(--white)}
+/* Options section — each option is a self-contained card with its own
+   quantity + labor + total. Multiple options can stack. */
+.sec-taskcard-options{display:flex;flex-direction:column;gap:0}
+.opt-card{background:var(--app-bg);padding:14px 16px;display:flex;flex-direction:column;gap:10px;position:relative;border-top:1px solid var(--stroke)}
+.opt-card:first-child{border-top:0}
+.opt-card.is-changed{border-color:#9E6B2F;background:rgba(158,107,47,.04)}
+/* Option card — no more caps eyebrow / check icon. The friendly name
+   is the single title; the doc + overflow menu sit inline with it. */
+.opt-card-name-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.opt-card-menu{display:flex;align-items:center;gap:2px;flex-shrink:0;margin-top:-2px}
+.opt-card-doc,.opt-card-more{width:26px;height:26px;background:none;border:1px solid transparent;color:var(--t3);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:color .12s,border-color .12s;border-radius:4px}
+.opt-card-doc:hover,.opt-card-more:hover{color:var(--ink);border-color:var(--stroke)}
+.opt-card-doc svg,.opt-card-more svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.5}
+.opt-card-body{display:flex;flex-direction:column;gap:12px}
+.opt-card-name{flex:1;font-family:var(--display);font-size:15px;font-weight:700;color:var(--ink);letter-spacing:-.005em;line-height:1.35;min-width:0}
+/* Quantity stepper — reused per product row (see .sec-taskcard-product-row
+   below). Softer unified rounded pill with subtle ghost buttons instead of
+   solid green squares; buttons only tint on hover. */
+/* 38px to match .sec-taskcard-field beside it — the two sat 8px apart in
+   height and the row read as two different control families. */
+.opt-card-qty-stepper{display:inline-flex;align-items:center;height:38px;background:var(--white);border:1px solid var(--stroke);overflow:hidden;transition:border-color .12s}
+.opt-card-qty-stepper:focus-within{border-color:var(--ink)}
+.opt-card-qty-btn{width:28px;height:36px;background:transparent;color:var(--t2);border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:background .12s,color .12s;padding:0}
+.opt-card-qty-btn svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-linecap:round}
+.opt-card-qty-btn:hover{background:var(--sunken);color:var(--ink)}
+.opt-card-qty-btn:active{background:var(--ink);color:var(--white)}
+/* Regular, matching Parts and Labour beside it. All three were already
+   14px Circular; the qty was the only one at 600, which read as a larger
+   number and made the row look like the quantity mattered more than the
+   money. */
+/* Stacked stepper. The field leads and the two buttons share one 22px
+   column, so the control drops from 112px to 78px — the width came back to
+   the product name, which is the cell that was truncating. */
+/* The Qty column was 112px, sized for the old side-by-side stepper — the
+   stepper stretched to fill it, so stacking alone reclaimed nothing. Column
+   pulled in to 78px and the 34px goes to the product name, which is the cell
+   that was truncating. */
+.opt-card-qty-btns{display:flex;flex-direction:column;width:22px;height:36px;border-left:1px solid var(--stroke)}
+.opt-card-qty-btns .opt-card-qty-btn{width:22px;height:18px;flex:none}
+.opt-card-qty-btns .opt-card-qty-btn + .opt-card-qty-btn{border-top:1px solid var(--stroke)}
+.opt-card-qty-btns .opt-card-qty-btn svg{width:9px;height:9px}
+.opt-card-qty-input{width:52px;height:36px;text-align:center;border:0;font-family:var(--body);font-size:14px;font-weight:400;color:var(--ink);outline:none;padding:0;background:transparent}
+.opt-card-qty-input:focus{background:var(--app-bg)}
+/* Option total — the sum of its products' line totals, shown inline next
+   to the option name. */
+.opt-card-total{flex-shrink:0;font-family:var(--body);font-size:15px;font-weight:700;color:var(--ink);line-height:1.35}
+.opt-card-total.is-baseline{color:var(--ink)}
+.opt-card-remove{position:absolute;top:6px;right:6px;width:22px;height:22px;background:none;border:0;color:var(--t3);cursor:pointer;display:none;align-items:center;justify-content:center;transition:color .12s}
+.opt-card-remove svg{width:12px;height:12px;stroke:currentColor;stroke-width:1.5;fill:none}
+.opt-card.is-extra .opt-card-remove{display:inline-flex}
+.opt-card-remove:hover{color:var(--error)}
+/* Section header + Add-option button */
+.sec-taskcard-options-hdr{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.opt-add-btn{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;padding:8px 12px;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);background:var(--white);border:1px dashed var(--stroke);cursor:pointer;transition:border-color .12s,background .12s,border-style .12s}
+.opt-add-btn:hover{border-color:var(--ink);background:var(--sunken);border-style:solid}
+.opt-add-btn svg{width:11px;height:11px;stroke:currentColor;stroke-width:1.7;fill:none}
+/* Approve / Request edit row at the bottom of the card */
+.sec-taskcard-actions{display:flex;gap:10px;padding-top:14px;border-top:1px solid var(--stroke);margin-top:2px}
+/* Terminal approved state — final, not clickable. Full-width Approved
+   button, no Request edit, no hover feedback. */
+.sec-taskcard-actions.is-approved-final .act.approve{flex:1;cursor:default;pointer-events:none;opacity:.85}
+.sec-taskcard-actions.is-approved-final .act.approve:hover{filter:none}
+/* Confirming approval — the row swaps to three buttons: Confirm Approve
+   (primary ink), Approve with Note (ghost), Cancel (subtle text). All
+   three share the same height + padding so the row reads as one unit. */
+.sec-taskcard-actions.is-confirming .act{height:40px;padding:0 16px}
+.sec-taskcard-actions.is-confirming .act.approve-note{background:var(--white);color:var(--ink);border:1px solid var(--ink);flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:background .12s}
+.sec-taskcard-actions.is-confirming .act.approve-note:hover{background:var(--sunken)}
+.sec-taskcard-actions.is-confirming .act.approve-note svg{width:14px;height:14px;stroke:currentColor;fill:none}
+.sec-taskcard-actions.is-confirming .act.cancel{background:transparent;color:var(--t2);border:1px solid transparent;flex:0 0 auto;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:color .12s,background .12s}
+.sec-taskcard-actions.is-confirming .act.cancel:hover{color:var(--ink);background:var(--sunken)}
+/* Notes / activity mini-section at the bottom of the Task tab. Compact
+   read-only peek at the last few notes on this task — full history lives
+   in the Progress tab via the "Open in Progress" link at the bottom. */
+.shop-notes-sec{margin-top:14px;background:var(--white);border:1px solid var(--stroke);padding:14px 16px 12px;display:flex;flex-direction:column;gap:10px}
+.shop-notes-hdr{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-bottom:8px;border-bottom:1px solid var(--stroke)}
+.shop-notes-title{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--t3)}
+.shop-notes-count{font-family:var(--body);font-size:10px;color:var(--t3);font-variant-numeric:tabular-nums}
+.shop-notes-list{display:flex;flex-direction:column;gap:10px}
+.shop-notes-card{padding:8px 10px;background:var(--sunken);border-left:2px solid var(--stroke);display:flex;flex-direction:column;gap:4px}
+/* An internal note reads the same here as it does in the drawer. */
+/* How a note came to be written, under the byline. */
+/* Inline after the author rather than on its own line. Who wrote it and how
+   it was drafted are one fact about the note, and stacking them read as two
+   separate claims — the second of which looked like a heading. */
+.shop-notes-by{display:inline;margin-left:7px;font-family:var(--mono);font-size:9px;font-weight:700;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--t3)}
+.shop-notes-card.is-internal{background:var(--app-bg,#FFFDF8);border-left-color:var(--stroke)}
+.shop-notes-card.is-external{background:var(--sunken,#F4F0E6);border-left:2px solid var(--ink)}
+.shop-notes-card .dw-note-src{margin-top:7px;white-space:normal;flex-wrap:wrap}
+.shop-notes-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.shop-notes-who{font-family:var(--body);font-size:10px;color:var(--t2)}
+.shop-notes-who b{font-weight:700;color:var(--ink)}
+.shop-notes-time{font-family:var(--mono);font-size:9.5px;color:var(--t3);white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.shop-notes-body{font-family:var(--body);font-size:13px;color:var(--ink);line-height:1.45}
+/* Centred in the module, matching the media and tasks empty states beside
+   it — left-aligned at the top it read as a first note rather than as the
+   absence of any, and the three modules disagreed with each other about what
+   empty looks like. */
+.shop-notes-empty{display:flex;align-items:center;justify-content:center;min-height:72px;padding:16px;text-align:center;font-family:var(--body);font-size:12px;color:var(--t3);font-style:italic}
+.shop-notes-seeall{align-self:flex-start;background:none;border:0;padding:2px 0;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--t2);cursor:pointer;transition:color .12s}
+.shop-notes-seeall:hover{color:var(--ink)}
+.shop-photo{flex:0 0 132px;aspect-ratio:4/3;background:var(--sunken);border:1px solid var(--stroke);display:flex;align-items:center;justify-content:center;color:var(--t3);position:relative;cursor:pointer;transition:border-color .12s;overflow:hidden}
+.shop-photo:hover{border-color:var(--midtone)}
+.shop-photo svg{width:24px;height:24px;stroke:currentColor;stroke-width:1.3;fill:none}
+.shop-photo .cap{position:absolute;bottom:0;left:0;right:0;font-family:var(--mono);font-size:8.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--t2);background:rgba(255,253,248,.92);padding:3px 6px;border-top:1px solid var(--stroke)}
+.shop-photo.group::after{content:'GROUP';position:absolute;top:5px;left:5px;font-family:var(--mono);font-size:8.5px;font-weight:700;letter-spacing:.06em;color:var(--white);background:var(--ink);padding:1px 5px}
+
+/* Section grouping for product tiers */
+.shop-section{background:var(--white);border:1px solid var(--stroke)}
+.shop-section+.shop-section{margin-top:0}
+.shop-section-hdr{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--stroke);background:var(--sunken)}
+.shop-section-hdr .badge{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--white);background:var(--ink);padding:3px 7px}
+.shop-section-hdr .badge.recommended{background:var(--accent);color:var(--ink)}
+.shop-section-hdr .badge.similar{background:var(--white);color:var(--ink);border:1px solid var(--ink)}
+.shop-section-hdr .badge.other{background:var(--white);color:var(--t3);border:1px solid var(--stroke)}
+.shop-section-title{font-family:var(--display);font-size:13px;font-weight:700;color:var(--ink);letter-spacing:-.005em}
+.shop-section-sub{font-size:10px;color:var(--t2)}
+.shop-section-count{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--t3);letter-spacing:.04em}
+
+/* Product card */
+.shop-product{display:grid;grid-template-columns:90px 1fr auto;gap:16px;padding:14px 18px;border-bottom:1px solid var(--stroke);align-items:center;transition:background .1s}
+.shop-product:last-child{border-bottom:0}
+.shop-product:hover{background:var(--app-bg)}
+/* Selected-product row — stronger visual than the old subtle wash so users
+   coming from the task's "Change" button see exactly which product is
+   currently chosen. Ribbon flag at the top left, thicker green left border,
+   more pronounced background tint. */
+/* "Currently selected" product tile — neutral tan/ink treatment (was
+   green, which read as "approved"). The row is highlighted with a
+   sunken background + ink accent bar; the ribbon uses ink on tan so it
+   reads as "this is the one on the task", not "this one is good/approved". */
+/* Selected product tile — very faint warm tint so body text stays legible.
+   The ink flag + 3px ink accent bar do the work of signalling "selected"
+   without a heavy bg tint that fought the black text (was --sunken tan). */
+.shop-product.is-selected{background:#FCFAF3;box-shadow:inset 3px 0 0 var(--ink);position:relative;grid-template-rows:auto auto;padding-top:36px}
+.shop-selected-flag{position:absolute;top:0;left:0;font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--white);background:var(--ink);padding:5px 12px;line-height:1.2;display:inline-flex;align-items:center;gap:5px}
+.shop-selected-flag::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--white);flex-shrink:0}
+/* Grid rows: flag spans across the top, then thumb/mid/right on row 2. */
+.shop-product.is-selected > .shop-selected-flag{grid-column:1/-1;grid-row:1}
+.shop-product.is-selected > .shop-thumb{grid-row:2}
+.shop-product.is-selected > .shop-product-mid{grid-row:2}
+.shop-product.is-selected > .shop-product-right{grid-row:2}
+.shop-thumb{width:90px;aspect-ratio:1;background:var(--sunken);border:1px solid var(--stroke);display:flex;align-items:center;justify-content:center;color:var(--t3);overflow:hidden;flex-shrink:0}
+.shop-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.shop-thumb svg{width:30px;height:30px;stroke:currentColor;stroke-width:1.3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.shop-product-mid{min-width:0;display:flex;flex-direction:column;gap:3px}
+.shop-product-brand{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--t3)}
+.shop-product-name{font-size:15px;font-weight:700;color:var(--ink);line-height:1.35}
+.shop-product-meta{display:flex;align-items:center;gap:10px;font-size:10px;color:var(--t2);margin-top:3px;flex-wrap:wrap}
+.shop-product-meta .sep{color:var(--stroke)}
+.shop-product-meta .sku{font-family:var(--mono);font-size:10px;letter-spacing:.02em}
+.shop-product-meta .stock{display:inline-flex;align-items:center;gap:4px}
+.shop-product-meta .stock::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--success)}
+.shop-product-meta .stock.low::before{background:var(--att-oos)}
+.shop-product-meta .stock.out::before{background:var(--error)}
+.shop-product-meta .stock.out{color:var(--error)}
+.shop-product-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.shop-product-tag{display:inline-flex;align-items:center;gap:4px;font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;color:var(--t2);background:var(--sunken);border:1px solid var(--stroke)}
+.shop-product-tag.tmpl{background:var(--accent);border-color:var(--accent);color:var(--ink)}
+.shop-product-tag.budget{color:var(--success);border-color:#CFE3D3}
+
+.shop-product-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0}
+.shop-product-price{font-family:var(--display);font-size:15px;font-weight:700;color:var(--ink);line-height:1}
+.shop-product-priceunit{font-family:var(--mono);font-size:10px;color:var(--t3);letter-spacing:.04em}
+.shop-product-total{font-size:10px;color:var(--t2)}
+.shop-product-cta{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:7px 12px;border:1px solid var(--ink);background:var(--white);color:var(--ink);cursor:pointer;transition:all .12s;margin-top:4px}
+.shop-product-cta:hover{background:var(--ink);color:var(--white)}
+.shop-product-cta.is-selected{background:var(--success);color:var(--white);border-color:var(--success)}
+.shop-product-cta.is-selected svg{width:11px;height:11px}
+
+/* Shop nav bar (sits at the top of the right panel in shop mode) */
+/* ── The work surface's navigation band ─────────────────────────────
+   Flat tan across the top of the whole surface — above the panes, not
+   inside them, so a split pair gets one band. No grid paper behind it:
+   it is a bar, not something sitting on the page. */
+.work-nav{display:flex;align-items:center;justify-content:space-between;gap:0;
+  height:44px;padding:0 18px;flex:none;
+  /* The ground the grid is drawn on, so the band and the scope row across
+     the divider from it are the same strip of paper — and the same 44px
+     tall, which is what makes them read as one row. */
+  background:var(--app-bg);
+  border-bottom:1px solid var(--stroke)}
+.work-nav:empty{display:none}
+/* One segment per pane, sized to the pane. The band used to carry a
+   single trail for whichever pane had something to say, which was fine
+   while it looked like one strip — with the split drawn through it, that
+   trail belonged visibly to one half and the other half sat empty. Each
+   half now says where ITS pane is, and nothing when the pane has nothing
+   to add. */
+.work-nav{padding:0}
+.work-nav-pane{display:flex;align-items:center;justify-content:space-between;
+  gap:16px;min-width:0;padding:0 18px;box-sizing:border-box}
+body:not(.is-split) .work-nav-pane[data-pane="a"]{flex:1 1 auto}
+body:not(.is-split) .work-nav-pane[data-pane="b"]{display:none}
+body.is-split .work-nav-pane[data-pane="a"]{flex:0 0 var(--wsplit-a,50%)}
+body.is-split .work-nav-pane[data-pane="b"]{flex:1 1 0;border-left:1px solid var(--stroke)}
+.work-nav-l{display:flex;align-items:center;min-width:0;overflow:hidden}
+.work-nav-step{flex:none;display:flex;gap:6px}
+/* A document's own controls, handed up to the band. They keep the sizes
+   they had in the bar they came from; the band only has to stop them
+   stretching and keep them on one line. */
+.work-nav-doc{align-items:center;gap:9px;min-width:0}
+.work-nav-doc > *{flex:none}
+.work-nav-doc .art-tool-sel{max-width:230px}
+.work-nav .pgd-crumbs{margin:0;flex-wrap:nowrap}
+.work-nav .pgd-crumb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shop-nav{display:flex;align-items:center;gap:14px;padding:10px 16px;background:var(--white);border-bottom:1px solid var(--stroke);position:sticky;top:0;z-index:5}
+.shop-nav-l{display:flex;align-items:baseline;gap:8px;min-width:0;flex:1}
+.shop-nav-progress{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--t2);white-space:nowrap}
+.shop-nav-progress b{color:var(--ink)}
+.shop-nav-sep{color:var(--stroke)}
+.shop-nav-cur{font-size:15px;color:var(--t2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.shop-nav-cur b{color:var(--ink);font-weight:700}
+.shop-nav-btn{flex-shrink:0;display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:7px 12px;border:1px solid var(--stroke);background:var(--white);color:var(--ink);cursor:pointer;transition:all .12s}
+.shop-nav-btn:hover{border-color:var(--ink)}
+.shop-nav-btn:disabled{color:var(--t3);border-color:var(--stroke);cursor:not-allowed;background:var(--sunken)}
+.shop-nav-btn svg{width:11px;height:11px;stroke:currentColor;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+/* Floating Prev / Next pair — pinned to the bottom-right of the viewport
+   so it's always in the same spot regardless of scroll position or which
+   tab (Editor / Activity) surfaces it. Semi-transparent bg + subtle
+   shadow so it reads as a floating overlay control. */
+/* Centred on the pane it belongs to, not on a guess about how wide the
+   left panel is. The 38%+31% was that guess, so collapsing the panel
+   left the control sitting where the old centre used to be. JS sets
+   --nav-cx from the pane's real box; the percentage stays as the value
+   before the first measurement. */
+.shop-nav-float{position:fixed;bottom:24px;left:var(--nav-cx,calc(38% + 31%));
+  transform:translateX(-50%);z-index:60;display:flex;gap:6px}
+.shop-nav-float .shop-nav-btn{background:rgba(255,255,255,.96);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 4px 14px rgba(0,0,0,.10),0 1px 3px rgba(0,0,0,.06)}
+
+/* Left-panel: "needs product" highlight in shop mode */
+.shop-mode .task.needs-product>.task-row{background:rgba(192,68,58,.04)}
+
+/* Row status pill stays in its slot when expanded : no longer duplicated
+   inside the detail panel head. */
+
+/* Inline flag chip on the Product row (missing / out of stock) */
+.td-inline-flag{display:inline-flex;align-items:center;gap:9px;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;align-self:flex-start;color:var(--error);background:transparent;border:none;padding:0}
+.td-inline-flag .dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+.td-inline-flag.oos{color:#9E6B2F}
+.td-inline-flag .resolve{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:none;border:1px solid var(--stroke);color:var(--ink);cursor:pointer;padding:3px 8px;transition:all .12s}
+.td-inline-flag .resolve:hover{background:var(--ink);color:var(--white);border-color:var(--ink)}
+
+/* Search + filter */
+.shop-search{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--white);border:1px solid var(--stroke);margin-bottom:0}
+.shop-search-input{flex:1;display:flex;align-items:center;gap:8px;border:1px solid var(--stroke);background:var(--app-bg);padding:8px 12px;min-width:0}
+.shop-search-input svg{flex-shrink:0;width:14px;height:14px;stroke:var(--t3);stroke-width:1.5;fill:none}
+.shop-search-input input{flex:1;border:0;background:transparent;outline:none;font-family:var(--body);font-size:15px;color:var(--ink);min-width:0}
+.shop-search-input input::placeholder{color:var(--t3)}
+.shop-search-clear{background:none;border:none;color:var(--t3);cursor:pointer;padding:0 4px;font-size:14px}
+.shop-search-clear:hover{color:var(--ink)}
+.shop-chips{display:flex;gap:6px;flex-wrap:wrap}
+.shop-chip{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:7px 11px;border:1px solid var(--stroke);background:var(--white);color:var(--t2);cursor:pointer;transition:all .12s;display:inline-flex;align-items:center;gap:5px}
+.shop-chip:hover{border-color:var(--ink);color:var(--ink)}
+.shop-chip.on{background:var(--ink);color:var(--white);border-color:var(--ink)}
+.shop-chip .n{font-family:var(--mono);font-size:9px;background:rgba(255,255,255,.18);padding:1px 5px}
+.shop-chip:not(.on) .n{background:var(--sunken);color:var(--t3)}
+
+/* Sort dropdown */
+.shop-sort{position:relative}
+.shop-sort-btn{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:7px 11px;border:1px solid var(--stroke);background:var(--white);color:var(--t2);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.shop-sort-btn:hover{border-color:var(--ink);color:var(--ink)}
+
+/* "Used in other tasks" tier : special badge color */
+.shop-section-hdr .badge.used{background:#2E5A87;color:var(--white)}
+
+.shop-empty-section{padding:18px;text-align:center;color:var(--t3);font-size:12px;font-style:italic}
+
+/* ── Product detail flyaway (right-side panel) ── */
+#fly-scrim{position:fixed;inset:0;background:rgba(26,26,26,.32);opacity:0;pointer-events:none;transition:opacity .2s;z-index:310}
+#fly-scrim.open{opacity:1;pointer-events:auto}
+#fly{position:fixed;top:0;right:0;bottom:0;width:620px;max-width:96vw;background:var(--white);border-left:1px solid var(--stroke);transform:translateX(100%);transition:transform .24s cubic-bezier(.4,0,.2,1);z-index:311;display:flex;flex-direction:column;box-shadow:-8px 0 28px rgba(26,26,26,.12)}
+#fly.open{transform:translateX(0)}
+.fly-head{flex-shrink:0;padding:16px 20px;border-bottom:1px solid var(--stroke);display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.fly-eyebrow{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--t3);margin-bottom:4px}
+.fly-title{font-family:var(--display);font-size:18px;font-weight:700;color:var(--ink);line-height:1.25;letter-spacing:-.005em}
+.fly-close{flex-shrink:0;width:32px;height:32px;border:1px solid transparent;background:none;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--t3);transition:all .12s}
+.fly-close:hover{border-color:var(--ink);color:var(--ink);background:none}
+.fly-close:hover{border-color:var(--ink);color:var(--ink)}
+.fly-close svg{width:14px;height:14px;stroke:currentColor;stroke-width:1.6}
+.fly-body{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:20px}
+/* Hero image is the dominant visual — 4:3 aspect and a healthy min-height so it clearly reads as the "main" photo. */
+.fly-hero{aspect-ratio:4/3;min-height:360px;max-height:520px;background:var(--sunken);border:1px solid var(--stroke);display:flex;align-items:center;justify-content:center;color:var(--t3);overflow:hidden}
+.fly-hero svg{width:40px;height:40px;stroke:currentColor;stroke-width:1.3;fill:none}
+.fly-hero img{width:100%;height:100%;object-fit:cover;display:block;background:#fff;image-rendering:auto}
+/* Thumbnail strip — deliberately much smaller than the hero to establish hierarchy. */
+.fly-thumbs{display:flex;flex-wrap:nowrap;gap:6px;margin-top:8px;overflow-x:auto;min-height:52px}
+.fly-thumb{width:52px;height:52px;padding:0;border:1px solid var(--stroke);background:var(--sunken);cursor:pointer;overflow:hidden;transition:border-color .12s,box-shadow .12s;flex-shrink:0}
+.fly-thumb:hover{border-color:var(--midtone)}
+.fly-thumb.active{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
+.fly-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.fly-brand{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--t3)}
+.fly-price{display:flex;align-items:baseline;gap:8px;margin-top:4px}
+.fly-price-amt{font-family:var(--display);font-size:26px;font-weight:700;color:var(--ink)}
+.fly-price-unit{font-family:var(--mono);font-size:10px;color:var(--t3);letter-spacing:.04em}
+.fly-section{display:flex;flex-direction:column;gap:8px}
+.fly-section-h{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--t3)}
+.fly-specs{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;font-size:12px}
+.fly-spec-k{color:var(--t3);font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:2px}
+.fly-spec-v{color:var(--ink);font-weight:500}
+.fly-desc{font-size:15px;line-height:1.55;color:var(--t2)}
+.fly-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+/* No native spinner. The stepper's own − and + are the control; the browser
+   arrows sat inside the field as a second, tinier pair doing the same job. */
+.shop-qty input.no-spin{-moz-appearance:textfield;appearance:textfield}
+.shop-qty input.no-spin::-webkit-outer-spin-button,
+.shop-qty input.no-spin::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.fly-related{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.fly-related-card{flex:0 0 130px;border:1px solid var(--stroke);padding:8px;cursor:pointer;transition:border-color .12s}
+.fly-related-card:hover{border-color:var(--ink)}
+.fly-related-thumb{aspect-ratio:1;background:var(--sunken);margin-bottom:6px;display:flex;align-items:center;justify-content:center;color:var(--t3)}
+.fly-related-thumb svg{width:22px;height:22px;stroke:currentColor;stroke-width:1.3;fill:none}
+.fly-related-brand{font-family:var(--mono);font-size:8.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--t3)}
+.fly-related-name{font-size:10px;color:var(--ink);line-height:1.3;margin-top:2px;font-weight:500;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fly-related-price{font-family:var(--mono);font-size:10px;color:var(--t2);margin-top:3px}
+.fly-foot{flex-shrink:0;padding:14px 20px;border-top:1px solid var(--stroke);background:var(--white);display:flex;gap:10px;align-items:center}
+.fly-foot .fly-task{flex:1;font-size:10px;color:var(--t3);line-height:1.3;min-width:0}
+.fly-foot .fly-task b{color:var(--ink);font-weight:700;display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fly-cta{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:11px 18px;border:1px solid var(--ink);background:var(--ink);color:var(--white);cursor:pointer;transition:background .12s}
+.fly-cta:hover{background:#000}
+.fly-cta.is-selected{background:var(--success);border-color:var(--success)}
+
+/* ── Cart button (shop nav) ── */
+.shop-cart-btn{flex-shrink:0;display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:7px 12px;border:1px solid var(--ink);background:var(--ink);color:var(--white);cursor:pointer;transition:opacity .12s}
+.shop-cart-btn:hover{opacity:.88}
+.shop-cart-btn .n{font-family:var(--mono);font-size:10px;background:var(--accent);color:var(--ink);padding:1px 7px;letter-spacing:.04em}
+.shop-cart-btn svg{width:13px;height:13px;stroke:currentColor;stroke-width:1.5;fill:none}
+
+/* ── Qty stepper (inline + flyaway) ── */
+/* Stepper roughly doubled in height (~24px → 44px) to give a larger click
+   target for +/- and a more finger-friendly qty input. Buttons widened,
+   numeric input padded so the taller frame doesn't look empty. */
+.shop-qty{display:inline-flex;align-items:stretch;border:1px solid var(--stroke);background:var(--white);min-height:44px}
+.shop-qty button{width:32px;background:var(--white);border:0;color:var(--ink);cursor:pointer;font-size:15px;line-height:1;padding:0;font-family:var(--mono);transition:background .12s}
+.shop-qty button:hover{background:var(--sunken)}
+.shop-qty input{width:48px;border:0;text-align:center;font-family:var(--mono);font-size:13px;font-weight:700;color:var(--ink);background:transparent;outline:none;padding:0;border-left:1px solid var(--stroke);border-right:1px solid var(--stroke)}
+.shop-qty input::-webkit-outer-spin-button,.shop-qty input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.shop-qty-wrap{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.shop-qty-unit{font-family:var(--mono);font-size:9px;color:var(--t3);letter-spacing:.04em}
+.shop-qty-grp{display:inline-flex;align-items:stretch;gap:0;border:1px solid var(--stroke);background:var(--white);min-height:44px}
+.shop-qty-grp .shop-qty{border:0;min-height:0}
+.shop-unit-input{width:56px;border:0;border-left:1px solid var(--stroke);background:var(--app-bg);font-family:var(--mono);font-size:10px;font-weight:700;color:var(--ink);text-align:center;letter-spacing:.04em;text-transform:uppercase;outline:none;padding:0 6px;cursor:pointer;transition:background .12s}
+.shop-unit-input:hover{background:var(--sunken)}
+.shop-unit-input:focus{background:var(--white);outline:1px solid var(--ink);outline-offset:-1px}
+
+/* ── Over-budget marker ── */
+.shop-product.is-over .shop-product-price,.shop-product.is-over .shop-product-total{color:var(--error)}
+.shop-product-over{display:inline-flex;align-items:center;gap:4px;font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;background:rgba(192,68,58,.08);color:var(--error);border:1px solid rgba(192,68,58,.4)}
+.shop-product-over::before{content:'';width:6px;height:6px;background:var(--error);border-radius:50%}
+
+/* ── Cart drawer (right panel, uses fly stack) ── */
+#cart-scrim{position:fixed;inset:0;background:rgba(26,26,26,.32);opacity:0;pointer-events:none;transition:opacity .2s;z-index:312}
+#cart-scrim.open{opacity:1;pointer-events:auto}
+#cart{position:fixed;top:0;right:0;bottom:0;width:480px;max-width:92vw;background:var(--white);border-left:1px solid var(--stroke);transform:translateX(100%);transition:transform .24s cubic-bezier(.4,0,.2,1);z-index:313;display:flex;flex-direction:column;box-shadow:-8px 0 28px rgba(26,26,26,.12)}
+#cart.open{transform:translateX(0)}
+.cart-head{flex-shrink:0;padding:18px 22px;border-bottom:1px solid var(--stroke);display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.cart-eyebrow{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--t3);margin-bottom:4px}
+.cart-title{font-family:var(--display);font-size:18px;font-weight:700;color:var(--ink);line-height:1.2}
+.cart-summary{font-size:14px;color:var(--t2);margin-top:6px;display:flex;gap:10px;flex-wrap:wrap}
+.cart-summary .pill{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;background:var(--sunken);border:1px solid var(--stroke);color:var(--t2)}
+.cart-summary .pill.over{background:rgba(192,68,58,.08);border-color:rgba(192,68,58,.4);color:var(--error)}
+.cart-body{flex:1;overflow-y:auto;padding:16px 0}
+.cart-group{border-bottom:1px solid var(--stroke)}
+.cart-group:last-child{border-bottom:0}
+.cart-group-hdr{display:flex;align-items:center;gap:10px;padding:10px 22px;background:var(--sunken)}
+.cart-group-name{font-family:var(--display);font-size:13px;font-weight:700;text-transform:uppercase;color:var(--ink)}
+.cart-group-meta{font-family:var(--mono);font-size:10px;color:var(--t3);margin-left:auto}
+.cart-group-meta.over{color:var(--error)}
+.cart-item{display:grid;grid-template-columns:60px 1fr auto;gap:14px;padding:14px 22px;border-bottom:1px solid rgba(0,0,0,.05);align-items:center}
+.cart-item:last-child{border-bottom:0}
+.cart-item-thumb{width:60px;aspect-ratio:1;background:var(--sunken);border:1px solid var(--stroke);display:flex;align-items:center;justify-content:center;color:var(--t3)}
+.cart-item-thumb svg{width:22px;height:22px;stroke:currentColor;stroke-width:1.3;fill:none}
+.cart-item-mid{min-width:0;display:flex;flex-direction:column;gap:2px}
+.cart-item-brand{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--t3)}
+.cart-item-name{font-size:15px;font-weight:700;color:var(--ink);line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cart-item-meta{font-family:var(--mono);font-size:10px;color:var(--t2);margin-top:3px}
+.cart-item-actions{display:flex;align-items:center;gap:7px;margin-top:7px;flex-wrap:wrap}
+.cart-item-task{font-size:10px;color:var(--t3);background:none;border:none;cursor:pointer;text-decoration:underline;padding:0;font-family:var(--body);transition:color .12s}
+.cart-item-task:hover{color:var(--ink)}
+.cart-item-remove{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--error);background:none;border:none;cursor:pointer;padding:0;transition:color .12s}
+.cart-item-remove:hover{color:#8a2828}
+.cart-item-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0}
+.cart-item-total{font-family:var(--display);font-size:14px;font-weight:700;color:var(--ink)}
+.cart-item.is-over .cart-item-total{color:var(--error)}
+.cart-foot{flex-shrink:0;padding:16px 22px;border-top:1px solid var(--stroke);background:var(--white);display:flex;flex-direction:column;gap:12px}
+.cart-foot-row{display:flex;align-items:baseline;justify-content:space-between;font-size:15px}
+.cart-foot-row .gl{color:var(--t2)}
+.cart-foot-row .gv{font-family:var(--display);font-size:18px;font-weight:700;color:var(--ink)}
+.cart-foot-row.over .gv{color:var(--error)}
+.cart-foot-actions{display:flex;gap:8px}
+.cart-foot-actions .btn{flex:1;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:11px 16px;border:1px solid var(--stroke);background:var(--white);color:var(--ink);cursor:pointer;transition:all .12s}
+.cart-foot-actions .btn:hover{border-color:var(--ink)}
+.cart-foot-actions .btn.primary{background:var(--ink);color:var(--white);border-color:var(--ink)}
+.cart-foot-actions .btn.primary:hover{background:#000}
+.cart-empty{padding:60px 30px;text-align:center;color:var(--t3);display:flex;flex-direction:column;align-items:center;gap:10px}
+.cart-empty svg{width:36px;height:36px;stroke:currentColor;stroke-width:1.3;fill:none;opacity:.6}
+
+/* ── Gallery (context-for-shopping view) ── */
+.gallery{max-width:none;margin:0;padding:22px 28px 56px;display:flex;flex-direction:column;gap:22px}
+.gal-head{background:var(--white);border:1px solid var(--ink);padding:18px 22px;display:flex;align-items:flex-start;justify-content:space-between;gap:20px}
+.gal-head-l{min-width:0}
+.gal-head-eyebrow{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--t3);margin-bottom:4px}
+.gal-head-name{font-family:var(--display);font-size:18px;font-weight:700;color:var(--ink);line-height:1.2;letter-spacing:-.01em}
+.gal-head-opt{font-size:15px;color:var(--t2);margin-top:3px}
+.gal-head-r{flex-shrink:0;display:flex;gap:14px;text-align:right}
+.gal-head-stat{display:flex;flex-direction:column;gap:2px}
+.gal-head-stat .k{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--t3)}
+.gal-head-stat .v{font-family:var(--display);font-size:14px;font-weight:700;color:var(--ink)}
+
+.gal-sec{display:flex;flex-direction:column;gap:10px}
+.gal-sec-h{display:flex;align-items:baseline;gap:10px}
+.gal-sec-h .lbl{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--t3)}
+.gal-sec-h .sub{font-size:10px;color:var(--t2)}
+.gal-sec-h .ct{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--t3);letter-spacing:.04em}
+
+.gal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.gal-photo{aspect-ratio:4/3;background:var(--sunken);border:1px solid var(--stroke);display:flex;align-items:center;justify-content:center;color:var(--t3);position:relative;cursor:pointer;transition:border-color .12s;overflow:hidden}
+.gal-photo:hover{border-color:var(--midtone)}
+/* No longer opens anything: the photo drawer these tiles led to is gone.
+   Drops the pointer and the hover so they read as the thumbnails they are. */
+.gal-photo.is-static{cursor:default}
+.gal-photo.is-static:hover{border-color:var(--stroke)}
+.gal-photo svg{width:28px;height:28px;stroke:currentColor;stroke-width:1.3;fill:none}
+.gal-photo .cap{position:absolute;bottom:0;left:0;right:0;font-family:var(--mono);font-size:8.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--t2);background:rgba(255,253,248,.92);padding:4px 7px;border-top:1px solid var(--stroke)}
+.gal-photo .tag{position:absolute;top:6px;left:6px;font-family:var(--mono);font-size:8.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:var(--ink);color:var(--white);padding:2px 6px}
+.gal-photo .tag.task{background:var(--accent);color:var(--ink)}
+.gal-photo .tag.inspo{background:#2E5A87;color:var(--white)}
+
+.gal-coord{display:flex;flex-direction:column;gap:0;background:var(--white);border:1px solid var(--stroke)}
+.gal-coord-item{display:grid;grid-template-columns:64px 1fr auto;gap:14px;padding:12px 14px;align-items:center;border-bottom:1px solid var(--stroke);cursor:pointer;transition:background .1s}
+.gal-coord-item:last-child{border-bottom:0}
+.gal-coord-item:hover{background:var(--app-bg)}
+.gal-coord-item.self{background:var(--wash);cursor:default}
+.gal-coord-item.self:hover{background:var(--wash)}
+.gal-coord-thumb{width:64px;aspect-ratio:1;background:var(--sunken);border:1px solid var(--stroke);display:flex;align-items:center;justify-content:center;color:var(--t3)}
+.gal-coord-thumb svg{width:24px;height:24px;stroke:currentColor;stroke-width:1.3;fill:none}
+.gal-coord-mid{min-width:0;display:flex;flex-direction:column;gap:2px}
+.gal-coord-task{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--t3)}
+.gal-coord-prod{font-size:15px;font-weight:700;color:var(--ink);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gal-coord-prod.muted{color:var(--t3);font-style:italic;font-weight:500}
+.gal-coord-meta{font-family:var(--mono);font-size:10px;color:var(--t2);letter-spacing:.02em}
+.gal-coord-status{flex-shrink:0;font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border:1px solid currentColor;color:var(--success);background:rgba(46,144,72,.10)}
+.gal-coord-status.pending{color:var(--t3);background:transparent}
+.gal-coord-status.self{background:var(--ink);color:var(--white);border-color:var(--ink)}
+
+.gal-notes{background:var(--white);border:1px solid var(--stroke);padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.gal-note{display:flex;flex-direction:column;gap:4px;padding-bottom:10px;border-bottom:1px dashed var(--stroke)}
+.gal-note:last-child{border-bottom:0;padding-bottom:0}
+.gal-note-meta{display:flex;gap:8px;font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--t3)}
+.gal-note-meta .who{color:var(--ink)}
+.gal-note-body{font-size:12px;color:var(--t2);line-height:1.55}
+
+/* ── Drawing-variant Gallery ────────────────────────────────────────────
+   Ported from the Kai Web Right-Panel prototype. Renders the full-scope
+   photo overview: Unsorted section at top, then each room with its group
+   photos + task subsections. Scoped to `.gal.ds-set` so it doesn't fight
+   the existing task-focused gallery styles above. */
+.gal.ds-set{padding:20px 22px 40px;max-width:none;display:block;background:var(--app-bg)}
+.gal.ds-set .gal-sec{margin-bottom:22px;display:block}
+.gal.ds-set .gal-sec:last-child{margin-bottom:0}
+.gal.ds-set .gal-grphead{display:flex;align-items:center;gap:10px;margin-bottom:0;padding:9px 0;position:sticky;top:-1px;z-index:6;background:var(--app-bg)}
+.gal.ds-set .gal-grphead::before,.gal.ds-set .gal-grphead::after{content:'';position:absolute;left:0;right:0;height:3px;background:var(--app-bg);pointer-events:none}
+.gal.ds-set .gal-grphead::before{top:-3px}
+.gal.ds-set .gal-grphead::after{bottom:-3px}
+.gal.ds-set .gal-grphead-rule{flex:1;height:1px;background:var(--stroke)}
+.gal.ds-set .gal-grpname{font-family:var(--display);font-size:15px;font-weight:700;color:var(--ink);letter-spacing:-.01em;background:none;border:0;padding:0;display:inline-block}
+.gal.ds-set .gal-grpname.gal-link,.gal.ds-set .ds-tasklabel.gal-link{cursor:pointer;transition:background .12s;padding:1px 3px;margin:-1px -3px;align-self:flex-start}
+.gal.ds-set .gal-grpname.gal-link:hover,.gal.ds-set .ds-tasklabel.gal-link:hover{background:var(--accent)}
+.gal.ds-set .gal-grpmeta{font-size:12px;color:var(--t2)}
+.gal.ds-set .gal-grpmeta .sep{color:var(--t3);margin:0 7px}
+.gal.ds-set .gal-toggle{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--t2);background:none;border:0;cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;transition:color .12s;padding:0}
+.gal.ds-set .gal-toggle:hover{color:var(--ink)}
+.gal.ds-set .gal-toggle svg{width:11px;height:11px}
+.gal.ds-set .ds-add{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--t2);background:none;border:1px solid var(--stroke);padding:3px 8px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;transition:all .12s;flex-shrink:0}
+.gal.ds-set .ds-add svg{width:11px;height:11px}
+.gal.ds-set .ds-add:hover{color:var(--ink);border-color:var(--ink);background:var(--white)}
+.gal.ds-set .ds-add-sm{padding:2px 7px;font-size:9px}
+.gal.ds-set .ds-grpsub{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--t3);margin:12px 0 8px}
+.gal.ds-set .ds-frame{position:relative;padding:0}
+.gal.ds-set .ds-frame-tight{padding:0;margin-bottom:2px}
+.gal.ds-set .ds-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;background:transparent;border:0}
+.gal.ds-set .ds-photo{aspect-ratio:4/3;background:var(--stroke);cursor:pointer;position:relative;overflow:hidden;transition:opacity .12s;border:0;display:block}
+.gal.ds-set .ds-photo:hover{opacity:1;border:0}
+.gal.ds-set .ds-check{position:absolute;top:5px;left:5px;z-index:4;width:20px;height:20px;padding:0;background:rgba(255,253,248,.85);border:1.5px solid var(--stroke);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:background .12s,border-color .12s}
+.gal.ds-set .ds-check svg{width:13px;height:13px;opacity:.35;transition:opacity .12s}
+.gal.ds-set .ds-photo:hover .ds-check{background:rgba(255,253,248,.95);border-color:var(--ink)}
+.gal.ds-set .ds-photo:hover .ds-check svg{opacity:1}
+.gal.ds-set .ds-hover{position:absolute;inset:0;z-index:2;padding:7px 8px;display:flex;flex-direction:column;justify-content:space-between;opacity:0;transition:opacity .12s;pointer-events:none;background:linear-gradient(to bottom,rgba(26,26,26,.5) 0%,rgba(26,26,26,0) 30%,rgba(26,26,26,0) 55%,rgba(26,26,26,.78) 100%)}
+.gal.ds-set .ds-photo:hover .ds-hover{opacity:1}
+.gal.ds-set .ds-hover-top{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;padding-left:26px}
+.gal.ds-set .ds-hover-tag{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:rgba(26,26,26,.55);border:1px solid rgba(255,255,255,.35);padding:2px 6px;line-height:1.3}
+.gal.ds-set .ds-photo-unsorted .ds-hover-tag{background:var(--error);border-color:var(--error)}
+.gal.ds-set /* Two lines of text with the source glyph pinned to the far right, so the
+   fact that a photo came out of a video is legible without reading. */
+.ds-hover-info{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+.ds-hover-lines{display:flex;flex-direction:column;gap:1px;min-width:0}
+.ds-hover-vid{flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px}
+.ds-hover-vid svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:1.6;stroke-linejoin:round}
+.gal.ds-set .ds-hover-who{font-family:var(--body);font-size:10px;font-weight:700;color:#fff;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gal.ds-set .ds-hover-sub{font-family:var(--mono);font-size:9px;letter-spacing:.03em;color:rgba(255,255,255,.85);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gal.ds-set .ds-taskhead{position:sticky;top:36px;z-index:5;background:var(--app-bg);display:flex;flex-direction:column;gap:3px;padding:7px 0 8px;margin-top:6px}
+.gal.ds-set .ds-taskhead-top{display:flex;align-items:center;gap:8px}
+.gal.ds-set .ds-taskhead .ds-tasklabel{font-family:var(--body);font-size:12px;font-weight:700;color:var(--ink);letter-spacing:-.005em;background:none;border:0;padding:0}
+.gal.ds-set .ds-taskhead .ds-taskopt{font-family:var(--body);font-size:12px;font-weight:400;color:var(--t2);line-height:1.4}
+.gal.ds-set .ds-taskhead .ds-taskmeta{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.04em;color:var(--t2);white-space:nowrap}
+.gal.ds-set .ds-taskhead .ds-taskrule{flex:1;height:1px;background:var(--stroke)}
+.gal.ds-set .ds-taskhead.ds-empty .ds-tasklabel{color:var(--t2)}
+.gal.ds-set .ds-taskhead .ds-emptyflag{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--error);border:1px solid var(--error);padding:1px 5px;white-space:nowrap}
+.gal.ds-set .ds-scopebar{display:flex;align-items:center;gap:9px;margin-bottom:20px;padding-bottom:12px;border-bottom:1px solid var(--stroke)}
+.gal.ds-set .bc-back{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--t2);background:none;border:1px solid var(--stroke);padding:5px 10px 5px 8px;cursor:pointer;transition:all .12s}
+.gal.ds-set .bc-back svg{width:12px;height:12px}
+.gal.ds-set .bc-back:hover{color:var(--ink);border-color:var(--ink);background:var(--white)}
+.gal.ds-set .bc-sep{font-family:var(--mono);font-size:12px;color:var(--t3)}
+.gal.ds-set .bc-here{font-family:var(--display);font-size:14px;font-weight:700;color:var(--ink);letter-spacing:-.01em}
+.gal.ds-set .ds-titleblock{margin:30px 0 0;border:1.5px solid var(--ink);background:var(--white)}
+.gal.ds-set .ds-tb-row{display:flex;align-items:stretch}
+.gal.ds-set .ds-tb-project{flex:1;padding:12px 16px;display:flex;flex-direction:column;gap:7px;justify-content:center}
+.gal.ds-set .ds-tb-cell{padding:12px 16px;display:flex;flex-direction:column;gap:6px;justify-content:center;border-left:1px solid var(--stroke);min-width:120px}
+.gal.ds-set .ds-tb-label{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--t3)}
+.gal.ds-set .ds-tb-name{font-family:var(--mono);font-size:15px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink)}
+.gal.ds-set .ds-tb-val{font-family:var(--mono);font-size:15px;font-weight:700;letter-spacing:.06em;color:var(--ink)}
+/* Responsive shrink for narrower right-panel widths. */
+@media (max-width: 1080px){ .gal.ds-set .ds-grid{grid-template-columns:repeat(5,1fr)} }
+@media (max-width: 780px){ .gal.ds-set .ds-grid{grid-template-columns:repeat(4,1fr)} }
+
+.gal-info{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;background:var(--white);border:1px solid var(--stroke)}
+.gal-info-cell{padding:12px 14px;display:flex;flex-direction:column;gap:2px;border-right:1px solid var(--stroke)}
+.gal-info-cell:last-child{border-right:0}
+.gal-info-cell .k{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--t3)}
+.gal-info-cell .v{font-size:15px;font-weight:500;color:var(--ink);font-feature-settings:"tnum" 1,"lnum" 1}
+.gal-info-cell .v.over{color:var(--error)}
+
+/* shortcut to flip to shop mode for the active task */
+.gal-shop-btn{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:8px 14px;border:1px solid var(--ink);background:var(--ink);color:var(--white);cursor:pointer;transition:background .12s;margin-top:8px}
+.gal-shop-btn:hover{background:#000}
+.gal-shop-btn svg{width:11px;height:11px;stroke:currentColor;stroke-width:1.6;fill:none}
+
+/* Empty state when no task is selected */
+.shop-empty{max-width:480px;margin:80px auto 0;text-align:center;padding:40px 20px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.shop-empty-icon{width:48px;height:48px;color:var(--t3);margin-bottom:4px}
+.shop-empty-icon svg{width:100%;height:100%;stroke:currentColor;stroke-width:1.3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.shop-empty-title{font-family:var(--display);font-size:18px;font-weight:700;color:var(--ink)}
+.shop-empty-desc{font-size:15px;color:var(--t2);line-height:1.55}
+/* Auxiliary block below the primary empty state — surfaces the "N tasks
+   still need a product" nudge with quick-jump actions, or a compact green
+   "all done" confirmation. Kept low-contrast so it doesn't compete with
+   the primary "Pick a task to edit" message. */
+.shop-empty-aux{margin-top:22px;padding-top:22px;border-top:1px dashed var(--stroke);width:100%;display:flex;flex-direction:column;align-items:center;gap:12px}
+.shop-empty-aux-lbl{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--t3)}
+.shop-empty-aux-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.shop-empty-aux-done{display:inline-flex;align-items:center;gap:8px;font-family:var(--body);font-size:13px;color:var(--success);font-weight:700}
+.shop-empty-aux-done svg{width:16px;height:16px;stroke:currentColor;fill:none;flex-shrink:0}
+
+/* ── PANO view: 2-rowed photo strips ───────────────────────────────
+   Ported from the Compare prototype's po-strips pattern. Each scoped
+   section shows two horizontally-scrolling strips: task photos on top,
+   group photos below with an "Group photos" label. Reads as a compact
+   visual summary of everything captured in a room. */
+.pano{padding:22px 28px 60px;max-width:none;margin:0;display:flex;flex-direction:column;gap:20px}
+.pano-sec{background:var(--white);border:1px solid var(--stroke);overflow:hidden}
+.pano-sec-hdr{display:flex;align-items:center;gap:10px;padding:11px 16px;border-bottom:1px solid var(--stroke);background:var(--sunken,#F4F0E6)}
+.pano-sec-name{font-family:var(--display);font-size:15px;font-weight:700;color:var(--ink);letter-spacing:-.005em}
+.pano-sec-meta{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--t3);white-space:nowrap}
+.pano-sec-rule{flex:1;height:1px;background:var(--stroke)}
+/* Two horizontal strips per section */
+.pano-strip{display:flex;flex-direction:column;gap:6px;padding:12px 16px;border-bottom:1px solid rgba(0,0,0,.04)}
+.pano-strip:last-child{border-bottom:0}
+.pano-strip-lbl{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--t3)}
+.pano-strip-lbl .ct{color:var(--t2);margin-left:4px}
+.pano-strip-scroll{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin}
+.pano-strip-scroll::-webkit-scrollbar{height:6px}
+.pano-strip-scroll::-webkit-scrollbar-thumb{background:var(--stroke);border-radius:3px}
+.pano-tile{flex:0 0 auto;width:120px;aspect-ratio:16/9;background:var(--stroke);cursor:pointer;position:relative;transition:transform .12s,box-shadow .12s;overflow:hidden;outline:2px solid transparent;outline-offset:-2px}
+.pano-tile:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(26,26,26,.12)}
+/* Group tiles carry a subtle dashed inner border in addition to the room
+   color, so scope (group vs task) is distinguishable at a glance. */
+.pano-tile.pano-group::after{content:'';position:absolute;inset:3px;border:1px dashed rgba(26,26,26,.35);pointer-events:none}
+.pano-tile-cap{position:absolute;bottom:0;left:0;right:0;font-family:var(--mono);font-size:8.5px;font-weight:700;letter-spacing:.06em;color:#fff;background:linear-gradient(to top,rgba(26,26,26,.85) 0%,rgba(26,26,26,0) 100%);padding:12px 6px 4px}
+/* Walk badge dot in the top-right corner of each tile — communicates which
+   walk this photo came from. Filtering by walk hides everything else. */
+.pano-tile-walk{position:absolute;top:5px;right:5px;width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 1.5px rgba(255,255,255,.85);pointer-events:none}
+/* ── Pano header controls ──────────────────────────────────────────
+   Walk filter dropdown + room-color legend. */
+/* ── Pano · closeout timeline-grid (Compare right-panel port) ─────────
+   Rows = walks, columns = tasks. Head bar carries prev/current/next task
+   with L/R nav arrows. Left rail per band is a walk-date picker; each
+   photo cell paints a room-tinted top stripe and a diagonal-stripe empty
+   state so missing photos read at a glance. Slider at the bottom scrubs
+   through the full slot list with per-group tab labels.
+
+   Design tokens map: --bg → --white / --sunken, --border → --stroke,
+   --border-mid → --midtone, --t1/t2/t3 → --ink/--t2/--t3, --charcoal
+   → --ink, --rm → 4px, --r → 3px, --font → --body, --mono → --mono. */
+.tl-root{display:flex;flex-direction:column;background:transparent;color:var(--ink);font-family:var(--body);min-height:520px}
+.tl-head{display:grid;grid-template-columns:1fr 1fr 1fr;column-gap:10px;padding:10px 12px 8px;border-bottom:1px solid var(--stroke);flex-shrink:0;align-items:stretch;background:transparent}
+.tl-col-head{font-size:12px;font-weight:500;color:var(--t2);padding:4px 8px;text-align:left;display:flex;align-items:center;gap:8px;min-width:0;border:1px solid var(--stroke);background:#F7F5F0;min-height:40px}
+.tl-col-head.current{color:var(--ink);font-weight:700;background:var(--sunken);border-color:var(--midtone)}
+.tl-col-label{flex:1;min-width:0;font-size:12px;display:flex;flex-direction:column;gap:1px;line-height:1.25}
+.tl-col-title{color:var(--ink);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl-col-head.current .tl-col-title{font-weight:700}
+.tl-col-meta{font-family:var(--mono);font-size:9.5px;color:var(--t3);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl-col-empty{color:var(--t3);font-style:italic}
+/* Nav glyph is now a visual affordance only — the whole tl-col-head cell
+   is the click target. Kept the circle chip so users still spot the "click
+   me" cue at a glance. */
+.tl-col-nav{flex-shrink:0;width:26px;height:26px;background:var(--white);border:1px solid var(--stroke);color:var(--t2);display:inline-flex;align-items:center;justify-content:center;padding:0;transition:background .12s,color .12s,border-color .12s,transform .12s;pointer-events:none}
+.tl-col-nav svg{width:12px;height:12px;stroke:currentColor;fill:none}
+/* Whole prev / next cell is clickable — hover lifts the glyph + swaps the
+   card background so the click zone reads as one big target. */
+.tl-col-head.is-clickable{cursor:pointer;outline:none}
+.tl-col-head.is-clickable:hover{background:var(--sunken);border-color:var(--midtone);color:var(--ink)}
+.tl-col-head.is-clickable:hover .tl-col-nav{background:var(--sunken);color:var(--ink);border-color:var(--midtone);transform:scale(1.06)}
+.tl-col-head.is-clickable:hover .tl-col-title{color:var(--ink)}
+.tl-col-head.is-clickable:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.tl-col-head.is-disabled{opacity:.4;cursor:not-allowed}
+.tl-col-head.is-disabled .tl-col-nav{opacity:.6}
+/* Body wraps both bands + Add-date placeholder */
+.tl-body{flex:1;display:flex;flex-direction:column;gap:8px;padding:8px 12px 14px;overflow:auto;background:var(--white)}

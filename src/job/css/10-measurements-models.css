@@ -1,0 +1,1134 @@
+/* ══════════════════════════════════════════════════════════════════
+   MEASUREMENTS TAB — ported from Kai-Merged.html
+   The room index, the Project Measurements rollup and table, and the
+   per-room floor plan with its toolbox. Taken as a block so the tab
+   behaves the way it does in that file; nothing else came across with
+   it. Selectors lost their .kwg wrapper, which this file doesn't have.
+   ══════════════════════════════════════════════════════════════════ */
+:root{--paper:var(--app-bg);--rollup:#F4F0E6;--tbl-head:#EBE6DB}
+.fp-wrap{display:flex;height:100%;min-height:520px;position:relative;overflow:hidden}
+.fp-canvas{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;padding:24px 24px;position:relative;
+  background:var(--paper);
+  background-image:
+    linear-gradient(rgba(26,26,26,.04) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(26,26,26,.04) 1px,transparent 1px);
+  background-size:24px 24px;}
+.fp-room{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.fp-svg{width:100%;height:100%;overflow:visible}
+.fp-svgtag{font-family:var(--mono);font-size:10px;font-weight:700;fill:var(--ink)}
+.fp-panel{position:relative;width:340px;flex-shrink:0;background:var(--white);border-left:1px solid var(--stroke);overflow-y:auto;transition:width .18s ease,transform .18s ease}
+/* The same divider the scope rail uses, mirrored: the grip sits on the
+   panel's outer edge and the arrow points the way the panel will travel.
+   The width transition is off while dragging so the panel stays glued to
+   the pointer. */
+.fp-handle{flex:0 0 auto;width:9px;margin:0 -4px;cursor:col-resize;position:relative;z-index:30;
+  background:transparent}
+.fp-handle::before{content:'';position:absolute;left:4px;top:0;bottom:0;width:1px;
+  background:var(--stroke);transition:background .12s}
+.fp-handle:hover::before,.fp-handle.dragging::before{background:var(--midtone)}
+.fp-handle .grip{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:13px;height:40px;background:var(--white);border:1px solid var(--stroke);
+  display:flex;align-items:center;justify-content:center;transition:border-color .12s}
+.fp-handle:hover .grip{border-color:var(--midtone)}
+.fp-handle .grip svg{width:11px;height:11px;stroke:var(--t3);transition:stroke .12s}
+.fp-handle:hover .grip svg{stroke:var(--ink)}
+.fp-handle:focus-visible .grip{border-color:var(--ink);outline:2px solid var(--ink);outline-offset:2px}
+/* Shut, the divider line goes away and only the grip is left to pull on. */
+.fp-wrap.panel-collapsed .fp-handle{width:0;margin:0;cursor:pointer;overflow:visible}
+.fp-wrap.panel-collapsed .fp-handle::before{display:none}
+.fp-wrap.panel-collapsed .fp-handle .grip{left:auto;right:0;transform:translateY(-50%)}
+.fp-wrap.panel-collapsed .fp-handle:hover .grip{background:var(--sunken);border-color:var(--ink)}
+body.col-resizing .fp-panel{transition:none}
+.fp-panel.collapsed{width:0;border-left:none}
+.fp-panel.collapsed .fp-panel-inner{opacity:0;pointer-events:none}
+.fp-panel-inner{padding:13px 16px 13px;transition:opacity .12s}
+.fp-paneltoggle{position:absolute;top:16px;right:16px;z-index:6;display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 12px;background:var(--white);border:1px solid var(--stroke);color:var(--midtone);font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:color .12s,border-color .12s}
+.fp-paneltoggle:hover{color:var(--ink);border-color:var(--ink)}
+.fp-paneltoggle svg{width:15px;height:15px}
+.fp-viewtoggle{display:flex;border:1px solid var(--ink);margin-bottom:16px}
+.fp-viewtoggle-canvas{position:absolute;top:16px;left:50%;transform:translateX(-50%);z-index:6;margin-bottom:0;background:var(--white);box-shadow:0 1px 4px rgba(26,26,26,.08)}
+.fp-vt{flex:1;height:34px;display:flex;align-items:center;justify-content:center;white-space:nowrap;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--midtone);background:var(--white);border:none;padding:0 20px;cursor:pointer;transition:background .12s,color .12s}
+.fp-vt+.fp-vt{border-left:1px solid var(--ink)}
+.fp-vt.active{background:var(--ink);color:var(--white)}
+.fp-3d-ph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100%;height:100%;color:var(--t2)}
+.fp-3d-ph-title{font-family:var(--display);font-size:22px;font-weight:700;color:var(--ink)}
+.fp-3d-ph-sub{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--t3)}
+.fp-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.fp-stats-3{grid-template-columns:1fr 1fr 1fr;gap:8px}
+.fp-stats-3 .fp-stat{padding:11px 10px}
+.fp-stats-3 .fp-stat-val{font-size:18px}
+.fp-stats-3 .fp-stat-unit{display:block;margin-left:0;margin-top:2px}
+.fp-stat{background:var(--sunken);border:1px solid var(--stroke);padding:9px 11px;display:flex;flex-direction:column;gap:3px}
+.fp-stat-label{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--midtone)}
+.fp-stat-val{font-family:var(--display);font-size:26px;font-weight:700;color:var(--ink);letter-spacing:-.01em;line-height:1}
+.fp-stat-unit{font-family:var(--body);font-size:12px;font-weight:400;color:var(--midtone);margin-left:5px;letter-spacing:0}
+.fp-rule{height:1px;background:var(--stroke);margin:10px 0}
+.fp-dimrow{display:flex;align-items:center;justify-content:space-between;padding:3px 0}
+.fp-dim-label{font-family:var(--display);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.02em;color:var(--ink)}
+.fp-dim-ctrl{display:flex;align-items:baseline;gap:5px;background:var(--white);border:1px solid var(--stroke);padding:3px 11px;cursor:text;transition:border-color .12s;min-width:82px;justify-content:flex-end}
+.fp-dim-ctrl:hover{border-color:var(--ink)}
+.fp-dim-val{font-family:var(--display);font-size:14px;font-weight:700;color:var(--ink);letter-spacing:-.01em;text-align:right}
+.fp-dim-unit{font-family:var(--body);font-size:12px;font-weight:400;color:var(--midtone)}
+.fp-flooring-hd{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--midtone);margin-bottom:7px}
+.fp-floor-item{border:1px solid var(--stroke);background:var(--white);margin-bottom:8px}
+.fp-floor-item-hd{display:flex;align-items:center;gap:11px;padding:10px 12px;cursor:pointer}
+.fp-floor-item.selected{border-color:var(--ink)}
+.fp-floor-item.selected .fp-floor-item-hd{background:#FBFCC9}
+.fp-floor-item .fp-floor-swatch svg{display:block}
+.fp-floor-del{width:22px;height:22px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:none;border:none;color:var(--midtone);cursor:pointer;transition:color .12s;margin-right:-4px}
+.fp-floor-del:hover{color:var(--error)}
+.fp-floor-del svg{width:11px;height:11px}
+.fp-item-fields{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px 8px;padding:12px;border-top:1px solid var(--stroke)}
+.fp-if{display:flex;flex-direction:column;gap:4px}
+.fp-if-label{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--midtone)}
+.fp-if-box{display:flex;align-items:center;border:1px solid var(--stroke);background:var(--white);height:30px}
+.fp-if-input{width:100%;min-width:0;border:none;background:none;outline:none;text-align:left;font-family:var(--display);font-size:14px;font-weight:700;color:var(--ink);padding:0 4px 0 8px;-moz-appearance:textfield}
+.fp-if-input::-webkit-outer-spin-button, .fp-if-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.fp-if-unit{font-family:var(--body);font-size:10px;color:var(--midtone);padding-right:8px}
+.fp-item-rect{cursor:move}
+.fp-corner-tri{fill:var(--white);stroke:var(--ink);stroke-width:1.2;cursor:crosshair}
+.fp-side-h{fill:var(--white);stroke:var(--ink);stroke-width:1.2}
+.fp-rot-stalk{stroke:var(--ink);stroke-width:1.2}
+.fp-rot-knob{fill:var(--white);stroke:var(--ink);stroke-width:1.2;cursor:grab}
+.fp-rot-ico{stroke:var(--ink);stroke-width:1.1}
+.fp-item-label{font-family:var(--mono);font-size:10px;font-weight:700;fill:var(--ink);pointer-events:none;text-transform:uppercase;letter-spacing:.04em}
+.fp-floor-swatch{width:22px;height:22px;flex-shrink:0}
+.fp-floor-swatch.fp-floor-swatch-empty{border:1px solid var(--stroke);background-image:repeating-linear-gradient(45deg,var(--stroke) 0,var(--stroke) 1px,transparent 1px,transparent 5px)}
+.fp-wall-swatch{border:2.5px solid var(--ink);background:var(--paper);background-image:linear-gradient(rgba(26,26,26,.10) 1px,transparent 1px),linear-gradient(90deg,rgba(26,26,26,.10) 1px,transparent 1px);background-size:6px 6px}
+.fp-obj-swatch{border:1px solid var(--ink);background:var(--midtone)}
+.fp-counter-swatch{border:1px solid var(--ink);background:var(--stroke)}
+.fp-item-fields-obj{grid-template-columns:1fr 1fr 1fr 1fr}
+.fp-if-wide{grid-column:1 / -1}
+.fp-if-text{text-align:left}
+.fp-if-select{padding:0;position:relative}
+.fp-if-sel{width:100%;border:none;background:none;outline:none;font-family:var(--body);font-size:13px;color:var(--ink);padding:0 26px 0 8px;height:28px;cursor:pointer;-webkit-appearance:none;-moz-appearance:none;appearance:none}
+.fp-if-caret{position:absolute;right:9px;top:50%;transform:translateY(-50%);width:10px;height:6px;color:var(--midtone);pointer-events:none}
+.fp-typedd{position:relative;width:100%}
+.fp-type-btn{position:relative;width:100%;justify-content:flex-start;gap:0;padding:0 26px 0 8px;font-family:var(--body);font-size:13px;color:var(--ink);cursor:pointer;text-align:left}
+.fp-type-val{flex:1}
+.fp-type-menu{display:none;position:absolute;left:0;top:calc(100% + 4px);z-index:25;width:100%;min-width:150px;background:var(--white);border:1px solid var(--ink);box-shadow:0 8px 24px rgba(26,26,26,.14);padding:4px;max-height:230px;overflow-y:auto}
+.fp-type-menu.open{display:block}
+.fp-type-opt{display:block;width:100%;text-align:left;padding:8px 10px;background:none;border:none;cursor:pointer;font-family:var(--body);font-size:13px;color:var(--ink);transition:background .1s}
+.fp-type-opt:hover{background:var(--sunken)}
+.fp-type-opt.active{background:var(--sunken);font-weight:700}
+.fp-floor-name{flex:1;font-family:var(--body);font-size:14px;color:var(--ink)}
+.fp-floor-unset{color:var(--midtone);font-style:italic}
+.fp-floor-area{font-family:var(--display);font-size:15px;font-weight:700;color:var(--ink)}
+.fp-floor-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.fp-floor-controls .fp-check{margin-bottom:0}
+.fp-floor-controls .fp-add{flex-shrink:0}
+.fp-check{display:flex;align-items:center;gap:10px;font-family:var(--body);font-size:14px;color:var(--ink);cursor:pointer;margin-bottom:12px}
+.fp-check-box{width:20px;height:20px;border:1.5px solid var(--ink);display:flex;align-items:center;justify-content:center;color:transparent;flex-shrink:0}
+.fp-check-box.checked{background:var(--ink);color:var(--white)}
+.fp-check-box svg{width:12px;height:12px}
+.fp-addgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fp-addgrid-3{grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px}
+.fp-addgrid-3 .fp-add{padding:12px 4px}
+.fp-add{display:flex;align-items:center;justify-content:center;gap:6px;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink);background:var(--white);border:1px solid var(--stroke);padding:12px 8px;cursor:pointer;transition:border-color .12s,background .12s}
+.fp-add-full{width:100%}
+.fp-add svg{width:11px;height:11px}
+.fp-add:hover{border-color:var(--ink);background:var(--sunken)}
+.fp-flooring-dd{position:relative;flex-shrink:0}
+.fp-flooring-menu{display:none;position:absolute;left:0;bottom:calc(100% + 6px);z-index:20;min-width:200px;background:var(--white);border:1px solid var(--ink);box-shadow:0 8px 24px rgba(26,26,26,.14);padding:4px}
+.fp-flooring-menu.open{display:block}
+.fp-floor-opt{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;background:none;border:none;cursor:pointer;text-align:left;transition:background .1s}
+.fp-floor-opt:hover{background:var(--sunken)}
+.fp-floor-opt .fp-floor-swatch{width:22px;height:22px;flex-shrink:0;border:none;background:none}
+.fp-floor-opt .fp-floor-swatch svg{display:block}
+.fp-floor-opt-name{font-family:var(--body);font-size:13px;color:var(--ink)}
+.fp-panel-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.fp-panel-title{font-family:var(--display);font-size:18px;font-weight:700;color:var(--ink);letter-spacing:-.01em}
+.fp-close{width:30px;height:30px;display:flex;align-items:center;justify-content:center;background:none;border:none;color:var(--midtone);cursor:pointer;transition:color .12s;margin-right:-6px}
+.fp-close:hover{color:var(--ink)}
+.fp-close svg{width:14px;height:14px}
+.fp-hint{font-family:var(--body);font-size:13px;line-height:1.5;color:var(--midtone);margin-bottom:16px}
+.fps-wrap{padding:22px 24px 40px}
+.fps-switch{display:flex;align-items:center;gap:8px;margin-bottom:22px;padding-bottom:16px;border-bottom:1px solid var(--stroke)}
+.fps-switch-lb{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--midtone);margin-right:2px}
+.fps-sw{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--midtone);background:var(--white);border:1px solid var(--stroke);padding:6px 10px;cursor:pointer;transition:border-color .12s,background .12s,color .12s}
+.fps-sw:hover{border-color:var(--ink);color:var(--ink)}
+.fps-sw.on{background:var(--accent);border-color:var(--ink);color:var(--ink)}
+.fps-center{display:flex;flex-direction:column;align-items:center;text-align:center;padding:74px 24px 88px;max-width:620px;margin:0 auto}
+.fps-center .fps-glyph{margin:0 0 24px;width:36px;height:28px}
+.fps-c-title{font-family:var(--display);font-size:26px;font-weight:700;letter-spacing:-.01em;color:var(--ink);line-height:1.15;margin:0 0 16px}
+.fps-c-sub{font-family:var(--body);font-size:15px;line-height:1.65;color:var(--midtone);margin:0;max-width:470px}
+.fps-glyph{display:block}
+.fps-hd{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--midtone);margin-bottom:10px}
+.fps-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.fps-card{border:1px solid var(--stroke);background:var(--white);padding:13px 14px;cursor:pointer;text-align:left;font:inherit;transition:border-color .12s,background .12s;display:flex;flex-direction:column;gap:10px}
+.fps-card:hover{border-color:var(--ink);background:#FBFCC9}
+.fps-card.unmeasured{background:repeating-linear-gradient(45deg,#FFFDF8 0,#FFFDF8 4px,transparent 4px,transparent 9px)}
+.fps-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.fps-name{font-family:var(--display);font-size:15px;font-weight:700;color:var(--ink);line-height:1.25}
+.fps-dims{font-family:var(--mono);font-size:10px;letter-spacing:.05em;color:var(--ink);white-space:nowrap}
+.fps-dims.none{color:var(--midtone);font-style:italic;font-family:var(--body);font-size:12px;letter-spacing:0}
+.fps-mini{display:block}
+.fps-foot{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.fps-area{font-family:var(--mono);font-size:10px;color:var(--midtone)}
+.fps-ov{padding:4px 0 18px}
+.fps-ov-hd{
+  font-family:var(--mono);font-size:10px;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--midtone);
+  margin-bottom:14px;
+}
+.fps-ov-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:18px 24px;
+}
+.fps-ov-cell{display:flex;flex-direction:column;gap:5px;min-width:0}
+.fps-ov-k{
+  font-family:var(--mono);font-size:9.5px;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--midtone);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.fps-ov-v{
+  font-family:var(--body);font-size:22px;font-weight:700;
+  color:var(--ink);line-height:1.1;letter-spacing:-.01em;
+}
+.fps-unit{
+  font-size:10px;font-weight:500;color:var(--midtone);
+  margin-left:4px;letter-spacing:0;
+}
+.fps-dash{color:var(--stroke);font-weight:700}
+.fps-tblwrap{padding:6px 0 22px;border-top:1px solid var(--stroke);margin-top:2px}
+.fps-tblwrap .fps-ov-hd{padding-top:16px}
+.fps-tbl{
+  width:100%;border-collapse:collapse;
+  border:1px solid var(--stroke);background:var(--white);
+}
+.fps-tbl th{
+  font-family:var(--mono);font-size:9.5px;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--midtone);
+  text-align:right;background:var(--sunken);
+  border-bottom:1px solid var(--stroke);white-space:nowrap;
+}
+.fps-tbl th.fps-th-name,
+.fps-tbl th.fps-th-dim{text-align:left}
+.fps-tbl td{
+  font-family:var(--body);font-size:12px;font-weight:700;color:var(--ink);
+  letter-spacing:-.01em;
+  text-align:right;
+  border-bottom:1px solid var(--stroke);white-space:nowrap;
+}
+.fps-tbl td.fps-td-name{text-align:left;font-weight:500}
+.fps-tbl td.fps-td-dim{text-align:left;color:var(--midtone);font-size:12px}
+.fps-tbl tr:last-child td{border-bottom:none}
+.fps-tbl tr.fps-tr-total td{
+  background:var(--sunken);font-weight:700;
+  border-bottom:1px solid var(--stroke);
+}
+.fps-tbl tr.fps-tr-unmeasured td.fps-td-name{color:var(--midtone)}
+@media (max-width:1100px){
+.fps-ov-grid{grid-template-columns:repeat(3,1fr)}
+}
+@media (max-width:820px){
+.fps-ov-grid{grid-template-columns:repeat(2,1fr)}
+}
+.fps-tblscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.fps-tbl{min-width:0;width:100%;table-layout:auto}
+.fps-tbl th,
+.fps-tbl td{padding:11px 7px}
+.fps-tbl th{padding-top:13px;padding-bottom:13px}
+.fps-tbl th.fps-th-name,
+.fps-tbl td.fps-td-name{padding-left:14px;padding-right:8px}
+.fps-tbl th:last-child,
+.fps-tbl td:last-child{padding-right:14px;padding-left:7px}
+.fps-tbl tr.fps-tr-total td{padding-top:12px;padding-bottom:12px}
+.fps-td-dim{white-space:nowrap}
+.fps-thumb-wrap{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:18px;height:18px;vertical-align:middle;margin-right:9px;flex:0 0 auto;
+}
+.fps-thumb{display:block}
+.fps-dimtxt{vertical-align:middle}
+.fps-tbl tr.fps-tr{cursor:pointer;transition:background .1s}
+.fps-tbl tr.fps-tr:hover td{background:var(--wash)}
+.fps-tbl tr.fps-tr:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.fps-tbl tr.fps-tr:hover td.fps-td-name{color:var(--ink);font-weight:700}
+.fps-ov-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:1400px){
+.fps-ov-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (max-width:1100px){
+.fps-ov-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:820px){
+.fps-ov-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+.fps-ov-card{
+  background:var(--white);
+  border:1px solid var(--stroke);
+  padding:22px 26px 20px;
+  margin-bottom:22px;
+}
+.fps-ov-title{
+  display:flex;align-items:center;gap:10px;
+  margin-bottom:20px;
+}
+.fps-ov-titletxt{
+  font-family:var(--display);font-size:22px;font-weight:700;
+  color:var(--ink);line-height:1.2;letter-spacing:-.01em;
+}
+.fps-ov-tag{flex:0 0 auto;display:block}
+.fps-tbl td.fps-td-name{
+  font-family:var(--body);font-size:12px;font-weight:500;
+  letter-spacing:0;color:var(--ink);
+}
+.fps-tbl tr.fps-tr:hover td.fps-td-name{font-weight:700}
+.fps-tbl td.fps-td-dim{
+  font-family:var(--body);font-size:12px;font-weight:400;
+  letter-spacing:0;color:var(--midtone);
+}
+.fps-tbl th.fps-th-name,
+.fps-tbl th.fps-th-dim{text-align:left}
+.fps-tbl tr.fps-tr-total td.fps-td-name{
+  /* Section LABEL (a name, uppercase) — Maxeville, like .grp-name.
+     The figures in this row are numbers and stay Circular XX. */
+  font-family:var(--display);font-weight:700;letter-spacing:0;
+  text-transform:uppercase;font-size:10px;
+}
+.fps-ov-none{font-family:var(--body);font-weight:400;font-style:italic}
+.fps-unit{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.04em}
+.fps-tbl tr.fps-tr-total td:not(.fps-td-name):not(.fps-td-dim){
+  font-family:var(--body);font-weight:700;letter-spacing:-.01em;
+}
+.fps-ov-v{font-family:var(--body)}
+.fps-unit{font-family:var(--body);font-weight:500;letter-spacing:0}
+.fps-tblwrap{padding:0 0 28px}
+.fps-tblwrap .fps-ov-hd{margin-bottom:12px}
+.fps-tbl th,
+.fps-tbl th.fps-th-name,
+.fps-tbl th.fps-th-dim{
+  font-size:10px;letter-spacing:.04em;
+}
+.fps-tbl td{font-size:12px}
+.fps-tbl td.fps-td-name{font-size:12px}
+.fps-tbl td.fps-td-dim{font-size:12px}
+.fps-tbl tr.fps-tr-total td{font-size:12px}
+.fps-tbl tr.fps-tr-total td.fps-td-name{font-size:12px}
+.fps-tbl .fps-unit{font-size:10px}
+.fps-ov-card{
+  background:var(--white);
+  border:1px solid var(--stroke);
+  padding:20px 24px 22px;
+  margin-bottom:22px;
+}
+.fps-ov-title{margin-bottom:18px}
+.fps-ov-titletxt{
+  font-family:var(--display);font-size:22px;font-weight:700;
+  letter-spacing:-.01em;text-transform:none;color:var(--ink);line-height:1.2;
+}
+.fps-ov-k{
+  font-family:var(--mono);font-size:9.5px;font-weight:500;
+  letter-spacing:.11em;text-transform:uppercase;color:var(--midtone);
+  white-space:nowrap;
+}
+.fps-ov-main{
+  /* Both groups sit together on the LEFT (no space-between pushing support
+     to the far edge), with a thin vertical rule dividing the lead figures
+     from the supporting metrics. */
+  display:flex;align-items:flex-end;justify-content:flex-start;
+  /* A tight row gap, because the only thing that wraps onto a second
+     line here is Table — and a 26px hole above a button reads as a
+     missing row rather than as the same row continued. */
+  gap:12px 26px;flex-wrap:wrap;
+}
+.fps-ov-lead{display:flex;gap:44px;flex-wrap:wrap}
+/* Out of the row entirely, in the card's top right corner. As a member
+   of the figures' row it was the one thing that wrapped, and a button
+   sitting alone on a line under the measurements read as an orphan
+   rather than as a control. It opens what the card is showing, so the
+   corner of the card is where it belongs — and from there it cannot
+   push the figures around at any width. */
+.fps-ov-card{position:relative;container-type:inline-size;container-name:fpsov}
+.fps-ov-table{position:absolute;top:18px;right:20px;margin:0;z-index:2}
+/* Room kept clear for it, so a wrapped figure never runs underneath. */
+.fps-ov-main{padding-right:96px}
+.fps-ov-support{
+  display:flex;gap:34px;flex-wrap:wrap;padding-bottom:3px;
+  /* Divider between Measured area and Perimeter. */
+  padding-left:26px;border-left:1px solid var(--stroke);
+  align-self:stretch;align-items:flex-end;
+}
+/* The rule divides two groups standing side by side. Once the card is
+   narrow enough that the supporting figures drop to their own line there
+   is nothing to its left any more, and it reads as a stray mark hanging
+   off the first word. Keyed to the card rather than the window, because
+   the card gets narrow in a split while the window stays wide. */
+@container fpsov (max-width:640px){
+  .fps-ov-support{padding-left:0;border-left:0}
+}
+.fps-ov-m{display:flex;flex-direction:column;gap:6px;min-width:0}
+.fps-ov-v{
+  font-family:var(--body);font-weight:700;color:var(--ink);
+  line-height:1.05;letter-spacing:-.02em;white-space:nowrap;
+}
+.fps-ov-m-lead .fps-ov-v{font-size:18px}
+.fps-ov-m-lead .fps-ov-k{color:var(--ink)}
+.fps-ov-m-sup .fps-ov-v{font-size:15px}
+.fps-ov-v .fps-unit{
+  font-family:var(--body);font-weight:500;color:var(--midtone);
+  letter-spacing:0;margin-left:4px;
+}
+.fps-ov-m-lead .fps-ov-v .fps-unit{font-size:10px}
+.fps-ov-m-sup  .fps-ov-v .fps-unit{font-size:10px}
+.fps-ov-floorblock{
+  margin-top:22px;padding-top:0;border-top:none;
+}
+.fps-ov-floorhd{
+  display:flex;align-items:baseline;gap:10px;margin-bottom:11px;
+}
+.fps-ov-floortotal{
+  font-family:var(--body);font-size:13px;font-weight:700;
+  color:var(--ink);letter-spacing:-.01em;
+}
+.fps-ov-floortotal .fps-unit{
+  font-family:var(--body);font-size:10px;font-weight:500;
+  color:var(--midtone);letter-spacing:0;margin-left:3px;
+}
+.fps-ov-chips{display:flex;flex-wrap:wrap;gap:8px}
+/* The pane's own title row, formatted like the sections on Overview, with
+   the control that opens the full sheet holding the right edge. */
+/* The measurements pane uppercases and tracks out everything inside it,
+   so a page title dropped in here inherited all of it. Reset to the same
+   title style the other tabs use. */
+.fps-hd{padding:4px 0 14px}
+.fps-hd .art-sec-title{text-transform:none;letter-spacing:-.01em;font-weight:700}
+.fps-hd .art-sec-desc{text-transform:none;letter-spacing:0;font-weight:400}
+.art-sec-cta.is-ghost{background:var(--white);color:var(--ink);border-color:var(--ink)}
+.art-sec-cta.is-ghost:hover{background:var(--ink);color:var(--white);filter:none}
+.fps-ov-chip{
+  display:flex;align-items:center;gap:9px;
+  background:var(--sunken);border:1px solid var(--stroke);
+  padding:7px 12px 7px 8px;
+}
+.fps-ov-chip-sw{display:flex;flex:0 0 auto;line-height:0}
+.fps-ov-chip-sw svg{display:block;width:22px;height:22px}
+.fps-ov-chip-txt{display:flex;flex-direction:column;gap:3px;min-width:0}
+.fps-ov-chip-k{
+  font-family:var(--mono);font-size:9px;font-weight:500;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--midtone);
+}
+.fps-ov-chip-v{
+  font-family:var(--body);font-size:12px;font-weight:700;
+  color:var(--ink);letter-spacing:-.01em;white-space:nowrap;
+}
+.fps-ov-chip-v .fps-unit{
+  font-family:var(--body);font-size:9.5px;font-weight:500;
+  color:var(--midtone);letter-spacing:0;margin-left:3px;
+}
+.fps-ov-none{font-family:var(--body);font-weight:400;font-style:italic;color:var(--midtone)}
+@media (max-width:1000px){
+.fps-ov-main{gap:20px}
+.fps-ov-lead{gap:30px}
+.fps-ov-support{gap:24px;padding-left:20px}
+}
+.fps-tbl th{background:var(--tbl-head)}
+.fps-tbl tr.fps-tr-total td{
+  background:var(--rollup);
+  border-top:1px solid var(--stroke);
+  border-bottom:1px solid var(--stroke);
+}
+.fps-tblwrap{padding:0 0 28px}
+.fps-ov-title{margin-bottom:20px}
+.fps-viewtoggle{
+  display:inline-flex;border:1px solid var(--ink);
+  margin:0 0 18px;
+}
+.fps-vt{
+  height:32px;padding:0 18px;
+  display:flex;align-items:center;justify-content:center;white-space:nowrap;
+  font-family:var(--mono);font-size:10px;font-weight:700;
+  letter-spacing:.08em;text-transform:uppercase;
+  background:var(--white);color:var(--ink);
+  border:none;cursor:pointer;transition:background .12s,color .12s;
+}
+.fps-vt + .fps-vt{border-left:1px solid var(--ink)}
+.fps-vt:hover:not(.active){background:var(--sunken)}
+.fps-vt.active{background:var(--ink);color:var(--white)}
+.fpsh-wrap .fps-grid{
+  grid-template-columns:repeat(auto-fill,minmax(268px,1fr));
+  gap:14px;
+}
+.meas-host{container:meas / inline-size}
+.meas-host.is-plan{height:100%;display:flex;min-height:0}
+.meas-host.is-plan .fp-wrap{flex:1;min-height:0;height:auto}
+.meas-host.is-plan .fp-panel{min-height:0}
+/* Same size as the address on the Overview tab: both are the headline of a
+   tab's first card, and at 28px against the Overview's 21px the two tabs
+   looked like two different documents side by side in a split. It steps
+   down with the pane exactly as the Overview's does. */
+@container meas (max-width:400px){
+  .fps-ov-titletxt{font-size:18px}
+}
+@container meas (max-width:620px){
+  .fpsh-wrap .fps-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .fpsh-wrap .fps-card{padding:12px 12px 10px;gap:9px}
+  .fpsh-wrap .fps-name{font-size:14px}
+  .fpsh-wrap .fps-dims{font-size:9.5px}
+  .fps-ov-lead{gap:24px}
+  .fps-ov-support{gap:18px}
+}
+.fpsh-wrap .fps-card{
+  padding:16px 16px 14px;
+  gap:12px;
+}
+.fpsh-wrap .fps-card-top{align-items:baseline}
+.fpsh-wrap .fps-name{font-size:15px}
+.fpsh-wrap .fps-area{
+  font-family:var(--body);font-size:12px;font-weight:700;
+  color:var(--ink);letter-spacing:-.01em;
+}
+.fpsh-wrap .fps-mini{display:block;margin:0 auto}
+.fpsh-wrap .fps-dims{
+  font-family:var(--body);font-size:12px;font-weight:500;
+  letter-spacing:0;color:var(--midtone);
+}
+.fps-mats{
+  display:flex;flex-direction:column;gap:0;
+  border-top:1px solid var(--stroke);padding-top:4px;
+}
+.fps-mrow{
+  display:grid;grid-template-columns:22px 1fr auto;
+  align-items:center;gap:9px;padding:6px 0;
+}
+.fps-mrow + .fps-mrow{border-top:1px solid var(--stroke)}
+.fps-mrow-sw{display:flex;line-height:0;width:22px;height:22px}
+.fps-mrow-sw svg{display:block;width:22px;height:22px}
+.fps-mrow-k{
+  font-family:var(--mono);font-size:9px;font-weight:700;
+  letter-spacing:.09em;text-transform:uppercase;color:var(--midtone);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.fps-mrow-v{
+  font-family:var(--body);font-size:12px;font-weight:700;
+  color:var(--ink);letter-spacing:-.01em;white-space:nowrap;
+}
+.fps-mrow-v .fps-unit{
+  font-family:var(--body);font-size:9.5px;font-weight:500;
+  color:var(--midtone);letter-spacing:0;margin-left:2px;
+}
+.fps-mrow-total .fps-mrow-k{color:var(--ink)}
+.fps-mrow-none .fps-mrow-k{
+  grid-column:1 / -1;font-style:italic;font-weight:500;
+  text-transform:none;letter-spacing:.02em;font-size:10px;
+}
+.fps-card.unmeasured .fps-name{color:var(--midtone)}
+.fps-card:hover{border-color:var(--ink);background:var(--wash)}
+/* The room being read, while the plan is held at overview level. Same
+   wash the navigator, the editor and the gallery use for the same
+   task's room. */
+.fps-card.is-reading{background:var(--sel-wash);border-color:var(--ink)}
+.fpsh-wrap .fps-foot{
+  display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+  padding-top:2px;
+}
+.fps-foot-k{
+  font-family:var(--mono);font-size:9px;font-weight:700;
+  letter-spacing:.09em;text-transform:uppercase;color:var(--midtone);
+  white-space:nowrap;
+}
+.fpsh-wrap .fps-card-top .fps-dims{
+  font-family:var(--body);font-size:12px;font-weight:500;
+  letter-spacing:0;color:var(--midtone);white-space:nowrap;text-align:right;
+}
+.fpsh-wrap .fps-card-top .fps-dims.none{
+  font-style:italic;
+}
+.fpsh-wrap .fps-foot .fps-area{
+  font-family:var(--body);font-size:13px;font-weight:700;
+  letter-spacing:-.01em;color:var(--ink);white-space:nowrap;text-align:right;
+}
+.fpsh-wrap .fps-foot .fps-area .fps-unit{
+  font-family:var(--body);font-size:10px;font-weight:500;
+  color:var(--midtone);letter-spacing:0;margin-left:2px;
+}
+.fpsh-wrap .fps-foot .fps-area.none{
+  font-weight:700;color:var(--stroke);
+}
+.fps-mrow-total{
+  grid-template-columns:1fr auto;
+}
+.fps-mrow-total .fps-mrow-k{
+  grid-column:1;
+  color:var(--ink);
+}
+.fps-th-u{
+  font-family:var(--mono);font-size:8.5px;font-weight:500;
+  color:var(--midtone);margin-left:2px;letter-spacing:.02em;
+  text-transform:lowercase;
+}
+.fps-tbl td.fps-td-dim{white-space:nowrap;color:var(--midtone)}
+.fps-td-dim .fps-dimtxt{margin-left:0}
+.fps-thumb-wrap{margin-right:0}
+.fps-tbl th:nth-child(n+3),
+.fps-tbl td:nth-child(n+3){text-align:right}
+.fps-tblscroll{overflow-x:auto}
+.fps-legend{
+  display:flex;flex-wrap:wrap;gap:6px 16px;
+  margin-top:12px;padding-top:11px;border-top:1px solid var(--stroke);
+}
+.fps-leg-i{
+  font-family:var(--body);font-size:10px;color:var(--midtone);
+  white-space:nowrap;
+}
+.fps-leg-i b{
+  font-family:var(--mono);font-size:9px;font-weight:700;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--ink);
+  margin-right:3px;
+}
+.fps-ov-title{
+  display:flex;align-items:baseline;justify-content:space-between;gap:16px;
+}
+.fps-ov-link{
+  display:inline-flex;align-items:center;gap:5px;
+  font-family:var(--mono);font-size:10px;font-weight:700;
+  letter-spacing:.08em;text-transform:uppercase;
+  color:var(--ink);background:var(--accent);border:none;
+  cursor:pointer;padding:2px 5px;white-space:nowrap;
+  transition:background .12s;
+}
+.fps-ov-link:hover{background:var(--accent-deep)}
+.fps-ov-link svg{display:block}
+.fps-modal-backdrop{
+  position:fixed;inset:0;z-index:200;
+  background:rgba(26,26,26,.42);
+  display:flex;align-items:center;justify-content:center;
+  padding:32px;
+  animation:fpsFade .12s ease-out;
+}
+@keyframes fpsFade{from{opacity:0}to{opacity:1}}
+.fps-modal{
+  background:var(--white);border:1px solid var(--ink);
+  width:min(1100px, 100%);max-height:calc(100vh - 64px);
+  display:flex;flex-direction:column;
+  box-shadow:0 24px 60px rgba(26,26,26,.28);
+}
+.fps-modal-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:18px 22px;border-bottom:1px solid var(--stroke);flex:0 0 auto;
+}
+.fps-modal-title{
+  font-family:var(--display);font-size:18px;font-weight:700;
+  letter-spacing:-.01em;color:var(--ink);
+}
+.fps-modal-x{
+  width:30px;height:30px;flex:0 0 auto;
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;line-height:1;color:var(--midtone);
+  background:none;border:1px solid transparent;cursor:pointer;
+  transition:color .12s,border-color .12s;
+}
+.fps-modal-x:hover{color:var(--ink);border-color:var(--stroke)}
+.fps-modal-body{
+  padding:20px 22px 24px;overflow:auto;flex:1 1 auto;
+}
+.fps-modal-body .fps-tbl{min-width:0;width:100%}
+.fp-floor-swatch-empty{
+  display:flex;align-items:center;justify-content:center;line-height:0;
+}
+.fp-floor-swatch-empty svg{display:block}
+.meas-plan-d{font-family:var(--body);font-size:13px;color:var(--t3)}
+
+.media{display:flex;flex-direction:column;min-height:100%}
+.media-hd{flex:none;padding:20px 16px 2px}
+.media-hd .art-sec-title{text-transform:none;letter-spacing:-.01em;font-weight:700}
+.pm-hd.is-off{display:none}
+/* ── Dragging a selection ────────────────────────────────────────────
+   The bin is not in the layout until there is something to put in it, so
+   it is fixed and hidden rather than a reserved strip. */
+.md-bin{position:fixed;right:26px;bottom:26px;transform:translateY(14px);
+  display:none;align-items:center;gap:9px;padding:11px 18px;
+  background:var(--white);border:1px dashed var(--error);color:var(--error);
+  font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.09em;
+  text-transform:uppercase;z-index:960;pointer-events:none;
+  box-shadow:0 8px 24px rgba(0,0,0,.14);opacity:0;transition:opacity .12s,transform .12s}
+.md-bin svg{width:15px;height:15px;flex:none}
+body.md-dragging .md-bin{display:flex;pointer-events:auto;opacity:1;transform:translateY(0)}
+body.md-over-bin .md-bin{background:var(--error);border-style:solid;color:var(--white)}
+/* What is being carried dims where it currently sits, so the grid reads as
+   a place the selection has left rather than one it is still in. */
+body.md-dragging .pm-tile.is-sel{opacity:.4}
+/* The question asked at the point of the drop. */
+/* A stack, not a row. Three choices side by side made a card wider than
+   the tiles it came from, and it had to be read left to right before any
+   of it could be answered. */
+.md-ask{position:fixed;z-index:1200;background:var(--white);border:1px solid var(--ink);
+  box-shadow:0 10px 30px rgba(0,0,0,.18);width:184px}
+.md-ask-hd{padding:9px 12px 8px;border-bottom:1px solid var(--stroke);
+  font-family:var(--body);font-size:12px;color:var(--t2);line-height:1.35}
+.md-ask-hd b{color:var(--ink);font-weight:700}
+.md-ask-acts{display:flex;flex-direction:column}
+.md-ask-btn{display:block;width:100%;padding:9px 12px;background:none;border:0;cursor:pointer;
+  text-align:left;font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--t2);white-space:nowrap}
+.md-ask-btn + .md-ask-btn{border-top:1px solid var(--stroke)}
+.md-ask-btn:hover:not(:disabled){background:var(--sunken);color:var(--ink)}
+.md-ask-btn.is-primary{color:var(--ink)}
+.md-ask-btn.is-cancel{color:var(--t3)}
+.md-ask-btn.is-danger{color:var(--error)}
+.md-ask-btn.is-danger:hover{background:var(--error);color:var(--white)}
+.md-ask-btn:disabled{opacity:.4;cursor:default}
+.media-bar{display:flex;align-items:center;gap:10px;margin-left:auto;flex:none}
+.media-bar-sp{flex:1}
+.media-bar-note{font-family:var(--mono);font-size:8.5px;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--t3)}
+.media-seg{height:26px}
+.media-seg button{font-size:10px;padding:0 10px}
+.media-body{flex:1;min-height:0}
+.media-body.is-gallery{background:var(--ink)}
+#pmInline{display:block}
+.pm-panel.is-inline{position:static;inset:auto;width:auto;height:auto;max-width:none;max-height:none;
+  min-height:100%;border:0;border-radius:0;box-shadow:none;background:transparent;transform:none}
+/* Inline, the pane is the scroller: a second one inside it would trap
+   the grid in a box and strand the bulk bar below the fold. */
+.pm-panel.is-inline .pm-body{overflow:visible;padding:18px 20px 80px}
+.pm-panel.is-inline .pm-hd{position:sticky;top:0;z-index:4;background:var(--ink)}
+/* The bulk bar floated over a fixed overlay. Inline it rides the bottom
+   of the pane it belongs to. */
+.pm-panel.is-inline .pm-bar{position:sticky;bottom:0}
+.pm-panel.is-inline .pm-close{display:none}
+
+/* ── The gallery, relit ───────────────────────────────────────────────
+   The manager was built as a dark takeover. It is a tab now — part of
+   the app rather than something laid over it — so it takes the app's
+   ground and the app's ink. Everything below is the dark panel's own
+   rules restated for a light one; the originals stay put so nothing
+   else that borrows them changes. */
+/* Transparent, not the flat app colour: an opaque fill here painted over
+   the work area's grid, so Media was the one tab sitting on blank paper
+   while every other tab sat on the ruled ground. */
+.media-body.is-gallery{background:transparent}
+.pm-panel.is-inline{color:var(--ink)}
+.pm-panel.is-inline .pm-hd{background:var(--app-bg);border-bottom:1px solid var(--stroke);padding:12px 16px 10px}
+.pm-panel.is-inline .pm-count{color:var(--t3)}
+/* A band header is a label, not a heading: one voice — Maxeville at
+   label size, in tan — across the name, the kind and the count. Two of
+   the three were ink and the count was in the body face, so one line
+   was carrying three different treatments. */
+.pm-panel.is-inline .pm-sec-name.is-group,
+.pm-panel.is-inline .pm-sec-name.is-task,
+.pm-panel.is-inline .pm-sec-kind,
+.pm-panel.is-inline .pm-sec-n{font-family:var(--display);font-size:10px;font-weight:700;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--t3)}
+/* The count holds the right edge of the band, the way a figure does in
+   every table in the product. */
+.pm-panel.is-inline .pm-sec-n{margin-left:auto;text-align:right}
+.pm-panel.is-inline .pm-sec-room{color:var(--t3)}
+.pm-panel.is-inline .pm-sec-kind{color:var(--t3)}
+.pm-panel.is-inline .pm-sec-n{color:var(--t3)}
+.pm-panel.is-inline .pm-empty{color:var(--t3)}
+.pm-panel.is-inline .pm-tile .pgd-photo-date{color:var(--t2)}
+.pm-panel.is-inline .pm-tile .pgd-photo-date .pgd-photo-date-walk{color:var(--t3)}
+.pm-panel.is-inline .pm-tile:hover .pm-check{box-shadow:0 0 0 3px rgba(26,26,26,.12)}
+.pm-panel.is-inline .pm-check:hover{box-shadow:0 0 0 4px rgba(26,26,26,.16)}
+/* Crumbs and the bulk bar: same two colours, opposite jobs. The trail is
+   quiet; the bar has to be found from anywhere on a long scroll, so it
+   keeps the ink ground it had. */
+.pm-panel.is-inline .pm-crumb,.pm-panel.is-inline .pm-crumbs,
+.pm-panel.is-inline .pm-crumb-sep{color:var(--t3)}
+.pm-panel.is-inline .pm-crumb:hover{color:var(--ink)}
+.pm-panel.is-inline .pm-bar{z-index:12;background:var(--white);border-top:1px solid var(--ink);
+  padding:11px 16px}
+.pm-panel.is-inline .pm-bar-n{color:var(--ink)}
+.pm-panel.is-inline .pm-bar-btn{border-color:var(--stroke);color:var(--t2);background:none}
+.pm-panel.is-inline .pm-bar-btn:hover{border-color:var(--ink);color:var(--ink)}
+.pm-panel.is-inline .pm-bar-btn.is-primary{background:var(--ink);border-color:var(--ink);color:var(--white)}
+.pm-panel.is-inline .pm-bar-btn.is-danger{color:var(--error);border-color:var(--stroke)}
+.pm-panel.is-inline .pm-bar-btn{transition:background .12s,border-color .12s,color .12s}
+.pm-panel.is-inline .pm-bar-btn:hover{background:var(--wash);border-color:var(--ink);color:var(--ink)}
+.pm-panel.is-inline .pm-bar-btn.is-primary:hover{background:var(--midtone);border-color:var(--midtone);color:var(--white)}
+.pm-panel.is-inline .pm-bar-btn.is-danger:hover{background:var(--error);border-color:var(--error);color:var(--white)}
+.pm-panel.is-inline .pm-bar-btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+/* The way out of the selection, not a verb for it — and not a button
+   either. Delete and Move or copy are the two things you came to the bar
+   to do; boxing the close put a third button of equal weight beside them.
+   The glyph alone, coming up to ink on hover. */
+.pm-bar-btn.is-x,.pm-panel.is-inline .pm-bar-btn.is-x{width:34px;min-width:34px;padding:0;
+  display:inline-flex;align-items:center;justify-content:center;
+  background:none;border:0;color:var(--t3)}
+.pm-bar-btn.is-x:hover,.pm-panel.is-inline .pm-bar-btn.is-x:hover{background:none;border:0;color:var(--ink)}
+.pm-bar-btn.is-x svg{width:13px;height:13px;fill:none;stroke:currentColor;
+  stroke-width:1.7;stroke-linecap:round}
+.pm-panel.is-inline .pm-bar-div{background:var(--stroke)}
+.pm-panel.is-inline .pm-bar-warn{color:var(--ink)}
+/* Move or copy was the last dark thing left over from the takeover. */
+.pm-panel.is-inline .pm-menu{background:var(--white);border:1px solid var(--ink);
+  box-shadow:0 -10px 28px rgba(26,26,26,.14)}
+.pm-panel.is-inline .pm-menu-hd{background:var(--white);border-bottom:1px solid var(--stroke)}
+.pm-panel.is-inline .pm-menu-lbl{color:var(--t3)}
+.pm-panel.is-inline .pm-seg{border-color:var(--stroke)}
+.pm-panel.is-inline .pm-seg button{color:var(--t3)}
+.pm-panel.is-inline .pm-seg button+button{border-left-color:var(--stroke)}
+.pm-panel.is-inline .pm-seg button.on{background:var(--ink);color:var(--white)}
+.pm-panel.is-inline .pm-seg button:disabled{opacity:.4;cursor:default}
+.pm-panel.is-inline .pm-tg{color:var(--ink)}
+.pm-panel.is-inline .pm-tg:hover{background:var(--wash)}
+.pm-panel.is-inline .pm-tg.is-group{border-top-color:var(--stroke)}
+.pm-panel.is-inline .pm-tg.is-task{color:var(--t2)}
+.pm-panel.is-inline .pm-tg:disabled{opacity:.35;cursor:default;background:none}
+.pm-panel.is-inline .pm-tg.is-unsorted{border-bottom-color:var(--stroke)}
+.pm-panel.is-inline .pm-tg-sub{color:var(--t3)}
+/* ── The handle ───────────────────────────────────────────────────────
+   22px was a control the size of a thumbnail's corner. Selected reads
+   ink with a white tick — yellow is the hover and the row wash, and it
+   was saying "picked" in the same colour as "pointing at". */
+.pm-panel.is-inline .pm-check{width:18px;height:18px;top:6px;right:6px;border-width:1.5px}
+.pm-panel.is-inline .pm-check svg{width:10px;height:10px}
+.pm-panel.is-inline .pm-tile.is-sel .pm-check{background:var(--ink);border-color:var(--ink);color:var(--white)}
+.pm-panel.is-inline .pm-tile.is-sel:hover .pm-check{color:var(--white)}
+.pm-panel.is-inline .pm-tile.is-sel .pgd-photo,
+.pm-panel.is-inline .pm-tile.is-sel .pm-vid-frame{outline:2px solid var(--ink);outline-offset:-2px}
+
+/* ── Tighter ──────────────────────────────────────────────────────────
+   A gallery is a grid of pictures; the air between the sections was
+   making it read as a stack of separate ones. */
+.pm-panel.is-inline .pm-body{padding:8px 16px 72px}
+.pm-panel.is-inline .pm-sec{margin-bottom:16px}
+.pm-panel.is-inline .pm-sec-hd{margin-bottom:7px}
+/* The minimum sets how many fit; 1fr makes them share what is actually
+   there. A fixed maximum sized each tile and left the remainder as a
+   strip of white down the right — five tiles and a gap where a sixth
+   nearly fitted. With 1fr the row is divided exactly: the count comes
+   from the minimum, the width comes from the pane. Large lands on four
+   across at full width and Small on eight, and both reflow down as the
+   pane narrows rather than stranding space. */
+.pm-panel.is-inline .pm-grid{grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:6px}
+/* The middle step. Between a 145px contact sheet and a 380px tile there was
+   nothing, and 380 is wide enough that most panes show one column of it. */
+body.media-md .pm-panel.is-inline .pm-grid{grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:10px}
+body.media-big .pm-panel.is-inline .pm-grid{grid-template-columns:repeat(auto-fill,minmax(380px,1fr))}
+.pm-panel.is-inline .pm-tile .pgd-photo{aspect-ratio:4/3;height:auto}
+.pm-panel.is-inline .pm-tile-open .pgd-photo{pointer-events:none}
+/* Always on. Hiding the box behind an Edit tool meant two clicks before
+   you could move or delete anything, on the one surface where moving and
+   deleting is most of the work. The box is small, sits in the corner, and
+   the rest of the tile still opens the photo. */
+.pm-panel.is-inline .pm-check{visibility:visible}
+.pm-panel.is-inline .pm-tile-open{cursor:pointer}
+.pm-panel.is-inline .pm-tile .pgd-photo-cap,
+.pm-panel.is-inline .pm-tile .pgd-photo-date{display:none}
+.pm-panel.is-inline .pm-tile .pgd-photo-meta{opacity:0;transition:opacity .12s}
+.pm-panel.is-inline .pm-tile:hover .pgd-photo-meta,
+.pm-panel.is-inline .pm-tile:focus-within .pgd-photo-meta{opacity:1}
+.pm-panel.is-inline .pm-grid.is-empty{display:block}
+
+/* ── Adding ───────────────────────────────────────────────────────────
+   A plus beside the section name instead of a cell-sized "Drag here" in
+   every section. Dropping still works on the whole section, which is
+   what the drag state below announces — the tile was advertising a
+   target that was already larger than itself. */
+.pm-panel.is-inline .pm-sec-add{flex:none;width:20px;height:20px;padding:0;display:inline-flex;
+  align-items:center;justify-content:center;background:none;border:1px solid var(--stroke);
+  color:var(--t3);cursor:pointer;opacity:0;transition:opacity .12s,color .12s,border-color .12s}
+.pm-panel.is-inline .pm-sec:hover .pm-sec-add,
+.pm-panel.is-inline .pm-sec-add:focus-visible{opacity:1}
+.pm-panel.is-inline .pm-sec-add:hover{color:var(--ink);border-color:var(--ink)}
+.pm-panel.is-inline .pm-sec-add svg{width:11px;height:11px;stroke:currentColor;stroke-width:1.6;fill:none;stroke-linecap:round}
+.pm-panel.is-inline .pm-empty-hint{display:block;width:100%;padding:12px;text-align:left;
+  background:none;border:1px dashed var(--stroke);color:var(--t3);cursor:pointer;
+  font-family:var(--body);font-size:10px;transition:border-color .12s,color .12s}
+.pm-panel.is-inline .pm-empty-hint:hover{border-color:var(--ink);color:var(--ink)}
+.pm-panel.is-inline .pm-empty-hint b{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+.pm-panel.is-inline .pm-sec.is-drag{outline:2px solid var(--ink);outline-offset:4px;background:var(--sel-wash)}
+
+/* ── The view control ─────────────────────────────────────────────────
+   One button per tab, named by what is on screen, with everything that
+   changes what is on screen inside it. It replaces four segmented
+   switches in three shapes, and it costs the same width whatever the
+   tab puts in it. */
+/* The tools cluster that used to sit at the right of the tab bar is
+   gone — every tool hangs off its own tab now. */
+.act-sel{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 9px;
+  background:var(--white);border:1px solid var(--stroke);color:var(--t2);cursor:pointer;
+  font-family:var(--body);font-size:10px;font-weight:700;white-space:nowrap;
+  transition:border-color .12s,background .12s,color .12s}
+.act-sel svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:1.8;
+  stroke-linecap:round;stroke-linejoin:round}
+.act-sel:hover{border-color:var(--ink);color:var(--ink)}
+.act-sel.is-on{background:var(--ink);border-color:var(--ink);color:var(--white)}
+.view-sel{position:relative;display:inline-flex}
+.view-sel-btn{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 9px;
+  background:var(--white);border:1px solid var(--stroke);color:var(--ink);cursor:pointer;
+  font-family:var(--body);font-size:10px;font-weight:700;white-space:nowrap;
+  transition:border-color .12s}
+.view-sel-btn:hover,.view-sel.is-open .view-sel-btn{border-color:var(--ink)}
+.view-sel-btn svg{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:1.6;flex:none}
+.view-sel-k{font-style:normal;font-family:var(--mono);font-size:8.5px;font-weight:700;
+  letter-spacing:.11em;text-transform:uppercase;color:var(--t3)}
+.view-sel-k::after{content:'';display:inline-block;width:1px;height:10px;margin:0 0 -1px 7px;
+  background:var(--stroke);vertical-align:middle}
+/* Hung from the tab it belongs to, left-aligned under its name. Wider than
+   the plain menu because the groups inside are segmented bars that have to
+   hold three words side by side without clipping. */
+.view-menu.is-tabmenu{top:calc(100% - 7px);left:0;right:auto;min-width:238px;padding-bottom:9px}
+/* One bar per group: square, hairline-divided, the chosen segment filled.
+   Ink means chosen here exactly as it does on the tab's own split glyph —
+   the accent stays on hover, where it means "the one under your cursor". */
+/* No rule between groups. The bars are inset and the labels are not, so a
+   full-bleed hairline cut across both and made the menu read as a stack of
+   panels; a bar is already a closed shape and whitespace is enough to say
+   where one group ends. */
+.view-menu.is-tabmenu .view-menu-k{border-top:0;margin-top:0;padding:15px 12px 5px}
+.view-menu.is-tabmenu .view-menu-k:first-child{padding-top:10px}
+.view-seg{display:flex;margin:0 12px;border:1px solid var(--stroke)}
+.view-seg-b{flex:1 1 0;min-width:0;padding:8px 5px;background:var(--white);border:0;
+  border-right:1px solid var(--stroke);cursor:pointer;font-family:var(--mono);font-size:9px;
+  font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  transition:background .1s,color .1s}
+.view-seg-b:last-child{border-right:0}
+.view-seg-b:hover{background:var(--accent)}
+.view-seg-b.is-on,.view-seg-b.is-on:hover{background:var(--ink);color:var(--white)}
+/* An icon segment is the one case where the label would say less than the
+   mark: three rectangles of increasing size ARE small, medium and large,
+   and the words only restate them. The name is still on the hover card and
+   on the button for a screen reader. */
+/* Black when on, never green — the same box the rest of the app uses. */
+.view-menu-it.is-chk{padding:9px 12px}
+.view-chk{flex:none;display:inline-flex;align-items:center;justify-content:center;
+  width:14px;height:14px;background:var(--white);border:1px solid var(--midtone);
+  transition:background .1s,border-color .1s}
+.view-chk svg{width:10px;height:10px;fill:none;stroke:var(--white);stroke-width:2;
+  stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .1s}
+.view-menu-it.is-chk:hover .view-chk{border-color:var(--ink)}
+.view-menu-it.is-chk.is-on .view-chk{background:var(--ink);border-color:var(--ink)}
+.view-menu-it.is-chk.is-on .view-chk svg{opacity:1}
+.view-seg-b.is-ico{display:flex;align-items:center;justify-content:center;padding:7px 5px}
+/* Icon and word together — the mark carries the shape, the word names it. */
+.view-seg-b.has-ico{display:flex;align-items:center;justify-content:center;gap:7px}
+.view-seg-b.has-ico svg{width:13px;height:13px;flex:none;fill:none;stroke:currentColor;
+  stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.view-seg-b.has-ico span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.view-seg-b.is-ico svg{width:20px;height:14px;fill:none;stroke:currentColor;stroke-width:1.3}
+.view-menu-sep{margin:5px 0;border-top:1px solid var(--stroke)}
+.view-menu{position:absolute;top:30px;right:0;z-index:300;min-width:186px;padding:5px 0;
+  background:var(--white);border:1px solid var(--ink);display:flex;flex-direction:column}
+.view-menu-k{padding:7px 12px 3px;font-family:var(--mono);font-size:8.5px;font-weight:700;
+  letter-spacing:.11em;text-transform:uppercase;color:var(--t3)}
+.view-menu-k:not(:first-child){margin-top:3px;border-top:1px solid var(--stroke);padding-top:9px}
+.view-menu-it{display:flex;align-items:center;gap:7px;padding:6px 12px;text-align:left;
+  background:none;border:0;cursor:pointer;font-family:var(--body);font-size:12px;color:var(--ink)}
+/* Bold, and nothing else. A wash on every chosen row put four yellow
+   bands down a menu that is mostly chosen rows — the colour stopped
+   meaning "this one" and started meaning "a menu". Hover keeps the
+   accent, so the thing under the cursor is still the lit one. */
+.view-menu-it.is-on{font-weight:700}
+/* An export row answers two questions — how much of the document, and in
+   what format — so it carries both: the what in body text, the format as
+   the same mono tag the app uses for every other label. */
+.art-exp-it{justify-content:space-between;gap:20px;width:100%}
+.art-exp-fmt{font-family:var(--mono);font-size:8.5px;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--t3);flex:none}
+.view-menu-it:hover .art-exp-fmt{color:var(--ink)}
+.view-menu-it:hover,.view-menu-it.is-on:hover{background:var(--accent)}
+/* ── The old control strip ────────────────────────────────────────────
+   Kept for the Tools popover's internals; the segmented switches it
+   held now live inside the view menu. */
+
+.media-tools-inline{display:flex;align-items:center;gap:8px;flex:none}
+.media-tools-wrap{display:none;position:relative}
+.media-tools-btn{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px;
+  background:none;border:1px solid var(--stroke);color:var(--t2);cursor:pointer;
+  font-family:var(--body);font-size:10px;font-weight:700;transition:color .12s,border-color .12s}
+.media-tools-btn:hover{color:var(--ink);border-color:var(--ink)}
+.media-tools-btn svg{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:1.6}
+.media-tools-pop{position:absolute;top:30px;right:0;z-index:40;display:flex;flex-direction:column;
+  gap:8px;padding:10px;background:var(--white);border:1px solid var(--ink)}
+.media-tools-pop[hidden]{display:none}
+@container work-hdr (max-width:880px){
+  .media-tools-inline{display:none}
+  .media-tools-wrap{display:inline-block}
+}
+.media-bar .pm-filter{flex:none;border-color:var(--stroke);height:26px}
+.media-bar .pm-filter-b{display:inline-flex;align-items:center;white-space:nowrap}
+.pm-filter{border-color:var(--stroke)}
+.pm-filter-b{color:var(--t3)}
+/* Disabled, the pair still says which side is live — but an inked fill at
+   35% opacity reads as a rendering fault rather than a state, so the
+   active side keeps its outline and loses the fill. */
+.media-bar .pm-filter-b.on:disabled{background:none;color:var(--t2)}
+.media-bar .pm-filter-b:disabled{opacity:.55}
+.pm-filter-b + .pm-filter-b{border-left-color:var(--stroke)}
+.pm-filter-b:hover:not(:disabled):not(.on){background:var(--wash);color:var(--ink)}
+.pm-filter-b.on{background:var(--ink);color:var(--white)}
+/* The takeover's ground is the shell's dark, not a shade of its own. It used
+   to be #141414, six units off the nav rail and top bar it sits against —
+   too small a gap to read as deliberate, too large to read as flush. Uses
+   the token rather than the hex so it tracks --ink. */
+.pm-scrim{position:absolute;inset:0;background:var(--ink)}
+/* Top and left edges are the seam against the shell's top bar and nav rail.
+   Since the takeover now shares --ink with both, nothing marked where one
+   ended and the other began — so it takes the same hairline the header rule
+   under the title uses. Right and bottom are the viewport, so they stay bare.
+   box-sizing is border-box panel-wide, so these draw inside the inset:0 box
+   rather than pushing it. */
+.pm-panel{position:absolute;inset:0;display:flex;flex-direction:column;color:#fff;border-top:1px solid rgba(255,255,255,.14);border-left:1px solid rgba(255,255,255,.14)}
+/* Centre and even padding, both consequences of dropping the eyebrow. The
+   left block used to be two lines, so the close button aligned to its top and
+   the padding leaned top-heavy to sit the eyebrow off the seam. With one line
+   left, flex-start hung the 34px close box below the title's baseline. */
+/* Half the padding it carried. With the buttons unringed the row is doing
+   less work and the old inset left it floating above the stage. */
+.pm-hd{flex-shrink:0;display:flex;align-items:center;gap:20px;padding:9px 12px;border-bottom:1px solid rgba(255,255,255,.14)}
+.pm-hd-l{flex:1;min-width:0}
+/* Centred between the title and the close. Same segmented shape the rail's
+   Group / Contractor switch uses, so it reads as a view control rather than
+   an action. */
+.pm-filter{flex-shrink:0;display:inline-flex;border:1px solid rgba(255,255,255,.28)}
+.pm-filter-b{padding:6px 13px;background:none;border:0;cursor:pointer;font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.6);transition:background .12s,color .12s}
+.pm-filter-b + .pm-filter-b{border-left:1px solid rgba(255,255,255,.28)}
+.pm-filter-b:hover:not(:disabled):not(.on){background:rgba(255,255,255,.1);color:#fff}
+.pm-filter-b.on{background:#fff;color:var(--ink)}
+.pm-filter-b:disabled{opacity:.35;cursor:default}
+.pm-title{font-family:var(--display);font-size:18px;font-weight:700;line-height:1.2;overflow-wrap:anywhere}
+.pm-count{flex-shrink:0;font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#fff}
+/* The one control that always means "leave", in the one place it always is. */
+/* Bare glyphs, like the panel's own controls — a ring around each read as a
+   pair of buttons competing with the title, where these are just the window
+   controls. Sized to match what the panel shows at the smaller size. */
+.pm-shrink{flex-shrink:0;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;
+  padding:0;background:none;border:0;color:rgba(255,255,255,.6);cursor:pointer;margin-right:4px}
+.pm-shrink:hover{background:none;color:#fff}
+.pm-shrink svg{width:15px;height:15px}
+.pm-buildpct{flex-shrink:0;margin-right:12px;font-family:var(--mono);font-size:10px;font-weight:700;
+  letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.55)}
+.pm-close{flex-shrink:0;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;padding:0;background:none;border:1px solid rgba(255,255,255,.22);color:#fff;cursor:pointer;transition:background .12s,border-color .12s}
+.pm-close{width:28px;height:28px;border:0;background:none;color:rgba(255,255,255,.6)}
+.pm-close:hover{background:none;border-color:transparent;color:#fff}
+.pm-close svg{width:15px;height:15px;stroke:currentColor;stroke-width:1.6;fill:none;stroke-linecap:round}
+.pm-body{flex:1;overflow-y:auto;padding:22px 24px 90px}
+.pm-sec{margin-bottom:30px}
+.pm-sec:last-child{margin-bottom:0}
+.pm-sec-hd{display:flex;align-items:center;gap:10px;margin-bottom:12px;min-width:0}
+/* The section whose task is being read, in the wash the navigator uses
+   for the same thing. The head, not the whole section: a gallery of
+   photographs on a yellow ground is a yellow panel, not a mark. */
+.pm-sec.is-reading > .pm-sec-hd{background:var(--sel-wash);
+  box-shadow:-8px 0 0 0 var(--sel-wash),8px 0 0 0 var(--sel-wash)}
+.pm-sec-hd > .pm-sec-n,.pm-sec-hd > .pm-sec-add,.pm-sec-hd > .pm-sec-grouplbl{flex:0 0 auto}
+/* Sits at the end of the header row, hairline and icon-only. Quiet enough
+   to repeat down a long gallery without becoming the thing you see. */
+/* An earlier cleanup removed .pm-sec-add's declaration block but left its
+   selector behind, which then swallowed this rule into an invalid one — so
+   the group name silently lost its mono uppercase treatment and rendered in
+   the body face. */
+/* Two levels, two treatments. A group is mono uppercase with a "group"
+   tag; a task keeps the display face. Reading down the gallery you can tell
+   which level you're at without matching names against the sidebar. */
+.pm-sec-name.is-group{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:#fff}
+.pm-sec-name.is-task{display:inline-flex;align-items:baseline;gap:7px;font-family:var(--mono);font-size:10px;
+  font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:rgba(255,255,255,.88);min-width:0;flex:1}
+/* One line. A long task name used to wrap and push the count down with
+   it; the heading is a label for the grid under it, not a place to read
+   the task — the full name is in the tooltip and on the row it came from. */
+.pm-sec-name.is-task .pm-sec-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pm-sec-room:empty{display:none}
+.pm-sec-room{flex:0 0 auto}
+/* The room leads, quietly — it is the context, not the subject. */
+.pm-sec-room{font-style:normal;color:var(--t3)}
+.pm-sec-room::after{content:'/';margin-left:7px}
+/* The "group" tag takes the group name's exact treatment, so the heading
+   reads as one label — KITCHEN GROUP — rather than a name with a small
+   caption hung off it. */
+.pm-sec-kind{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:#fff}
+/* Highlighter, not an underline: the lemon sits behind the whole label so a
+   group heading reads as a marked line rather than a titled one. Name and
+   tag are wrapped together so the fill runs across both.
+
+   Text flips to ink inside it — white on lemon is unreadable, and this is
+   the one place in the dark takeover where the ground goes light. */
+.pm-sec-grouplbl{display:inline-flex;align-items:baseline;gap:8px;padding:0}
+.pm-sec-grouplbl .pm-sec-name.is-group,
+.pm-sec-grouplbl .pm-sec-kind{color:var(--ink)}
+/* The count takes the photo caption's treatment — body face, 12px, regular,
+   the same .62 white the dates below the tiles use. It was 9.5px bold mono,
+   which read as a tag on the heading rather than a number, and was small
+   enough to be hard to actually read on the dark ground. */
+.pm-sec-n{font-family:var(--body);font-size:12px;font-weight:400;letter-spacing:0;color:rgba(255,255,255,.62)}
+/* ── Date band ────────────────────────────────────────────────────────
+   A rank below the section header, not a second one. The section names
+   the place; the band only dates a run of tiles inside it, so it takes
+   the label voice at the same size and sits lighter, with a hairline
+   carrying the eye across to the count. */
+.pm-band{display:flex;align-items:center;gap:6px;width:100%;margin:16px 0 9px;padding:7px 12px;
+  background:transparent;border:0;border-top:1px solid rgba(255,255,255,.16);cursor:pointer;
+  text-align:left;transition:background .12s}
+.pm-band:first-child{margin-top:0;border-top:0}
+.pm-band:hover{background:rgba(255,255,255,.05)}
+.pm-band .tlg-date-car{flex:0 0 auto;width:11px;height:11px;stroke:var(--t3);fill:none;
+  margin-top:0;transform:rotate(90deg);transition:transform .14s}
+.pm-band.is-shut .tlg-date-car{transform:rotate(0deg)}
+.pm-band-ord,.pm-band-d,.pm-band-n{flex:0 0 auto;font-family:var(--mono);font-size:9.5px;
+  font-weight:700;letter-spacing:.09em;text-transform:uppercase}
+.pm-band-ord{color:rgba(255,255,255,.45)}
+.pm-band-d{color:#fff}
+.pm-band-n{margin-left:auto;color:rgba(255,255,255,.45);font-variant-numeric:tabular-nums}
+.pm-panel.is-inline .pm-band{border-top-color:var(--stroke);background:var(--sunken)}
+.pm-panel.is-inline .pm-band:hover{background:#EDE7DA}
+.pm-panel.is-inline .pm-band-ord{color:var(--t3)}
+.pm-panel.is-inline .pm-band-d{color:var(--ink)}
+.pm-panel.is-inline .pm-band-n{color:var(--t3)}
+.pm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px 12px}
+/* One tile size throughout. Group and task photos were sized differently to
+   signal the level, but the section headings already do that, and two sizes
+   made a scroll through the gallery read as inconsistent rather than
+   structured. */
+
+/* ── add affordances ──────────────────────────────────────────────
+   Dashed rather than solid: these are slots waiting to be filled, not
+   filled things. Both sit on the section's own grid track, so the group
+   sections' smaller tiles carry a correspondingly smaller add. */
+/* The add tile aligns to the top of its track so it sits level with the
+   photos beside it, whose captions hang below the image. */
+
+/* An empty section is a thin line in a long list, so it gives back most of
+   the 30px that separates sections carrying photos. */
+/* Vacant sections used to tighten to 14px because the strip they carried
+   was a slim bar and the full gap read as a hole. They hold a tile the same
+   size as a photo now, so the section is the same shape as any other and
+   takes the same rhythm — halving it made the empty ones look crowded
+   against whatever followed. */
+.pm-sec.is-vacant{margin-bottom:30px}
+
+/* ── drop state (C) ── the same target the rail draws, because it is the
+   same gesture landing in the same place by another route. It used to be a
+   yellow outline here and a dotted tan box over there, so dragging one
+   selection across the screen changed what a destination looked like
+   halfway. Dotted ink on a tan ground, and it names itself rather than
+   leaving you to infer that a lit section is a target. */
+.pm-sec.is-drop{position:relative;outline:1px dotted var(--ink);outline-offset:6px;
+  background:var(--stroke);box-shadow:0 0 0 6px var(--stroke)}
+.pm-sec.is-drop > .pm-sec-hd::after{
+  content:'Drag and drop';margin-left:auto;flex:none;
+  font-family:var(--mono);font-size:8.5px;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--ink);background:var(--stroke);
+  padding:2px 4px;pointer-events:none}
+/* On the dark overlay the tan ground would be a hole cut in the panel, so
+   there the dotted edge does the work on its own. */
+.pm-panel:not(.is-inline) .pm-sec.is-drop{background:rgba(255,255,255,.08);
+  box-shadow:0 0 0 6px rgba(255,255,255,.08);outline-color:rgba(255,255,255,.72)}
+.pm-panel:not(.is-inline) .pm-sec.is-drop > .pm-sec-hd::after{
+  color:var(--white);background:none}
+.pm-sec.is-drop 
+/* What just landed, so a drop into a long list doesn't leave you hunting. */
+@keyframes pmLand{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.pm-tile.is-new{animation:pmLand .28s ease-out}
+.pm-tile.is-new .pgd-photo{outline:2px solid var(--accent);outline-offset:-2px}
+/* The tile is the strip's, unchanged. Only its caption needs to survive the
+   dark ground — the tile itself is an image with its own overlay. */
+.pm-tile{position:relative;min-width:0}
+/* Matches the photo tiles' 4:3 track. Light on the dark takeover, where the
+   panel's tan would read as a photo rather than as an empty slot. */
+/* The wrapper is the grid item; the tile is its 4:3 face. The blank caption
+   under it reserves the line the photos spend on their date, so a row of
+   tiles and a row with the drop tile in it come out the same height. */
+.pm-drop-wrap{display:flex;flex-direction:column;gap:6px}
+.pm-drop-cap{display:block;font-family:var(--body);font-size:10px;line-height:1.35;visibility:hidden}
+.pm-drop-tile{aspect-ratio:4/3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:1.5px dashed rgba(255,255,255,.32);background:rgba(255,255,255,.04);cursor:pointer;font-family:var(--body);color:rgba(255,255,255,.6);text-align:center;transition:border-color .12s,background .12s,color .12s}
+.pm-drop-tile:hover,.pm-drop-tile.is-drag{border-color:rgba(255,255,255,.75);background:rgba(255,255,255,.1);color:#fff}
+.pm-drop-tile svg{width:20px;height:20px;margin-bottom:3px;stroke:currentColor;stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.pm-drop-t{font-size:12px;font-weight:700;line-height:1.2}
+.pm-drop-s{font-size:10px;opacity:.75}
+.pm-drop-tile b{color:#fff;text-decoration:underline;text-underline-offset:2px}
+.pm-drop-tile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}

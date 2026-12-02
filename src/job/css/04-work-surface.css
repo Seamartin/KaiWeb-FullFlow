@@ -1,0 +1,149 @@
+/* ════════════════════════════════════════════════
+   RIGHT : WORK SURFACE (placeholder until panels built)
+   ════════════════════════════════════════════════ */
+.work{flex:1;display:flex;flex-direction:column;min-width:0;background:var(--app-bg);overflow:hidden}
+.work-hdr{height:44px;background:var(--white);border-bottom:1px solid var(--stroke);display:flex;align-items:center;padding:0 14px;gap:2px;flex-shrink:0;container:work-hdr / inline-size}
+.wmode-tabs{display:flex;align-items:center;gap:2px;height:100%}
+/* Per-tab tool slot (currently only the Progress tab's photo filter) —
+   pinned to the right end of the tabs row. */
+.wmode-tool{margin-left:auto;flex-shrink:0}
+/* Expand / collapse, far right of the tab bar. Icon and word, no outline;
+   the hover fill says it's a button. The word carries the action so the
+   arrows don't have to be read cold, and it names the state you are going
+   to rather than the one you are in. */
+.wmode-max{margin-left:auto;flex-shrink:0;height:26px;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  padding:0 8px;background:transparent;border:0;color:var(--ink);cursor:pointer}
+.wmode-max-l{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
+.wmode-tool + .wmode-max,.sec-mod-video + .wmode-max{margin-left:12px}
+.wmode-max:hover{background:var(--sunken)}
+.wmode-max svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:.9;stroke-linejoin:miter;stroke-linecap:square}
+body.panel-max .sidebar,body.panel-max .handle{display:none}
+/* Group by + Filters cluster on the right side of the tab bar. Pulls right
+   via margin-left:auto. */
+.wh-tools{display:flex;align-items:center;gap:10px;margin-left:auto;padding-left:14px;flex-shrink:0}
+.wh-tools-lbl{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--t3);flex-shrink:0}
+.wh-seg{display:inline-flex;height:26px;border:1px solid var(--stroke);overflow:hidden}
+.wh-seg button{font-family:var(--body);font-size:10px;font-weight:700;padding:0 10px;background:transparent;color:var(--t2);border:0;cursor:pointer;transition:background .12s,color .12s;letter-spacing:.02em}
+.wh-seg button:hover{color:var(--ink)}
+.wh-seg button.active{background:var(--ink);color:var(--white)}
+.wh-seg button+button{border-left:1px solid var(--stroke)}
+.wh-seg button.active+button,.wh-seg button+button.active{border-left-color:transparent}
+/* Filter button — restyled for the light work-hdr bg (light border, dark text,
+   red-tinted active state). */
+.work-hdr .af{margin-right:0}
+.work-hdr .af-btn{height:26px;padding:0 10px;border:1px solid var(--stroke);color:var(--t2);font-family:var(--body);font-size:10px;font-weight:500;letter-spacing:.02em;text-transform:none}
+.work-hdr .af-btn:hover{border-color:var(--ink);color:var(--ink)}
+.work-hdr .af.open .af-btn{border-color:var(--ink);color:var(--ink)}
+.work-hdr .af.active .af-btn{background:var(--white);border-color:var(--ink);color:var(--ink)}
+.work-hdr .af-count{background:var(--ink);color:var(--white);font-size:10px;padding:2px 6px;line-height:1.25;font-weight:700}
+.wmode{height:100%;padding:0 14px;display:inline-flex;align-items:center;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--t3);background:none;border:none;cursor:pointer;position:relative;transition:color .12s}
+.wmode:hover{color:var(--ink)}
+.wmode.active{color:var(--ink)}
+/* Drawn by the wrap so it runs the full width of the tab, glyph
+   included, and lands on the row's bottom edge. */
+.wmode.active::after{display:none}
+.wmode-wrap{position:relative}
+.wmode-wrap.active::after{content:'';position:absolute;left:14px;right:14px;bottom:0;height:2px;background:var(--ink)}
+.wmode-wrap:has(.wmode-split).active::after{right:0}
+
+/* (Legacy audience-share bar deleted — copies model replaces per-audience presets.) */
+/* ── Two panes ────────────────────────────────────────────────────────
+   The work area is a row of scrollers. Solo, the row holds one that
+   takes all of it; split, two that divide the remaining space 50/50 and
+   a divider that moves the line. Each pane scrolls on its own, so the
+   sticky headers inside them stay relative to their own column. */
+.work-split{flex:1;display:flex;min-height:0;min-width:0}
+.work-body.is-paneb[hidden],.wsplit-div[hidden]{display:none}
+body.is-split .work-body{flex:0 0 var(--wsplit-a,50%);min-width:260px}
+body.is-split .work-body.is-paneb{flex:1 1 0;min-width:260px;border-left:0}
+.wsplit-div{flex:0 0 auto;width:9px;margin:0 -4px;position:relative;cursor:col-resize;z-index:30}
+/* The band above the panes runs the width of both of them, so without
+   this the pane boundary stopped at the top of the documents and the two
+   halves read as one surface with a seam under it. Same stroke, same
+   position — the split is one line from the band down. */
+.work-nav{position:relative}
+/* The boundary is the right-hand segment's own left border — see
+   .work-nav-pane below. */
+.wsplit-div::before{content:'';position:absolute;left:4px;top:0;bottom:0;width:1px;
+  background:var(--stroke);transition:background .12s}
+.wsplit-div:hover::before,.wsplit-div.dragging::before{background:var(--midtone)}
+.wsplit-div .grip{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:13px;height:40px;background:var(--white);border:1px solid var(--stroke);
+  display:flex;align-items:center;justify-content:center;transition:border-color .12s}
+/* Every grip on the page sits on the page's own centre line. The rails
+   run the full height, so theirs already did; this one starts under the
+   tab bar and the band, which put half of ITS box 44px too low. */
+.wsplit-div .grip{top:calc(50vh - 88px)}
+.wsplit-div:hover .grip,.wsplit-div.dragging .grip{border-color:var(--midtone)}
+.wsplit-div .grip svg{width:11px;height:11px;fill:none;stroke:var(--t3);stroke-width:1.7;
+  stroke-linecap:round;stroke-linejoin:round;transition:stroke .12s}
+.wsplit-div:hover .grip svg{stroke:var(--ink)}
+.wsplit-div:focus-visible .grip{border-color:var(--ink);outline:2px solid var(--ink);outline-offset:2px}
+body.wsplit-resizing{cursor:col-resize;user-select:none}
+body.wsplit-resizing iframe{pointer-events:none}
+
+/* ── The tab's split glyph ────────────────────────────────────────────
+   Two panes, not a checkbox: it says what it does rather than "select
+   this", which the label already does. Overview and Artifact have no
+   glyph at all, and that absence is how the rule is taught. */
+.wmode-wrap{position:relative;display:inline-flex;align-items:center}
+/* The glyph is a pane indicator, and the shape is the whole of it — no
+   box behind it in any state. Off: two outlined panes. Hover: the same
+   two, filled tan inside. On: the right pane solid ink, the left one
+   outlined in ink beside it. */
+.wmode-split{display:inline-flex;align-items:center;justify-content:center;
+  width:22px;height:24px;margin:0;padding:0;background:none!important;border:0;
+  cursor:pointer}
+/* Name first, then the marks it carries: pane glyph, then tools. */
+.wmode-wrap:has(.wmode-split) .wmode{padding-right:3px}
+.wmode-wrap{margin-right:11px}
+/* The tab's own tools. Same weight as the split glyph so the pair read
+   as a set of marks the tab carries, not as controls bolted to it. */
+.wmode-tools{display:inline-flex;align-items:center;justify-content:center;
+  width:18px;height:24px;margin:0;padding:0;background:none;border:0;cursor:pointer}
+.wmode-tools svg{width:10px;height:10px;fill:none;stroke:var(--midtone);stroke-width:1.6;
+  stroke-linecap:round;stroke-linejoin:round;transition:stroke .12s,transform .12s}
+.wmode-tools:hover svg{stroke:var(--ink)}
+.wmode-tools.is-open svg{stroke:var(--ink);transform:rotate(180deg)}
+.wmode-wrap:has(.wmode-tools) .wmode-split{margin-right:0}
+/* One frame with a divider, outline only. Filling the pane you were on
+   was meant to say which side this tab would take; what it actually said
+   was that one half was active and the other wasn't. The glyph answers
+   one question now — is this tab open as a pane — in one way: dark means
+   yes, tan means no. */
+/* Closed: a solid tan frame, and tan it stays — hover darkens it within
+   the tan, never to ink, so black always means open.
+   Open: a solid ink frame with the half this pane occupies filled. */
+/* Square, bone-stroked, ink when ticked — the app's own checkbox, at the
+   size of a mark a tab carries rather than a control in a form. */
+.wmode-box{display:inline-flex;align-items:center;justify-content:center;
+  width:13px;height:13px;box-sizing:border-box;background:var(--white);
+  border:1px solid var(--stroke);transition:background .12s,border-color .12s}
+.wmode-split:hover .wmode-box{border-color:var(--ink)}
+.wmode-box svg{width:9px;height:9px;fill:none;stroke:var(--white);stroke-width:2;
+  stroke-linecap:butt;stroke-linejoin:miter;opacity:0;transition:opacity .1s}
+.wmode-split.is-on .wmode-box{background:var(--ink);border-color:var(--ink)}
+.wmode-split.is-on .wmode-box svg{opacity:1}
+.wmode-split.is-locked{cursor:default}
+.wmode-split:focus-visible{outline:none}
+.wmode-split:focus-visible .wmode-box{outline:2px solid var(--ink);outline-offset:2px}
+/* Pointing at a glyph previews the pair it would make: the tab you are
+   on marks itself alongside it. */
+.wmode-tabs:has(.wmode-split:hover) .wmode-wrap.active .wmode{color:var(--ink)}
+/* The underline marks a pane; the glyph beside it says the same thing a
+   second way. No fill behind the label — the tabs row stays white. */
+.wmode-tabs:has(.in-split) .wmode-wrap.in-split .wmode::after{display:none}
+body.is-split .wmode-wrap.in-split::after{content:'';position:absolute;left:14px;right:0;bottom:0;height:2px;background:var(--ink)}
+.work-body{flex:1;overflow:auto;min-height:0;position:relative;
+  background-color:var(--app-bg);
+  background-image:
+    linear-gradient(rgba(26,26,26,.04) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(26,26,26,.04) 1px,transparent 1px);
+  background-size:24px 24px;
+}
+.ph{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px;gap:10px}
+.ph-tag{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--t3)}
+.ph-title{font-family:var(--display);font-size:22px;font-weight:700;color:var(--ink)}
+.ph-desc{font-size:15px;color:var(--t2);max-width:42ch;line-height:1.6}
+.ph-note{margin-top:8px;font-family:var(--mono);font-size:10px;letter-spacing:.04em;text-transform:uppercase;color:var(--att-unassigned);border:1px dashed var(--att-unassigned);padding:6px 10px}
+

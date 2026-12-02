@@ -1,0 +1,936 @@
+<script type="text/html" id="v2sPanelSrc">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kai · Review the scope Kai AI built</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+@font-face { font-family:'Maxeville'; src:url('./fonts/Maxeville/Maxeville-Regular.otf') format('opentype'); font-weight:400; font-display:block; }
+@font-face { font-family:'Maxeville'; src:url('./fonts/Maxeville/Maxeville-Bold.otf') format('opentype'); font-weight:700; font-display:block; }
+@font-face { font-family:'Maxeville'; src:url('./fonts/Maxeville/Maxeville-RegularItalic.otf') format('opentype'); font-weight:400; font-style:italic; font-display:block; }
+@font-face { font-family:'Maxeville Construct'; src:url('./fonts/Maxeville/Maxeville-Construct.otf') format('opentype'); font-weight:400; font-display:block; }
+@font-face { font-family:'Maxeville Construct'; src:url('./fonts/Maxeville/Maxeville-BoldConstruct.otf') format('opentype'); font-weight:700; font-display:block; }
+@font-face { font-family:'Maxeville Construct'; src:url('./fonts/Maxeville/Maxeville-ConstructItalic.otf') format('opentype'); font-weight:400; font-style:italic; font-display:block; }
+@font-face { font-family:'Circular XX'; src:url('./fonts/Circular/CircularXX-Light.otf') format('opentype'); font-weight:300; font-display:block; }
+@font-face { font-family:'Circular XX'; src:url('./fonts/Circular/CircularXX-Regular.otf') format('opentype'); font-weight:400; font-display:block; }
+@font-face { font-family:'Circular XX'; src:url('./fonts/Circular/CircularXX-Medium.otf') format('opentype'); font-weight:500; font-display:block; }
+@font-face { font-family:'Circular XX'; src:url('./fonts/Circular/CircularXX-Bold.otf') format('opentype'); font-weight:700; font-display:block; }
+@font-face { font-family:'Circular XX'; src:url('./fonts/Circular/CircularXX-Italic.otf') format('opentype'); font-weight:400; font-style:italic; font-display:block; }
+@font-face { font-family:'Circular XX'; src:url('./fonts/Circular/CircularXX-MediumItalic.otf') format('opentype'); font-weight:500; font-style:italic; font-display:block; }
+@font-face { font-family:'Circular XX'; src:url('./fonts/Circular/CircularXX-BoldItalic.otf') format('opentype'); font-weight:700; font-style:italic; font-display:block; }
+:root{
+  --ink:#1A1A1A; --accent:#FDFF86; --accent-deep:#EDEF60; --success:#2E9048; --success-deep:#256F39;
+  --error:#C0443A; --sunken:#F4F0E6; --alt:#4E9BD1;
+  --d-bg:#1A1A1A; --d-panel:#212121; --d-head:#282828;
+  --d-line:rgba(255,255,255,.14); --d-line-2:rgba(255,255,255,.08);
+  --w1:#fff; --w2:rgba(255,255,255,.72); --w3:rgba(255,255,255,.45); --w4:rgba(255,255,255,.26);
+  --display:'Maxeville','Space Grotesk',sans-serif;
+  --body:'Circular XX','Hanken Grotesk','Helvetica Neue',sans-serif;
+  --mono:'Maxeville Construct','Space Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--d-bg);color:var(--w1);font-family:var(--body);overflow:hidden;color-scheme:dark}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+input{font:inherit}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16)}
+::-webkit-scrollbar-track{background:transparent}
+
+.vr{position:fixed;inset:0;background:var(--d-bg);display:flex;flex-direction:column}
+/* the video and the strip scroll away with the rest of the page; only the
+   header and the action bar stay put */
+.scroll{flex:1;min-height:0;overflow-y:auto}
+
+/* ── header ── */
+.hd{flex-shrink:0;display:flex;align-items:center;gap:20px;padding:12px 22px;border-bottom:1px solid var(--d-line)}
+.hd-addr{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--w3)}
+.hd h1{font-family:var(--display);font-size:15px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.sp{flex:1}
+.xb{width:32px;height:32px;border:1px solid var(--w4);color:var(--w2);display:inline-flex;align-items:center;justify-content:center}
+.xb:hover{background:rgba(255,255,255,.12);color:#fff}
+.xb svg{width:15px;height:15px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round}
+
+/* ── video, then the strip ── */
+.stage{position:relative;width:100%;height:min(52vh,460px);background:#0d0d0d;border-bottom:1px solid var(--d-line)}
+.stage-i{position:absolute;inset:0}
+.stage-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:76px;height:76px;
+  display:inline-flex;align-items:center;justify-content:center;background:rgba(0,0,0,.42);
+  border:1.5px solid rgba(255,255,255,.75);color:#fff;transition:background .12s,border-color .12s}
+.stage-play svg{width:26px;height:26px;fill:currentColor;margin-left:3px}
+.stage-play:hover{background:rgba(0,0,0,.62);border-color:#fff}
+.stage-play.is-on{background:var(--accent);border-color:var(--accent);color:var(--ink)}
+.stage-play.is-on svg{margin-left:0}
+.stage-t{position:absolute;left:0;bottom:0;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;color:#fff;background:rgba(0,0,0,.7);padding:5px 10px}
+
+/* the strip: groups only, no audio — that lives with its controls below */
+.track-wrap{padding:10px 22px;background:var(--d-panel);border-bottom:1px solid var(--d-line)}
+.track{position:relative;height:58px;background:#101010;border:1px solid var(--d-line);user-select:none;overflow:hidden}
+.clip{position:absolute;top:0;bottom:0;overflow:hidden;cursor:pointer}
+.clip + .clip{border-left:1px solid rgba(0,0,0,.7)}
+.clip-thumbs{position:absolute;inset:0;display:flex;overflow:hidden}
+.clip-thumbs i{flex:1;min-width:0}
+.clip-nm{position:absolute;left:0;top:0;z-index:4;display:flex;align-items:center;gap:6px;padding:3px 7px;background:rgba(0,0,0,.62);font-size:10px;font-weight:500;color:#fff;max-width:100%;cursor:text}
+.clip-nm:hover{background:rgba(0,0,0,.85)}
+.clip-nm input{background:none;border:0;color:#fff;font-size:10px;font-weight:500;font-family:var(--body);width:110px;padding:0}
+.clip-nm input:focus{outline:none}
+.clip-nm em{font-family:var(--mono);font-size:8.5px;font-style:normal;font-weight:700;color:var(--w3);letter-spacing:.05em}
+/* done: a green rail along the bottom and a filled check. started but not
+   finished: a thin white rail. untouched: nothing. */
+.clip-nm.ok{background:var(--success);color:#fff}
+.clip-nm.ok em{color:rgba(255,255,255,.75)}
+.clip-nm.ok:hover{background:rgba(0,0,0,.85);color:#fff}
+.clip-nm.ok:hover em{color:var(--w3)}
+.clip-tick{width:11px;height:11px;flex-shrink:0;stroke:currentColor;stroke-width:2.6;fill:none;stroke-linecap:butt;stroke-linejoin:miter}
+.clip-bar{position:absolute;left:0;right:0;bottom:0;height:0;z-index:6}
+.clip.started .clip-bar{height:4px;background:rgba(255,255,255,.5)}
+.clip-sh{position:absolute;inset:0;z-index:3;background:rgba(16,16,16,.5)}
+.clip.is-on .clip-sh{background:none}
+.clip.is-on{z-index:6}
+.clip-ring{position:absolute;inset:0;z-index:5;border:0 solid transparent;pointer-events:none}
+.clip.is-on .clip-ring{border-width:2px;border-color:var(--accent)}
+.clip.done .clip-thumbs{filter:grayscale(.75) brightness(.5)}
+.clip:hover .clip-sh{background:rgba(16,16,16,.22)}
+
+/* trim handles, on the selected clip only */
+.trim{position:absolute;top:0;bottom:0;width:9px;z-index:7;cursor:col-resize;background:var(--accent);opacity:0}
+.clip.is-on ~ .trim.for-on,.trim.for-on{opacity:1}
+.trim::after{content:'';position:absolute;left:3px;top:50%;transform:translateY(-50%);width:3px;height:22px;background:rgba(26,26,26,.55)}
+
+.ph{position:absolute;top:0;bottom:0;width:1px;background:#fff;z-index:8;pointer-events:none}
+.ph::before{content:'';position:absolute;top:0;left:-4px;border-left:4.5px solid transparent;border-right:4.5px solid transparent;border-top:7px solid #fff}
+
+/* ── work area ── */
+.pane{padding:0 22px 48px}
+.gh{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+
+/* the group's audio, right under the buttons that change it */
+.alane{position:relative;height:74px;margin-top:12px;background:var(--d-panel);border:1px solid var(--d-line);overflow:hidden}
+/* one continuous track for the whole group. it has not been cut into
+   per-task snippets yet, so it reads as a single take. */
+.abase{position:absolute;top:6px;bottom:6px;left:0;right:0;overflow:hidden}
+.abase .wv{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;gap:0;padding:0 3px}
+.abase .wv i{flex:0 0 1px;background:var(--w3)}
+.abase .wv i.gone{background:rgba(255,255,255,.12)}
+/* recorded audio reads white, so it never gets confused with the yellow
+   selection you drew to place it */
+.aover{position:absolute;top:6px;bottom:6px;min-width:40px;border:1px solid #fff;background:rgba(255,255,255,.1);z-index:7}
+.aover .wv{display:flex;align-items:center;justify-content:space-between;gap:0}
+.aover .wv i{flex:0 0 1px;background:#fff}
+/* Anything you recorded over a stretch can be taken back off, leaving the
+   original underneath intact. */
+.pdel{position:absolute;right:-1px;top:-1px;z-index:8;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;
+  background:var(--d-bg);border:1px solid rgba(192,68,58,.65);color:#E8968E;opacity:.55;transition:opacity .12s,background .12s}
+.pdel svg{width:13px;height:13px}
+.aover:hover .pdel{opacity:1}
+.pdel:hover{background:var(--error);border-color:var(--error);color:#fff}
+.aclip-b{position:absolute;right:4px;top:4px;font-family:var(--mono);font-size:8.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 6px;background:var(--d-bg);border:1px solid var(--w4);color:var(--w2);opacity:0;z-index:3}
+.aclip:hover .aclip-b{opacity:1}
+.aclip-b:hover{border-color:#fff;color:#fff}
+.alane-e{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--w3)}
+.alane{cursor:pointer}
+/* Where this stretch of video starts and ends, under the track rather than
+   in the heading — it describes the waveform, not the section. */
+.atimes{position:relative;display:flex;justify-content:space-between;margin-top:5px;height:14px;
+  font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.06em;color:var(--w3)}
+/* the marked stretch labels its own edges, in white, on the same baseline */
+.sel-t{position:absolute;top:0;transform:translateX(-50%);color:#fff;background:var(--d-bg);padding:0 4px;white-space:nowrap}
+.sel-t.is-end{transform:translateX(-50%)}
+.take{margin-top:12px}
+/* state is a radio, not a button. controls are icons. only the thing that
+   makes something new wears a label. */
+.take-h{display:flex;align-items:center;gap:9px;margin-bottom:6px;min-height:26px}
+.take-state{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.take-n{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--w3)}
+.take.on .take-n{color:#fff}
+.pick:hover:not(:disabled) .take-n{color:var(--w2)}
+.ibtn{width:26px;height:26px;border:1px solid var(--w4);color:var(--w3);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.ibtn svg{width:11px;height:11px;fill:currentColor;stroke:currentColor}
+.ibtn:hover{border-color:#fff;color:#fff}
+.ibtn.on{background:var(--accent);border-color:var(--accent);color:var(--ink)}
+.ibtn.del{margin-left:auto;border-color:transparent}
+.ibtn.del:hover{border-color:var(--error);color:var(--error)}
+.ghost{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--w3);padding:4px 0}
+.ghost:hover{color:#fff}
+.lnk{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#fff;padding:2px 0;
+  border-bottom:1px solid transparent}
+.lnk:hover{color:var(--accent);border-bottom-color:var(--accent)}
+/* the take that is not in use stays visible, just clearly out of play */
+.alane.off{opacity:.34;filter:grayscale(1);cursor:default}
+/* a stretch you selected, ready to record into */
+.asel{position:absolute;top:0;bottom:0;background:rgba(255,255,255,.13);border-left:1px solid #fff;border-right:1px solid #fff;z-index:4;pointer-events:none}
+.asel::before,.asel::after{content:'';position:absolute;top:0;bottom:0;width:9px;background:rgba(255,255,255,.55);pointer-events:auto;cursor:col-resize}
+.asel::before{left:-4px}.asel::after{right:-4px}
+/* what has played, and where the head is. drag it anywhere to play from there. */
+.aprog{position:absolute;left:0;top:0;bottom:0;background:rgba(253,255,134,.1);z-index:1;pointer-events:none}
+.aph{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--accent);z-index:6;pointer-events:none}
+/* the head has its own grab target so it never competes with selecting */
+.aph-h{position:absolute;top:-3px;left:-7px;width:16px;height:14px;background:var(--accent);pointer-events:auto;cursor:ew-resize;display:block}
+.aph-h:hover{box-shadow:0 0 0 3px rgba(253,255,134,.28)}
+.aph.is-grab{width:3px;margin-left:-1.5px}
+.gh-d{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.08em;color:var(--w3)}
+.gh .btn{margin-left:0}
+.gh-sp{flex:1}
+
+.sec{margin-top:22px}
+.sec-hd{display:flex;align-items:center;gap:12px;padding-bottom:9px;border-bottom:1px solid var(--d-line-2)}
+.sec-t{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#fff}
+.sec-n{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;color:var(--w3)}
+.sec-d{margin-top:8px;font-size:12px;color:var(--w3)}
+
+.btn{padding:7px 13px;font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--w4);color:var(--w2);white-space:nowrap}
+.btn:hover:not(:disabled){border-color:#fff;color:#fff}
+.btn:disabled{opacity:.4;cursor:default}
+/* Disabled Done drops the accent entirely — dimming yellow turns it olive
+   and it ends up competing with the live Run action. */
+.btn.primary:disabled{background:none;border-color:var(--w4);color:var(--w3);opacity:1}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--ink)}
+.btn.primary:hover:not(:disabled){background:var(--accent-deep);border-color:var(--accent-deep)}
+.btn.sm{padding:5px 10px}
+.btn.big{padding:12px 20px;font-size:10px}
+.btn.on{background:var(--success);border-color:var(--success);color:#fff}
+.btn.on:hover:not(:disabled){background:var(--success-deep);border-color:var(--success-deep);color:#fff}
+.btn.wht{border-color:#fff;color:#fff}
+.btn.wht:hover{background:rgba(255,255,255,.12);color:#fff;border-color:#fff}
+/* a brand new track starts empty and draws itself in as you talk */
+.abase.filling{width:0;animation:fillin 22s linear forwards}
+@keyframes fillin{to{width:100%}}
+.btn.rec{border-color:#fff;color:#fff;display:inline-flex;align-items:center;gap:7px}
+.btn.rec:hover{background:rgba(255,255,255,.12);color:#fff;border-color:#fff}
+.btn.rec .sq{width:8px;height:8px;background:var(--error);animation:blip .8s steps(1,end) infinite}
+.btn.rec.over{border-color:var(--error);color:#E8968E}
+/* past the stretch you marked: still fine, just no longer what you asked for */
+.aover.rec.over{border-color:var(--error)}
+.aover.rec.over .wv i{background:#E8968E}
+.alane.isrec{cursor:default}
+.alane.isrec .recdot{left:auto;right:8px;top:8px}
+/* a patch being recorded fills in the same way */
+.areveal{position:absolute;inset:2px;overflow:hidden;z-index:1}
+.areveal .wv{position:absolute;inset:0;width:100%}
+.aover.rec .areveal{animation:none;width:calc(100% - 4px)}
+.aover.rec{border-color:#fff;background:rgba(255,255,255,.05)}
+.recdot{position:absolute;right:5px;top:5px;width:8px;height:8px;background:var(--error);animation:blip .8s steps(1,end) infinite;z-index:4}
+@keyframes blip{50%{opacity:.15}}
+
+/* stills */
+.strip{display:flex;flex-wrap:wrap;gap:9px;margin-top:13px}
+.stk{position:relative;width:124px;height:93px;flex-shrink:0}
+.stk.sm{width:90px;height:68px}
+.bk{position:absolute;background:var(--d-panel);border:1px solid var(--d-line)}
+.bk.b1{inset:6px -6px -6px 6px}.bk.b2{inset:3px -3px -3px 3px}
+.fr{position:absolute;inset:0;overflow:hidden;padding:0;border:0;cursor:pointer;display:block}
+.fi{position:absolute;inset:0}
+.fring{position:absolute;inset:0;border:0 solid transparent;pointer-events:none;z-index:2}
+.ft{position:absolute;left:0;bottom:0;z-index:3;font-family:var(--mono);font-size:9px;font-weight:700;color:#fff;background:rgba(0,0,0,.62);padding:2px 5px}
+.fc{position:absolute;right:0;top:0;z-index:5;display:inline-flex;align-items:center;gap:4px;
+  font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.04em;
+  background:rgba(0,0,0,.72);color:#fff;padding:4px 6px;border:1px solid var(--w2);border-top:0;border-right:0}
+.fc svg{width:11px;height:11px}
+.fc em{font-style:normal}
+.fc-lb{display:none;letter-spacing:.08em;text-transform:uppercase}
+.stk:hover .fc{background:#fff;color:var(--ink);border-color:#fff}
+.stk:hover .fc-lb{display:inline}
+.fc.on{background:var(--accent);color:var(--ink);border-color:var(--accent)}
+.redo{display:flex;justify-content:flex-end;padding-top:14px}
+.stk:hover .fring{border-width:2px;border-color:var(--w2)}
+.stk.sel .fring{border-width:3px;border-color:#fff}
+.ck{position:absolute;right:5px;bottom:5px;z-index:4;width:18px;height:18px;background:#fff;color:var(--ink);display:none;align-items:center;justify-content:center}
+.stk.sel .ck{display:inline-flex}
+.ck svg{width:10px;height:10px;stroke:currentColor;stroke-width:2.6;fill:none;stroke-linecap:butt;stroke-linejoin:miter}
+
+.box{margin-top:13px;border:1px solid var(--accent);background:var(--d-panel);padding:12px}
+.box-h{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.box-t{flex:1;font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.box .strip{margin-top:0}
+.find{position:relative}
+.find input{width:100%;background:var(--d-bg);border:1px solid var(--w4);color:#fff;padding:10px 12px;font-size:13px;font-family:var(--body)}
+.find input:focus{outline:none;border-color:#fff}
+.finds{display:flex;flex-direction:column;margin-top:6px;max-height:184px;overflow-y:auto}
+.finds button{text-align:left;padding:8px 12px;font-size:13px;color:var(--w2);border-bottom:1px solid var(--d-line-2)}
+.finds button:last-child{border-bottom:0}
+.finds button:hover{background:rgba(255,255,255,.09);color:#fff}
+.finds button b{color:var(--accent);font-weight:500}
+.finds button.new{color:var(--w3);font-style:italic}
+.af{position:relative;width:108px;height:81px;flex-shrink:0;padding:0;border:0;overflow:hidden;cursor:pointer}
+.af:hover .fring{border-width:2px;border-color:#fff}
+.af.top .fring{border-width:3px;border-color:var(--accent)}
+
+/* tasks */
+.trow{display:flex;align-items:center;gap:16px;padding:13px 0;border-bottom:1px solid var(--d-line-2)}
+.trow:last-child{border-bottom:0}
+.trow.drop{outline:2px dashed var(--accent);outline-offset:3px;background:rgba(253,255,134,.07)}
+.tm{flex:1;min-width:0}
+.tt{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.tn{background:none;border:0;border-bottom:1px solid transparent;color:#fff;font-size:14px;font-weight:500;padding:0 0 2px;width:auto;min-width:60px}
+.tn:hover{border-bottom-color:var(--w4)}
+.tn:focus{outline:none;border-bottom-color:var(--accent)}
+.trow.off .tn{color:var(--w3);text-decoration:line-through}
+.trow.off .strip{opacity:.3;filter:grayscale(1)}
+.dh{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);opacity:0}
+.trow.drop .dh{opacity:1}
+.tp{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.06em;padding:3px 7px;border:1px solid var(--w4);color:var(--w3)}
+.tp:hover{border-color:#fff;color:#fff}
+.tp svg{width:8px;height:8px;fill:currentColor}
+.tp.on{border-color:var(--accent);color:var(--accent);background:rgba(253,255,134,.1)}
+.wvi{position:relative;flex:0 0 146px;height:19px;display:flex;align-items:center;gap:1px;overflow:hidden}
+.wvi i{flex:1;min-width:1px;background:var(--w4)}
+.wvi .run{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(253,255,134,.22);border-right:1px solid var(--accent);flex:none;animation:run 2.4s linear forwards}
+@keyframes run{to{width:100%}}
+.tq{font-size:12px;color:var(--w2);font-style:italic;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ta{flex-shrink:0;align-self:center;display:flex;align-items:center;gap:8px}
+/* photos and the words that produced them, side by side */
+.tbody{display:flex;align-items:flex-start;gap:18px;margin-top:9px}
+.tbody .strip{margin-top:0;flex-shrink:0}
+.tnote{flex:1;min-width:180px;max-width:520px;font-size:13px;line-height:1.5;color:var(--w2);
+  padding:6px 9px;border:1px solid transparent;border-left:2px solid var(--d-line);min-height:24px}
+.tnote:hover{border-color:var(--w4);border-left-color:var(--w4)}
+.tnote:focus{outline:none;border-color:var(--accent);border-left-color:var(--accent);color:#fff}
+.tnote.on{border-left-color:var(--accent)}
+.tnote:empty::before{content:attr(data-ph);color:var(--w4)}
+/* Two visible options, the live one filled — same shape as the
+   Group / Contractor switch in the sidebar. */
+.seg{display:inline-flex;border:1px solid var(--w4)}
+.seg button{padding:7px 13px;font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--w3);white-space:nowrap}
+.seg button+button{border-left:1px solid var(--w4)}
+.seg button:hover{color:#fff}
+.seg button.on{background:var(--success);color:#fff}
+.seg button.off{background:var(--error);color:#fff}
+.tdel{width:32px;height:32px;flex-shrink:0;border:1px solid rgba(192,68,58,.55);color:#E8968E;display:inline-flex;align-items:center;justify-content:center}
+.tdel svg{width:15px;height:15px}
+.tdel:hover{background:rgba(192,68,58,.14);border-color:var(--error);color:#E8968E}
+/* editing what a task carries: drop a photo, or pull one in from the group */
+.frx{position:absolute;right:0;top:0;z-index:6;width:18px;height:18px;background:rgba(0,0,0,.72);color:#fff;display:none;align-items:center;justify-content:center}
+.frx svg{width:9px;height:9px;stroke:currentColor}
+.stk:hover .frx{display:inline-flex}
+.frx:hover{background:var(--error)}
+
+.runbox{margin-top:20px;padding:16px 0 4px;display:flex;align-items:center;justify-content:center;gap:12px}
+.runmsg{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--w3)}
+/* ── Kai mark loader ────────────────────────────────────────────────
+   The mark is a roof over a ground line, so the wait builds it: the ground
+   lays in, the roof drops onto it, and then it spins — shrinking as it
+   takes off, growing as it comes back round. The build runs once; the spin
+   carries on for as long as the work does. */
+.spin{display:inline-flex;align-items:center;justify-content:center;color:#fff}
+.spin svg{width:100%;height:100%;display:block;overflow:visible;transform-origin:50% 55%;backface-visibility:visible;
+  animation:kaiSpin .82s cubic-bezier(.45,0,.35,1) .74s infinite}
+.spin path{transform-box:view-box;fill:currentColor}
+.spin .kai-base{transform-origin:0px 74px;animation:kaiBase .5s cubic-bezier(.2,.7,.3,1) both}
+.spin .kai-roof{transform-origin:41px 54px;animation:kaiRoof .68s cubic-bezier(.2,.9,.25,1) both}
+
+
+
+/* Spun on its vertical axis rather than in-plane: turning the mark flat
+   makes two straight bars read as an anonymous polygon, and the logo stops
+   being the logo halfway round. Flipping keeps it upright and legible the
+   whole way. Fast to the right, small on the way out, big coming back. */
+
+.spin{width:24px;height:24px}
+
+}
+/* the run action sits apart from Done, which owns the accent */
+.btn.alt{background:#fff;border-color:#fff;color:var(--ink)}
+.btn.alt:hover:not(:disabled){background:var(--sunken);border-color:var(--sunken);color:var(--ink)}
+.empty{padding:20px 0;font-size:13px;color:var(--w3);line-height:1.6;max-width:60ch}
+
+.ft-bar{flex-shrink:0;display:flex;align-items:center;gap:14px;padding:11px 22px;border-top:1px solid var(--d-line)}
+.toast{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);background:#fff;color:var(--ink);padding:9px 15px;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;z-index:60;opacity:0;pointer-events:none;transition:opacity .18s}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+
+<div class="vr">
+  <header class="hd">
+    <h1>Review the scope Kai AI built</h1>
+    <span class="hd-addr" id="hdAddr"></span>
+    <span class="sp"></span>
+    <button class="xb" onclick="v2sSend('close')"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </header>
+
+  <div class="scroll">
+  <div class="stage">
+    <span class="stage-i" id="stageImg"></span>
+    <button class="stage-play" id="stagePlay" onclick="aplay()" aria-label="Play"></button>
+    <span class="stage-t" id="stageT"></span>
+  </div>
+
+  <div class="track-wrap">
+    <div class="track" id="track"></div>
+  </div>
+
+  <section class="pane" id="pane"></section>
+  </div>
+
+  <footer class="ft-bar">
+    <span class="sp"></span>
+    <button class="btn" id="skip">Skip</button>
+    <button class="btn primary" id="done"></button>
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+let SEQ=0; const uid=()=>'x'+(++SEQ);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const s2t=n=>Math.floor(n/60)+':'+String(Math.round(n%60)).padStart(2,'0');
+function hash(s){let h=0;s=String(s);for(let i=0;i<s.length;i++)h=((h<<5)-h+s.charCodeAt(i))|0;return Math.abs(h);}
+/* Stills sit in the palette's warm neutrals — the tans that run from
+   stroke #DDD6C8 down through midtone #7D7469 — so a wall of thumbnails
+   reads as one material rather than a colour wheel. Only the lightness
+   moves; hue and saturation barely do. */
+function shot(seed){
+  const h=hash(seed);
+  const hh=30+(h%12);            // 30–41, the tan band
+  const sa=6+(h%9);              // 6–14%, barely tinted
+  const l=21+(h%27);             // 21–47%, this is what varies
+  return 'linear-gradient(155deg,hsl('+hh+' '+(sa+4)+'% '+(l+16)+'%) 0%,hsl('+(hh+4)+' '+sa+'% '+l+'%) 54%,hsl('+(hh+8)+' '+Math.max(4,sa-3)+'% '+Math.max(11,l-12)+'%) 100%)';
+}
+function wave(seed,n,cls){
+  let h=hash(seed),o='';
+  for(let i=0;i<n;i++){h=(h*1103515245+12345)&0x7fffffff;o+='<i class="'+(cls?cls(i):'')+'" style="height:'+(14+h%78)+'%"></i>';}
+  return o;
+}
+
+const SEED=[
+  {name:'Kitchen',dur:168,hue:24,stacks:[3,2,1,1,2],tasks:[
+    {n:'Sink and faucet',t:22,q:'sink is rusted through, needs the faucet too',k:2},
+    {n:'Cabinet refinish',t:41,q:'cabinets are solid, just refinish them',k:3},
+    {n:'Countertops',t:63,q:'laminate tops have to go',k:1}]},
+  {name:'Living Room',dur:96,hue:290,stacks:[2,1,1],tasks:[
+    {n:'Interior paint',t:8,q:'whole room gets painted, ceiling included',k:2},
+    {n:'Ceiling fan',t:47,q:'fan wobbles, swap it',k:1}]},
+  {name:'Primary Bath',dur:132,hue:200,stacks:[3,2,2,1,1],tasks:[
+    {n:'Vanity replacement',t:14,q:'pull the vanity, water damaged at the base',k:2},
+    {n:'Floor tile',t:52,q:'tile is cracked across the middle, all of it comes up',k:2}]},
+  {name:'Bedroom 2',dur:88,hue:38,stacks:[2,1,1],tasks:[
+    {n:'Carpet replacement',t:14,q:'carpet is shot in here, pull it and the pad',k:2}]},
+  {name:'Hall Bath',dur:74,hue:168,stacks:[2,1],tasks:[]},
+  {name:'Laundry',dur:44,hue:140,stacks:[1,1],tasks:[]},
+  {name:'Garage',dur:58,hue:210,stacks:[2,1],tasks:[
+    {n:'Garage door opener',t:19,q:'opener is dead, new unit and two remotes',k:1}]},
+  {name:'Exterior',dur:142,hue:96,stacks:[2,2,1,1],tasks:[
+    {n:'Gutter replacement',t:62,q:'gutters are pulling away across the front',k:1},
+    {n:'Exterior paint',t:104,q:'soffit is peeling, front elevation gets repainted',k:2}]}
+];
+let acc=0;
+const G=SEED.map((s,i)=>{const st=acc;acc+=s.dur;return {id:'g'+i,name:s.name,start:st,dur:s.dur,hue:s.hue,seed:s,state:'todo',
+  takes:[{id:'g'+i+'f',label:'Field recording',own:false,patches:[]}], active:'g'+i+'f',
+  stacks:[],tasks:[]};});
+const TOTAL=acc;
+
+function runGroup(g){
+  g.stacks=g.seed.stacks.map((c,i)=>{
+    const fr=[];
+    for(let k=0;k<c;k++){
+      const off=Math.round(g.dur*(i+1)/(g.seed.stacks.length+1))+k*3;
+      fr.push({id:uid(),t:s2t(off),hue:g.hue,seed:g.id+'-'+i+'-'+k});
+    }
+    return {id:uid(),frames:fr,pick:0};
+  });
+  g.tasks=g.seed.tasks.map((t,ti)=>{
+    const fr=[];
+    for(let k=0;k<t.k;k++) fr.push({id:uid(),t:s2t(t.t+k*4),hue:g.hue,seed:g.id+'-t'+ti+'-'+k});
+    return {id:uid(),name:t.n,on:true,rcpt:{t:s2t(t.t),q:t.q},note:t.q,frames:fr};
+  });
+  g.state='ran';
+}
+
+/* what the template holds for each kind of room. typing filters this. */
+const TPL={
+  'Kitchen':['Sink and faucet','Cabinet refinish','Cabinet replacement','Countertops','Backsplash','Range hood','Dishwasher','Refrigerator','Garbage disposal','Flooring','Interior paint','Lighting','Outlet and switch covers','Window blinds'],
+  'Living Room':['Interior paint','Ceiling fan','Flooring','Baseboards','Window blinds','Lighting','Drywall repair','Outlet and switch covers','Fireplace surround'],
+  'Primary Bath':['Vanity replacement','Vanity top','Toilet replacement','Tub surround','Shower valve','Floor tile','Mirror','Exhaust fan','Lighting','Interior paint','Towel bars'],
+  'Bedroom 2':['Carpet replacement','Interior paint','Closet doors','Ceiling fan','Baseboards','Window blinds','Outlet and switch covers','Closet shelving'],
+  'Hall Bath':['Tub surround','Toilet replacement','Vanity replacement','Floor tile','Exhaust fan','Mirror','Interior paint','Shower valve'],
+  'Laundry':['Washer and dryer hookups','Utility sink','Flooring','Interior paint','Shelving','Dryer vent'],
+  'Garage':['Garage door opener','Garage door','Epoxy floor coating','Interior paint','Lighting','Water heater','Shelving'],
+  'Exterior':['Gutter replacement','Exterior paint','Roof repair','Landscaping','Driveway repair','Fascia and soffit','Front door','Exterior lighting','Fence repair']
+};
+const GENERIC=['Interior paint','Flooring','Lighting','Drywall repair','Trim and baseboards','Cleaning'];
+
+let CUR=0,BUSY=false,PLAY=null,OPEN=null,SEL=new Set(),DRAG=[],PH=0,_pt=null,_bt=null;
+let VIEW=null;   // what the viewer is showing
+let APOS=0, APLAY=false, _ai=null, SELR=null, AUD=false;
+
+function aplay(){
+  APLAY = !APLAY;
+  if(APLAY && APOS >= g().dur - 0.2) APOS = 0;
+  renderStage(); renderPane();
+  clearInterval(_ai);
+  if(!APLAY) return;
+  _ai = setInterval(step, 60);
+}
+function step(){
+  APOS += 0.12;
+  if(APOS >= g().dur){ APOS = g().dur; APLAY = false; clearInterval(_ai); renderStage(); renderPane(); return; }
+  tick();
+}
+/* move the head without a full re-render so dragging stays smooth */
+function tick(){
+  const x = g(), p = APOS / x.dur * 100;
+  const h = document.getElementById('aph'), pr = document.getElementById('aprog');
+  if(h) h.style.left = p + '%';
+  if(pr) pr.style.width = p + '%';
+  const st = document.getElementById('stageT');
+  if(st && !VIEW) st.textContent = s2t(x.start + APOS) + ' / ' + s2t(TOTAL);
+  PH = x.start + APOS;
+  const ph = document.querySelector('.ph');
+  if(ph) ph.style.left = (PH / TOTAL * 100) + '%';
+}
+function apos(e){
+  const el=document.getElementById('alane'); if(!el) return 0;
+  const r=el.getBoundingClientRect();
+  return Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*g().dur;
+}
+/* dragging the head only ever moves the head */
+function phgrab(e){
+  e.preventDefault(); e.stopPropagation();
+  const was=APLAY;
+  if(was){ APLAY=false; clearInterval(_ai); }
+  const ph=document.getElementById('aph'); if(ph) ph.classList.add('is-grab');
+  const mv=ev=>{ APOS=apos(ev); VIEW=null; tick(); };
+  const up=()=>{
+    document.removeEventListener('mousemove',mv); document.removeEventListener('mouseup',up);
+    if(ph) ph.classList.remove('is-grab');
+    if(was){ APLAY=true; renderStage(); renderPane(); clearInterval(_ai); _ai=setInterval(step,60); } else { renderStage(); renderPane(); }
+  };
+  document.addEventListener('mousemove',mv);
+  document.addEventListener('mouseup',up);
+}
+
+/* on the track itself: a drag marks a stretch, a click moves the head.
+   clicking inside a stretch you already marked leaves it alone, so you can
+   listen to what you are about to record over. */
+function agrab(e){
+  /* Controls sitting on the track own their own clicks — without this the
+     lane starts a scrub on mousedown, moves the head, re-renders, and the
+     button is gone before the click arrives. */
+  if(e.target.closest('.pdel') || e.target.closest('.aclip-b') || e.target.classList.contains('aph-h')) return;
+  const x0=e.clientX, t0=apos(e);
+  const inSel = SELR && t0>=SELR.a && t0<=SELR.b;
+  const edge = SELR && (Math.abs(t0-SELR.a) < g().dur*0.012 ? 'a'
+                      : Math.abs(t0-SELR.b) < g().dur*0.012 ? 'b' : null);
+  let moved=false;
+  const lane=document.getElementById('alane');
+  const mv=ev=>{
+    if(!moved && Math.abs(ev.clientX-x0)<4) return;
+    moved=true;
+    const t1=apos(ev);
+    if(edge){                                    // resize the stretch you have
+      const other = edge==='a' ? SELR.b : SELR.a;
+      SELR={a:Math.min(other,t1), b:Math.max(other,t1)};
+    } else {                                     // draw a new one
+      SELR={a:Math.min(t0,t1), b:Math.max(t0,t1)};
+    }
+    let el=lane.querySelector('.asel');
+    if(!el){ el=document.createElement('span'); el.className='asel'; lane.appendChild(el); }
+    el.style.left=(SELR.a/g().dur*100)+'%'; el.style.width=((SELR.b-SELR.a)/g().dur*100)+'%';
+  };
+  const up=()=>{
+    document.removeEventListener('mousemove',mv); document.removeEventListener('mouseup',up);
+    if(moved){ renderPane(); return; }
+    APOS=t0; VIEW=null;                          // a plain click just moves the head
+    if(!inSel) SELR=null;                        // outside the stretch, drop it
+    renderPane(); tick();
+  };
+  document.addEventListener('mousemove',mv);
+  document.addEventListener('mouseup',up);
+}
+function show(seed,hue,t,src){ VIEW={seed,hue,t,src}; renderPane(); }
+const g=()=>G[CUR];
+const segs=x=>x.seed.tasks.map((t,i)=>({id:x.id+'s'+i,start:t.t,dur:Math.max(6,Math.min(15,t.q.length/5)),q:t.q}));
+const hasAudio=x=>segs(x).length>0||x.takes.some(t=>t.own||t.patches.length);
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),1800);}
+
+/* ══ the track ══ */
+function renderTrack(){
+  const el=document.getElementById('track');
+  const W=el.clientWidth||1200;
+  el.innerHTML=G.map((x,i)=>{
+    const w=x.dur/TOTAL, px=Math.max(20,Math.round(w*W));
+    const nth=Math.max(1,Math.round(px/46));          // thumbnails scale with clip width
+    let th='';
+    for(let k=0;k<nth;k++) th+='<i style="background:'+shot(x.id+'th'+k,x.hue)+'"></i>';
+    return `<div class="clip${i===CUR?' is-on':''}${x.state==='done'?' done':x.state==='ran'?' started':''}"
+        style="left:${x.start/TOTAL*100}%;width:${w*100}%" onclick="scrub(event,${i})">
+      <span class="clip-thumbs">${th}</span>
+      <span class="clip-sh"></span>
+      <span class="clip-ring"></span>
+      <span class="clip-nm${x.state==='done'?' ok':''}" onclick="event.stopPropagation();ren(${i})" title="Click to rename">
+        ${x.state==='done'?'<svg class="clip-tick" viewBox="0 0 14 14"><path d="M2.5 7.5l3 3 6-7"/></svg>':''}${esc(x.name)} <em>${s2t(x.dur)}</em></span>
+      <span class="clip-bar"></span>
+    </div>`;
+  }).join('')
+  + (CUR>0?`<div class="trim for-on" style="left:calc(${g().start/TOTAL*100}% - 4px)" onmousedown="grab(event,'L')"></div>`:'')
+  + (CUR<G.length-1?`<div class="trim for-on" style="left:calc(${(g().start+g().dur)/TOTAL*100}% - 5px)" onmousedown="grab(event,'R')"></div>`:'')
+  + `<div class="ph" style="left:${PH/TOTAL*100}%"></div>`;
+}
+let _d=null;
+function grab(e,side){ e.preventDefault(); e.stopPropagation(); _d={side,el:document.getElementById('track')};
+  document.addEventListener('mousemove',mv); document.addEventListener('mouseup',up); }
+function mv(e){
+  if(!_d) return;
+  const r=_d.el.getBoundingClientRect();
+  const x=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*TOTAL, MIN=14;
+  const a=_d.side==='L'?G[CUR-1]:G[CUR], b=_d.side==='L'?G[CUR]:G[CUR+1];
+  const nb=Math.max(a.start+MIN,Math.min(b.start+b.dur-MIN,x));
+  a.dur=nb-a.start; b.dur=(b.start+b.dur)-nb; b.start=nb;
+  PH=nb; renderTrack();
+}
+function up(){ _d=null; document.removeEventListener('mousemove',mv); document.removeEventListener('mouseup',up); renderTrack(); }
+
+/* ══ pane ══ */
+function stackHtml(st,o){
+  o=o||{}; const f=st.frames[st.pick], x=st.frames.length-1;
+  return `<span class="stk${o.sm?' sm':''}${SEL.has(st.id)?' sel':''}"
+     ${o.drag?`draggable="true" ondragstart="ds(event,'${st.id}')" ondragend="de()"`:''}>
+    ${x>0?'<span class="bk b1"></span><span class="bk b2"></span>':''}
+    <button class="fr" onclick="show('${f.seed}',${f.hue},'${f.t}','Group photo');${o.pickable?`tap('${st.id}')`:`alts('${st.id}')`}">
+      <span class="fi" style="background:${shot(f.seed,f.hue)}"></span><span class="fring"></span>
+      <span class="ft">${f.t}</span></button>
+    ${x>0?`<button class="fc${OPEN===st.id?' on':''}" onclick="event.stopPropagation();alts('${st.id}')">
+      <svg viewBox="0 0 12 12"><rect x="1" y="3.5" width="7" height="5.5" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M3.5 3.5V1.5h7V7h-2" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+      <em>${x+1}</em><span class="fc-lb">Similar</span></button>`:''}
+    <span class="ck"><svg viewBox="0 0 14 14"><path d="M2.5 7.5l3 3 6-7"/></svg></span></span>`;
+}
+/* The overlay covers the toolbar now, so it carries the address itself. */
+(function(){
+  try{
+    const a = new URLSearchParams(location.search).get('addr');
+    const el = document.getElementById('hdAddr');
+    if(el) el.textContent = a || '3484 South Main Street';
+  }catch(e){}
+})();
+
+function renderStage(){
+  const x=g();
+  const v = VIEW || {seed:x.id+'th0', hue:x.hue, t:s2t(PH), src:'Playhead'};
+  document.getElementById('stageImg').style.background = shot(v.seed, v.hue);
+  const pb = document.getElementById('stagePlay');
+  if(pb){
+    pb.innerHTML = APLAY
+      ? '<svg viewBox="0 0 24 24"><rect x="7" y="5" width="3.6" height="14"/><rect x="13.4" y="5" width="3.6" height="14"/></svg>'
+      : '<svg viewBox="0 0 24 24"><path d="M8 5.2l11 6.8-11 6.8z"/></svg>';
+    pb.setAttribute('aria-label', APLAY ? 'Pause' : 'Play');
+    pb.classList.toggle('is-on', APLAY);
+  }
+  document.getElementById('stageT').textContent = v.t + ' / ' + s2t(TOTAL);
+}
+
+function renderPane(){
+  const x=g(); let h='';
+  const sg=segs(x), pct=n=>n/x.dur*100;
+  const act = x.takes.find(t=>t.id===x.active) || x.takes[0];
+  const pc = n => n/x.dur*100;
+  const showAudio = x.state==='todo' || AUD;
+  if(showAudio) h+=`<section class="sec" style="margin-top:16px">
+    <div class="sec-hd"><span class="sec-t">${esc(x.name)} audio</span>
+      <span class="sec-n">drag a track to mark a stretch</span>
+      <button class="lnk" style="margin-left:auto" onclick="newTake()">Record new audio</button></div>
+
+    ${x.takes.map(t => {
+      const on = t.id === act.id;
+      return `<div class="take${on?' on':''}">
+        <div class="take-h">
+          <span class="take-n${on?' on':''}">${esc(t.label)}</span>
+          ${on ? `<span class="take-state">Selected</span>`
+               : `<button class="lnk" onclick="useTake('${t.id}')">Select</button>`}
+          ${on && SELR && !t.rec && !REC ? `<button class="btn sm wht" onclick="patch()">Record</button>
+                          <button class="ibtn" onclick="SELR=null;renderPane()" title="Clear selection">
+                            <svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></button>` : ''}
+          ${(t.rec || (REC && REC.takeId===t.id)) ? `<button class="btn sm rec" id="recbtn" onclick="stopRec()">
+            <span class="sq"></span><span id="reclbl">Stop</span></button>` : ''}
+          ${t.own ? `<button class="tdel" style="margin-left:auto" onclick="dropTake('${t.id}')" title="Delete this recording">
+            <svg viewBox="0 0 16 16"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.6 6.5v5M9.4 6.5v5"
+              fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></button>` : ''}
+        </div>
+        <div class="alane${on?'':' off'}${t.rec?' isrec':''}" ${on&&!t.rec?`id="alane" onmousedown="agrab(event)"`:''}>
+          ${on&&!t.rec?`<span class="aprog" id="aprog" style="width:${APOS/x.dur*100}%"></span>`:''}
+          <div class="abase${t.rec?' filling':''}"><span class="wv">${wave(t.id+'aud',330,k=>{
+            const tt=k/330*x.dur;
+            return t.patches.some(p=>tt>=p.start&&tt<=p.start+p.dur) ? 'gone' : '';
+          })}</span></div>
+
+          ${t.patches.map(p=>`<div class="aover${p.rec?' rec':''}" style="left:${pc(p.start)}%;width:${pc(p.dur)}%"
+              title="${p.rec?'Recording':'Recorded '+s2t(x.start+p.start)+'–'+s2t(x.start+p.start+p.dur)}">
+            <span class="areveal"><span class="wv">${wave(p.id,90)}</span></span>
+            ${p.rec?'<span class="recdot"></span>':`<button class="pdel" onmousedown="event.stopPropagation()" onclick="event.stopPropagation();unpatch('${t.id}','${p.id}')" title="Delete this recording">
+              <svg viewBox="0 0 16 16"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.6 6.5v5M9.4 6.5v5"
+                fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>`}
+          </div>`).join('')}
+          ${on&&SELR?`<span class="asel" style="left:${pc(SELR.a)}%;width:${pc(SELR.b-SELR.a)}%"></span>`:''}
+          ${on&&!t.rec?`<span class="aph" id="aph" style="left:${APOS/x.dur*100}%"><i class="aph-h" onmousedown="phgrab(event)"></i></span>`:''}
+        </div>
+        <div class="atimes">
+          <span>${s2t(x.start)}</span>
+          ${on&&SELR?`<span class="sel-t" style="left:${pc(SELR.a)}%">${s2t(x.start+SELR.a)}</span>
+                      <span class="sel-t is-end" style="left:${pc(SELR.b)}%">${s2t(x.start+SELR.b)}</span>`:''}
+          ${!SELR ? t.patches.filter(p=>!p.rec).map(p=>
+            `<span class="sel-t" style="left:${pc(p.start+p.dur/2)}%">${s2t(x.start+p.start)}–${s2t(x.start+p.start+p.dur)}</span>`).join('') : ''}
+          <span>${s2t(x.start+x.dur)}</span>
+        </div>
+      </div>`;
+    }).join('')}
+
+    ${x.state!=='todo'?`<div style="margin-top:16px;display:flex;gap:16px;align-items:center">
+      <button class="btn primary sm" onclick="AUD=false;run()">Run KAI AI again</button>
+      <button class="lnk" onclick="AUD=false;renderPane()">Cancel</button>
+    </div>`:''}
+  </section>`;
+
+  if(BUSY){
+    h=`<div class="runbox">
+      <span class="spin" aria-hidden="true">
+        <svg viewBox="0 0 82 81" fill="currentColor">
+          <path class="kai-roof" d="M81.4865 36.3526V54.5871L40.7206 13.7178L0.0193846 54.5225V36.288L36.2169 0H45.2243L81.4865 36.3526Z"/>
+          <path class="kai-base" d="M81.48 80.8274H0V68.2403H81.48V80.8274Z"/>
+        </svg>
+      </span>
+      <span class="runmsg">Reading ${esc(x.name)}</span></div>`;
+    document.getElementById('pane').innerHTML=h; return;
+  }
+
+  if(x.state==='todo'){
+    h+=`<div class="runbox"><button class="btn primary big" onclick="run()">Run KAI AI on ${esc(x.name)}</button></div>`;
+    document.getElementById('pane').innerHTML=h; return;
+  }
+
+  h+=`<section class="sec">
+    <div class="sec-hd"><span class="sec-t">Group photos</span><span class="sec-n">${x.stacks.length}</span>
+      ${!showAudio?`<button class="ghost" style="margin-left:auto" onclick="AUD=true;renderPane()">↺ Redo the audio</button>`:''}</div>
+    <div class="strip">${x.stacks.map(st=>stackHtml(st,{drag:true,pickable:true})).join('')}</div>`;
+
+  /* naming a task sits with the photos it is being made from */
+  if(SEL.size){
+    h+=`<div class="box">
+      <div class="box-h"><span class="box-t">${SEL.size} photo${SEL.size===1?'':'s'} selected</span>
+        <button class="ghost" onclick="SEL.clear();renderPane()">Clear</button></div>
+      <div class="find">
+        <input id="nm" autocomplete="off" placeholder="Start typing a task"
+          oninput="findTask(this.value)" onkeydown="tkey(event,this)">
+        <div class="finds" id="tsug"></div>
+      </div>
+    </div>`;
+  }
+  h+=`
+</section>`;
+  if(OPEN){
+    const st=x.stacks.find(s=>s.id===OPEN);
+    if(st) h+=`<div class="box"><div class="box-h"><span class="box-t">${st.frames.length} similar · Kai chose the clearest</span>
+      <button class="btn sm" onclick="alts('${st.id}')">Close</button></div>
+      <div class="strip">${st.frames.map((f,i)=>`<button class="af${i===st.pick?' top':''}" onclick="show('${f.seed}',${f.hue},'${f.t}','Alternate');pick('${st.id}',${i})">
+        <span class="fi" style="background:${shot(f.seed,f.hue)}"></span><span class="fring"></span>
+        <span class="ft">${f.t}</span></button>`).join('')}</div></div>`;
+  }
+
+  const on=x.tasks.filter(t=>t.on).length;
+  h+=`<section class="sec"><div class="sec-hd"><span class="sec-t">Suggested tasks</span>
+    <span class="sec-n">${on} of ${x.tasks.length} accepted · drag a group photo onto a task to add it</span></div>`;
+  h+=x.tasks.length?x.tasks.map(t=>`
+    <div class="trow${t.on?'':' off'}" ondragover="dov(event,this)" ondragleave="dlv(this)" ondrop="ddr(event,'${t.id}')">
+      <span class="tm">
+        <span class="tt">
+          <input class="tn" id="tn-${t.id}" value="${esc(t.name)}" size="${Math.max(6,t.name.length)}"
+            oninput="this.size=Math.max(6,this.value.length)" onchange="rn('${t.id}',this.value)">
+          ${t.rcpt?`<button class="tp${PLAY===t.id?' on':''}" onclick="pl('${t.id}')">
+            <svg viewBox="0 0 12 12"><path d="M3 2l7 4-7 4z"/></svg>${t.rcpt.t}</button>`:''}
+          <span class="dh">Drop to add</span></span>
+        <span class="tbody">
+          <span class="strip">${t.frames.map(f=>`<span class="stk sm">
+              <button class="fr" onclick="show('${f.seed}',${f.hue},'${f.t}','${esc(t.name)}')">
+                <span class="fi" style="background:${shot(f.seed,f.hue)}"></span><span class="fring"></span>
+                <span class="ft">${f.t}</span></button>
+              <button class="frx" onclick="rmPhoto('${t.id}','${f.id}')" title="Remove from this task">
+                <svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6" stroke="currentColor" stroke-width="1.7" fill="none"/></svg>
+              </button>
+            </span>`).join('')}
+          </span>
+          <span class="tnote${PLAY===t.id?' on':''}" contenteditable="true" spellcheck="false"
+            data-ph="Add a note" onblur="note('${t.id}',this.innerText)">${esc(t.note||'')}</span>
+        </span>
+      </span>
+      <span class="ta">
+        <span class="seg">
+          <button class="${t.on?'on':''}" onclick="setTask('${t.id}',true)">Accept</button>
+          <button class="${t.on?'':'off'}" onclick="setTask('${t.id}',false)">Decline</button>
+        </span>
+      </span>
+    </div>`).join('')
+    :`<div class="empty">Kai built nothing here. Select group photos and name a task, or add audio and run it again.</div>`;
+
+  h+=`</section>`;
+  document.getElementById('pane').innerHTML=h;
+  if(SEL.size){const i=document.getElementById('nm'); if(i) i.focus();}
+}
+
+/* ══ actions ══ */
+function go(i){ CUR=i; SEL.clear(); OPEN=null; PLAY=null; VIEW=null; PH=G[i].start;
+  APOS=0; APLAY=false; SELR=null; AUD=false; clearInterval(_ai); render(); }
+/* clicking inside a clip both selects the group and moves the playhead */
+function scrub(e,i){
+  const el=document.getElementById('track'), r=el.getBoundingClientRect();
+  const t=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*TOTAL;
+  if(i!==CUR){ go(i); }
+  PH=t; VIEW=null; render();
+}
+function run(){ BUSY=true; render(); setTimeout(()=>{ runGroup(g()); BUSY=false; SEL.clear(); OPEN=null; VIEW=null; AUD=false; render(); },1200); }
+/* rename happens on the clip label itself, in place */
+function ren(i){
+  if(i!==CUR) go(i);
+  const el=document.querySelectorAll('.clip')[i].querySelector('.clip-nm');
+  const was=G[i].name;
+  el.innerHTML=`<input value="${esc(was)}">`;
+  const inp=el.querySelector('input');
+  inp.focus(); inp.select();
+  const save=()=>{ const v=inp.value.trim(); if(v) G[i].name=v; render(); };
+  inp.onblur=save;
+  inp.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); save(); }
+                     if(e.key==='Escape'){ inp.onblur=null; render(); } };
+}
+/* a new take replaces the whole group's audio. the old one stays, greyed
+   out, and can be put back in use at any time. */
+const ME = 'Dana Whitfield';
+function newTake(){
+  const x=g(), n=x.takes.filter(t=>t.own).length+1;
+  const t={id:uid(),label:ME+(n>1?' · '+n:''),own:true,patches:[],rec:true};
+  x.takes.unshift(t); x.active=t.id; SELR=null; APOS=0; APLAY=false; clearInterval(_ai);
+  REC=null; render();
+}
+function useTake(id){ g().active=id; SELR=null; APOS=0; APLAY=false; clearInterval(_ai); render(); toast('Switched take'); }
+function dropTake(id){
+  const x=g(); x.takes=x.takes.filter(t=>t.id!==id);
+  if(x.active===id) x.active=x.takes[0].id;
+  SELR=null; render();
+}
+/* a patch layers onto the take in use, over a stretch you selected */
+/* Recording runs until you stop it. The stretch you selected is only where
+   it starts and how long it is expected to run. Talking past it does not
+   push the timeline, which is pinned to the video, so the region simply
+   grows and flags that it is now covering audio you did not select. A patch
+   is a layer, so removing it brings the original back whole either way. */
+let REC=null, _ri=null;
+function patch(){
+  if(!SELR) return;
+  const x=g(), t=x.takes.find(k=>k.id===x.active);
+  const p={id:uid(),start:SELR.a,dur:0.4,rec:true,plan:SELR.b-SELR.a};
+  t.patches.push(p);
+  REC={takeId:t.id,patchId:p.id,plan:p.plan,len:0};
+  SELR=null; APLAY=false; clearInterval(_ai); render();
+  clearInterval(_ri);
+  _ri=setInterval(()=>{
+    REC.len += 0.1;
+    p.dur = Math.min(REC.len, g().dur - p.start);
+    const el=document.querySelector('.aover.rec');
+    if(el){
+      el.style.width=(p.dur/g().dur*100)+'%';
+      el.classList.toggle('over', REC.len > REC.plan);
+    }
+    const c=document.getElementById('reclbl');
+    if(c) c.textContent = REC.len > REC.plan
+      ? 'Stop · ' + s2t(REC.len) + ' (' + s2t(REC.len-REC.plan) + ' over)'
+      : 'Stop · ' + s2t(REC.len);
+    const w=document.getElementById('recbtn');
+    if(w) w.classList.toggle('over', REC.len > REC.plan);
+  },100);
+}
+function stopRec(){
+  clearInterval(_ri);
+  const x=g();
+  if(REC){
+    const t=x.takes.find(k=>k.id===REC.takeId);
+    const p=t&&t.patches.find(k=>k.id===REC.patchId);
+    if(p){ p.rec=false; delete p.plan; }
+    REC=null;
+  }
+  x.takes.forEach(t=>{ if(t.rec) t.rec=false; });
+  render();
+}
+function unpatch(tid,pid){
+  const t=g().takes.find(k=>k.id===tid);
+  if(t) t.patches=t.patches.filter(p=>p.id!==pid);
+  render(); toast('Patch removed');
+}
+function tap(id){ SEL.has(id)?SEL.delete(id):SEL.add(id); renderPane(); }
+function alts(id){ OPEN=(OPEN===id)?null:id; renderPane(); }
+function pick(id,i){ const st=g().stacks.find(s=>s.id===id); if(st) st.pick=i; OPEN=null; renderPane(); toast('Still changed'); }
+/* Both options stay on screen. Everything arrives accepted, so the work is
+   picking off the ones that are wrong, not confirming the rest. */
+function setTask(id,v){ const t=g().tasks.find(x=>x.id===id); if(t) t.on=v; render(); }
+function rmPhoto(tid,fid){
+  const t=g().tasks.find(k=>k.id===tid);
+  if(t) t.frames=t.frames.filter(f=>f.id!==fid);
+  renderPane();
+}
+function rn(id,v){ const t=g().tasks.find(x=>x.id===id); if(t&&v.trim()) t.name=v.trim(); }
+/* What was said about this task, kept as an editable note so a bad
+   transcription can be fixed in place rather than re-recorded. */
+function note(id,v){ const t=g().tasks.find(x=>x.id===id); if(t) t.note=(v||'').trim(); }
+function pl(id){ clearTimeout(_pt); PLAY=(PLAY===id)?null:id; renderPane(); if(PLAY)_pt=setTimeout(()=>{PLAY=null;renderPane();},2500); }
+function findTask(q){
+  const x=g(), pool=(TPL[x.name]||GENERIC).filter(n=>!x.tasks.some(t=>t.name===n));
+  q=(q||'').trim().toLowerCase();
+  const hits = q ? pool.filter(n=>n.toLowerCase().includes(q)).slice(0,6) : pool.slice(0,6);
+  const el=document.getElementById('tsug');
+  if(!el) return;
+  el.innerHTML = hits.map(n=>`<button onclick="mk('${esc(n).replace(/'/g,"\\'")}')">${
+    q ? esc(n).replace(new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig'),'<b>$1</b>') : esc(n)
+  }</button>`).join('')
+  + (q && !hits.some(n=>n.toLowerCase()===q) ? `<button class="new" onclick="mk('${esc(q).replace(/'/g,"\\'")}')">Create “${esc(q)}”</button>` : '');
+}
+function tkey(e,el){
+  if(e.key==='Enter'){
+    e.preventDefault();
+    const first=document.querySelector('#tsug button');
+    if(el.value.trim()) mk(el.value); else if(first) first.click();
+  }
+}
+function mk(name){ name=(name||'').trim(); if(!name){toast('Name it first');return;}
+  const x=g(), fr=[...SEL].map(s=>{const st=x.stacks.find(k=>k.id===s);return st?st.frames[st.pick]:null;}).filter(Boolean);
+  x.tasks.push({id:uid(),name,on:true,rcpt:null,note:'',frames:fr}); SEL.clear(); render(); toast('Task created'); }
+function ds(e,id){ DRAG=SEL.has(id)?[...SEL]:[id]; try{e.dataTransfer.setData('text/plain',id);e.dataTransfer.effectAllowed='copy';}catch(k){} }
+function de(){ DRAG=[]; document.querySelectorAll('.trow.drop').forEach(el=>el.classList.remove('drop')); }
+function dov(e,el){ if(!DRAG.length)return; e.preventDefault(); el.classList.add('drop'); }
+function dlv(el){ el.classList.remove('drop'); }
+function ddr(e,tid){ e.preventDefault(); const ids=DRAG.slice(); de(); if(!ids.length)return;
+  const x=g(), t=x.tasks.find(k=>k.id===tid); if(!t)return; let n=0;
+  ids.forEach(s=>{ const st=x.stacks.find(k=>k.id===s); if(!st)return; const f=st.frames[st.pick];
+    if(!t.frames.some(k=>k.t===f.t)){ t.frames.push(f); n++; } });
+  SEL.clear(); render(); toast(n?n+' added':'Already there'); }
+
+/* The host owns what happens after the last group: it moves the prototype
+   on to Step 2, the populated draft. */
+function v2sSend(kind){
+  try{ parent.postMessage({type:'v2s-'+kind}, '*'); }catch(e){}
+}
+function finish(){
+  const x=g();
+  if(x.state==='todo'){ toast('Run KAI AI on this group first'); return; }
+  x.state='done';
+  const nx=G.findIndex(k=>k.state!=='done');
+  if(nx===-1){ render(); v2sSend('done'); return; }
+  go(nx);
+}
+function renderChrome(){
+  const d=G.filter(x=>x.state==='done').length;
+  const t=G.reduce((n,x)=>n+x.tasks.filter(k=>k.on).length,0);
+  /* Progress lives on the strip now: done groups carry a green rail. */
+  const b=document.getElementById('done');
+  b.disabled=g().state==='todo';
+  b.textContent=g().state==='done'?'Next group →':'Done · next →';
+}
+function render(){ renderStage(); renderTrack(); renderPane(); renderChrome(); }
+document.getElementById('done').onclick=finish;
+document.getElementById('skip').onclick=()=>{ const n=G.findIndex((x,i)=>i>CUR&&x.state!=='done'); go(n===-1?0:n); };
+window.addEventListener('resize',renderTrack);
+render();
+<\/script>
+</body>
+</html>
+
+</script>
