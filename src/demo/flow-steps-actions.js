@@ -23,12 +23,12 @@ const STEPS = [
   S(4,  'shop',     'Manager',    'manager',    'Shop', {preset:'populated-draft'}),
   S(5,  'bidsend',  'Manager',    'manager',    'Send bid request', {preset:'populated-draft'}),
   S(6,  'bid',      'Contractor', 'contractor', 'Respond to the bid', {preset:'populated-draft'}),
-  S(7,  'award',    'Manager',    'manager',    'Approve the bid', {preset:'populated-draft'}),
-  S(8,  'approve',  'Manager',    'manager',    'Approve the scope', {preset:'awaiting-publish'}),
-  S(9,  'savebook', 'Manager',    'manager',    'Update the cost book', {preset:'construction-labor'}),
+  S(7,  'cshop',    'Contractor', 'contractor', 'Shop the allowance', {preset:'populated-draft'}),
+  S(8,  'award',    'Manager',    'manager',    'Approve the bid', {preset:'populated-draft'}),
+  S(9,  'approve',  'Manager',    'manager',    'Approve the scope', {preset:'awaiting-publish'}),
   S(10, 'send',     'Manager',    'manager',    'Send to contractors', {preset:'construction-labor'}),
-  S(11, 'accept',   'Contractor', 'contractor', 'Accept the terms', {preset:'construction-labor'}),
-  S(12, 'cshop',    'Contractor', 'contractor', 'Shop the allowance', {preset:'construction-labor'}),
+  S(11, 'savebook', 'Manager',    'manager',    'Update the cost book', {preset:'construction-labor'}),
+  S(12, 'accept',   'Contractor', 'contractor', 'Accept the terms', {preset:'construction-labor'}),
   S(13, 'checkout', 'Manager',    'manager',    'Check out', {preset:'construction-labor'}),
   S(14, 'work',     'Contractor · Manager', 'manager', 'Do the work', {preset:'construction-labor'}),
   S(15, 'closeout', 'Manager',    'manager',    'Close out', {preset:'closeout'}),
@@ -67,7 +67,7 @@ function base(i){
   return {
     review: i > N.review ? {jt:'Confirmed', nm:'Mapped to Replace · Door hardware', rm:'Kept Living Room', qt:'Confirmed 154 sqft'} : {},
     book: i > N.capture ? BOOK : '', cost, ovr: {},
-    shopped: i >= N.shop, bid: i < N.bid ? 'none' : i === N.bid ? 'sent' : i === N.award ? 'received' : 'awarded',
+    shopped: i >= N.shop, bid: i < N.bid ? 'none' : i === N.bid ? 'sent' : i <= N.award ? 'received' : 'awarded',
     bidFile: i > N.bid, approved: i > N.approve, pbOpen: false, savedBook: i > N.savebook,
     checkout: i > N.checkout ? all(SUPPLIERS) : {}, sent: i > N.send ? all(SENDS) : {},
     accepted: i > N.accept, cshop: i > N.cshop, overage: 'none', modal: ''};
@@ -132,7 +132,7 @@ function enter(n, fresh){
   if(s.pb){ openBooks(s.pb); return; }
   whenPanel(w => {
     w.kfDecorate && w.kfDecorate();
-    if(n === N.capture || n === N.review || n === N.approve || (n >= N.savebook && n <= N.checkout)) w.kfOpenScope();
+    if([N.capture, N.review, N.approve, N.send, N.savebook, N.accept, N.checkout].includes(n)) w.kfOpenScope();
     if(n >= N.bidsend && n <= N.award) w.kfOpenTask('KIT-F362');
     if(n === N.shop) w.kfTab('store');
   }, 0, fresh);
@@ -236,7 +236,7 @@ window.kfPick = i => { KF._pick = [BOOK, 'Kai cost book'][i]; paintModal(); };
 window.kfBookUse = () => { KF.book = KF._pick || BOOK; delete KF._pick; KF.modal = ''; saveKF(); publish(); paintModal();
   const w = panel(); if(w) w.kfDecorate(); toast('Kai’s suggestions will be priced from ' + KF.book); };
 window.kfBidSend = () => { KF.bid = 'sent'; KF.modal = ''; saveKF(); publish(); paintModal(); const w = panel(); if(w) w.kfDecorate(); toast('Bid request sent to Stone Bros'); };
-window.kfApprove = () => { KF.approved = true; KF.modal = ''; saveKF(); toast('Scope approved'); setTimeout(() => applyStep(N.savebook), 400); };
+window.kfApprove = () => { KF.approved = true; KF.modal = ''; saveKF(); toast('Scope approved'); setTimeout(() => applyStep(N.send), 400); };
 window.kfMakeBook = () => { KF.modal = ''; KF.pbOpen = true; saveKF(); paintModal();
   openBooks(BOOK11); };
 window.kfCheckout = k => { KF.checkout[k] = 1; saveKF(); paintModal(); toast('Order placed with ' + SUPPLIERS.find(s => s.k === k).n); };
@@ -250,10 +250,10 @@ function pageHtml(){
   const n = KF.step, r = state.role;
   if(r !== 'contractor') return '';
   if(n === N.bid) return bidPageHtml();
-  if(n >= N.accept && n <= N.cshop) return portalHtml(n);
-  if(n >= N.capture && n <= N.send) return `<div class="kf-pg is-empty"><div class="kf-empty">
+  if(n === N.accept || n === N.cshop) return portalHtml(n);
+  if(n >= N.capture && n < N.accept) return `<div class="kf-pg is-empty"><div class="kf-empty">
     <span class="kf-m-eb">Stone Bros</span><h2>Nothing shared with you yet</h2>
-    <p>${n >= N.savebook ? 'The scope is approved. You’ll see your tasks and their terms once Main St Renovation sends them.' : 'Contractors see a job once tasks are sent to them, or when a bid request comes in.'}</p></div></div>`;
+    <p>${n > N.approve ? 'The scope is approved. You’ll see your tasks and their terms once Main St Renovation sends them.' : 'Contractors see a job once tasks are sent to them, or when a bid request comes in.'}</p></div></div>`;
   return '';
 }
 /* Who asked, what it is, the walk's media, and labor + material: the org
@@ -289,7 +289,7 @@ function bidPageHtml(){
 window.kfBidFile = on => { KF.bidFile = on; saveKF(); paintPage(); };
 window.kfBidSubmit = () => { KF.bid = 'received'; KF.bidFile = true; saveKF(); publish(); paintPage(); toast('Bid submitted'); };
 function portalHtml(n){
-  const tabs = `<div class="kf-pt-tabs"><span class="${n === N.accept ? 'on' : ''}">Tasks &amp; terms</span><span class="${n >= N.cshop ? 'on' : ''}">Shop</span></div>`;
+  const tabs = `<div class="kf-pt-tabs"><span class="${n === N.accept ? 'on' : ''}">Tasks &amp; terms</span><span class="${n === N.cshop ? 'on' : ''}">Shop</span></div>`;
   const hd = `<div class="kf-pt-hd"><div><span class="kf-m-eb">Stone Bros · invited by Main St Renovation</span><h2>3484 South Main Street</h2><span class="kf-web-sub">Wilmington, NC 28401</span></div>${tabs}</div>`;
   if(n === N.accept){
     return `<div class="kf-pg"><div class="kf-pt">${hd}
@@ -349,7 +349,7 @@ syncAppApproveBtn = function(){
   if(n === N.savebook) { btn.hidden = true; return; }
   if(n === N.checkout) return set('Check out', () => kfAct('modal', 'checkout'));
   if(n === N.send) return set('Send', () => kfAct('modal', 'send'));
-  if(n >= N.accept && n <= N.cshop) { btn.hidden = true; return; }
+  if(n === N.accept || n === N.cshop) { btn.hidden = true; return; }
 };
 
 /* ── The Demo menu: steps, and Viewing as ─────────────────────────── */

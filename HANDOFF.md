@@ -48,13 +48,13 @@ One HTML file that walks the whole "Shop with Kai" journey end to end, for demos
 4. Shop: Quinn's file. Shown as a step and skipped. Products start from the book's defaults; shopping from a mood board comes later.
 5. Send bid request: the task shows only a Bid card (no cost fields on the job).
 6. Respond to the bid (Contractor): web page on the grid background; who's asking (name, role, email, phone); walkthrough video, photo and floor plan; labor + material (no org-picked product); upload the bid file.
-7. Approve the bid: Approve or Decline (then send to another contractor). The bid file opens in Documents under "Bids".
-8. Approve the scope: the index's pattern — Approve on the JOB row in the navigator (or per group/task), then the toolbar's Approve scope.
-9. Update the cost book: opens the approved scope so the manager can look it over; Save as cost book then offers Update or Save as new.
+7. Shop the allowance (Contractor; they're the ones buying): Quinn's file placeholder + Done shopping.
+8. Approve the bid: Approve or Decline (then send to another contractor). The bid file opens in Documents under "Bids".
+9. Approve the scope: the index's pattern — Approve on the JOB row in the navigator (or per group/task), then the toolbar's Approve scope.
 10. Send to contractors
-11. Accept the terms (Contractor)
-12. Shop the allowance (Contractor): Quinn's file; the page is just the placeholder and Done shopping.
-13. Check out: after the contractor shops.
+11. Update the cost book: opens the approved scope so the manager can look it over; Save as cost book then offers Update or Save as new.
+12. Accept the terms (Contractor)
+13. Check out
 14. Do the work
 15. Close out
 

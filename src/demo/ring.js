@@ -79,7 +79,7 @@ function nextTarget(){
     try{ return [d, H(d, st)]; }catch(e){ return null; }
   }
   if(n === N.bid && !KF.bidFile) return [P, '#kfPage .kf-up .kf-b'];
-  if(n === N.bid || (n >= N.accept && n <= N.cshop)) return [P, '#kfPage .kf-primary'];
+  if(n === N.bid || n === N.accept || n === N.cshop) return [P, '#kfPage .kf-primary'];
   if(!pd) return null;
   if(n === N.capture){ return [pd, '.grp-new-row.has-ai > :last-child']; }
   if(n === N.bidsend || n === N.award) return [pd, '.kf-bid .kf-btn-primary'];

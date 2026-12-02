@@ -43,7 +43,7 @@ function showView(){
   $('pbStrip').hidden = !lib || (tpOn ? !!L.tplStripOff : !!L.stripOff);
   $('pbStripT').textContent = tpOn
     ? `Templates hold the items, tasks and groups new cost books start from. Cost books already built don’t change.`
-    : `Each cost book holds the prices, setup and contractors for one market and job type. New scopes start with these; existing scopes don’t change.`;
+    : `One cost book per market and job type. New scopes use it; existing ones don’t change.`;
   closeSide();
   document.querySelector('.work-body').scrollTop=0;
 }
