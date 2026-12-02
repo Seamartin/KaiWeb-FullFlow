@@ -716,6 +716,9 @@ header.tb{z-index:900}
 .kf-att{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:13px;color:var(--ink,#1A1A1A);text-decoration:underline;text-underline-offset:2px;cursor:pointer;background:none;border:0;padding:0;font-family:inherit}
 .kf-att i{font-style:normal;font-family:var(--mono);font-size:9px;font-weight:700;padding:1px 4px;background:#C0443A;color:#fff;text-decoration:none}
 .kf-web-note{font-size:13px;color:var(--t2,#5C5750)}
+.kf-budget{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:12px 14px;background:var(--app-bg,#FFFDF8);border:1px solid var(--stroke,#DDD6C8);font-size:13px;color:var(--t2,#5C5750)}
+.kf-budget b{font-weight:500;font-size:15px;color:var(--ink,#1A1A1A)}
+.kf-budget i{font-style:normal;color:var(--t3,#8A8470)}
 .kf-form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .kf-form label{display:flex;flex-direction:column;gap:5px}
 .kf-form label span{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--t3,#8A8470)}
@@ -62427,8 +62430,8 @@ const STEPS = [
   S(4,  'shop',     'Manager',    'manager',    'Shop', {preset:'populated-draft'}),
   S(5,  'bidsend',  'Manager',    'manager',    'Send bid request', {preset:'populated-draft'}),
   S(6,  'bid',      'Contractor', 'contractor', 'Respond to the bid', {preset:'populated-draft'}),
-  S(7,  'cshop',    'Contractor', 'contractor', 'Shop the allowance', {preset:'populated-draft'}),
-  S(8,  'award',    'Manager',    'manager',    'Approve the bid', {preset:'populated-draft'}),
+  S(7,  'award',    'Manager',    'manager',    'Approve the bid', {preset:'populated-draft'}),
+  S(8,  'cshop',    'Contractor', 'contractor', 'Shop the allowance', {preset:'populated-draft'}),
   S(9,  'approve',  'Manager',    'manager',    'Approve the scope', {preset:'awaiting-publish'}),
   S(10, 'send',     'Manager',    'manager',    'Send to contractors', {preset:'construction-labor'}),
   S(11, 'savebook', 'Manager',    'manager',    'Update the cost book', {preset:'construction-labor'}),
@@ -62677,12 +62680,13 @@ function bidPageHtml(){
       <div class="kf-web-note">Remove the existing laminate tops and install new countertops, about 42 sqft with one sink cutout. You choose the material and price it in your bid; you purchase and install it.</div>
       ${done ? `<div class="kf-web-done"><b>Bid sent</b><span>Labor $1,450.00 · material $2,500.00 · 2 days on site · earliest start Dec 16. ${BID_FILE} attached. Jordan will let you know.</span></div>`
       : `<div class="kf-m-k">Your bid</div>
+      <div class="kf-budget"><span>Budget on this task</span><b>$4,300.00</b><i>labor and material · from Main St Renovation’s cost book</i></div>
       <div class="kf-form">
-        <label><span>Labor</span><input value="$1,450.00"></label>
-        <label><span>Material</span><input value="$2,500.00"></label>
-        <label><span>Days on site</span><input value="2"></label>
-        <label><span>Earliest start</span><input value="Dec 16"></label>
-        <label><span>Lead time</span><input value="5 business days"></label>
+        <label><span>Labor</span><input placeholder="$0.00" inputmode="decimal"></label>
+        <label><span>Material</span><input placeholder="$0.00" inputmode="decimal"></label>
+        <label><span>Days on site</span><input placeholder="e.g. 2"></label>
+        <label><span>Earliest start</span><input placeholder="e.g. Dec 16"></label>
+        <label><span>Lead time</span><input placeholder="e.g. 5 business days"></label>
       </div>
       <div class="kf-up${KF.bidFile ? ' is-on' : ''}">${KF.bidFile
         ? `<span class="kf-file"><i>PDF</i>${BID_FILE}</span><button class="kf-b" onclick="kfBidFile(false)">Remove</button>`

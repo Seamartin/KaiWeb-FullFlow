@@ -23,8 +23,8 @@ const STEPS = [
   S(4,  'shop',     'Manager',    'manager',    'Shop', {preset:'populated-draft'}),
   S(5,  'bidsend',  'Manager',    'manager',    'Send bid request', {preset:'populated-draft'}),
   S(6,  'bid',      'Contractor', 'contractor', 'Respond to the bid', {preset:'populated-draft'}),
-  S(7,  'cshop',    'Contractor', 'contractor', 'Shop the allowance', {preset:'populated-draft'}),
-  S(8,  'award',    'Manager',    'manager',    'Approve the bid', {preset:'populated-draft'}),
+  S(7,  'award',    'Manager',    'manager',    'Approve the bid', {preset:'populated-draft'}),
+  S(8,  'cshop',    'Contractor', 'contractor', 'Shop the allowance', {preset:'populated-draft'}),
   S(9,  'approve',  'Manager',    'manager',    'Approve the scope', {preset:'awaiting-publish'}),
   S(10, 'send',     'Manager',    'manager',    'Send to contractors', {preset:'construction-labor'}),
   S(11, 'savebook', 'Manager',    'manager',    'Update the cost book', {preset:'construction-labor'}),
@@ -273,12 +273,13 @@ function bidPageHtml(){
       <div class="kf-web-note">Remove the existing laminate tops and install new countertops, about 42 sqft with one sink cutout. You choose the material and price it in your bid; you purchase and install it.</div>
       ${done ? `<div class="kf-web-done"><b>Bid sent</b><span>Labor $1,450.00 · material $2,500.00 · 2 days on site · earliest start Dec 16. ${BID_FILE} attached. Jordan will let you know.</span></div>`
       : `<div class="kf-m-k">Your bid</div>
+      <div class="kf-budget"><span>Budget on this task</span><b>$4,300.00</b><i>labor and material · from Main St Renovation’s cost book</i></div>
       <div class="kf-form">
-        <label><span>Labor</span><input value="$1,450.00"></label>
-        <label><span>Material</span><input value="$2,500.00"></label>
-        <label><span>Days on site</span><input value="2"></label>
-        <label><span>Earliest start</span><input value="Dec 16"></label>
-        <label><span>Lead time</span><input value="5 business days"></label>
+        <label><span>Labor</span><input placeholder="$0.00" inputmode="decimal"></label>
+        <label><span>Material</span><input placeholder="$0.00" inputmode="decimal"></label>
+        <label><span>Days on site</span><input placeholder="e.g. 2"></label>
+        <label><span>Earliest start</span><input placeholder="e.g. Dec 16"></label>
+        <label><span>Lead time</span><input placeholder="e.g. 5 business days"></label>
       </div>
       <div class="kf-up${KF.bidFile ? ' is-on' : ''}">${KF.bidFile
         ? `<span class="kf-file"><i>PDF</i>${BID_FILE}</span><button class="kf-b" onclick="kfBidFile(false)">Remove</button>`
