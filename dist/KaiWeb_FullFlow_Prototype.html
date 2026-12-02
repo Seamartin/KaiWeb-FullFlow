@@ -54935,7 +54935,7 @@ new MutationObserver(() => { if(_fgrpQ) return; _fgrpQ = requestAnimationFrame((
   /* ── The cost book this job is priced from (confirmed when the walkthrough came in) ── */
   function bookHtml(k){
     if(k.book === 'Kai cost book') return `<div class="kf-card is-quiet kf-bookline"><span class="kf-k">Cost book</span>
-      <span class="kf-sub" style="flex:1"><b style="color:var(--ink);font-weight:500">Kai cost book</b> · Nationwide. No prices: enter them on each task.</span></div>`;
+      <span class="kf-sub" style="flex:1"><b style="color:var(--ink);font-weight:500">Kai cost book</b>. No prices: enter them on each task.</span></div>`;
     if(k.book) return `<div class="kf-card is-quiet kf-bookline"><span class="kf-k">Cost book</span>
       <span class="kf-sub" style="flex:1"><b style="color:var(--ink);font-weight:500">${E(k.book)}</b> · v1. Each task’s price, labor, contractor and default products come from it. Change any of them on the task.</span></div>`;
     return `<div class="kf-card kf-book">
@@ -58252,11 +58252,11 @@ body:not(.is-lib) .tb-nav::before{display:none}
       <select id="nbMkt" hidden></select>
       <div class="fld-row">
         <div class="fld">
-          <label class="fld-l" for="nmName">City <i>Optional</i></label>
+          <label class="fld-l" for="nmName">Market · city</label>
           <input class="fld-in" id="nmName" type="text" placeholder="e.g. Raleigh" oninput="nmAutoFill();nbChange()">
         </div>
         <div class="fld">
-          <label class="fld-l" for="nmSt">State or region</label>
+          <label class="fld-l" for="nmSt">State</label>
           <select class="fld-sel" id="nmSt" onchange="nmStChange()"></select>
         </div>
       </div>
@@ -58479,7 +58479,7 @@ const tplRef = (t,label) => APP==='templates' ? `<button class="link" type="butt
 const bookRef = (b,label,onclick) => APP==='pricebooks' ? `<button class="cmp-nm link" type="button" onclick="${onclick}">${label}</button>` : `<span class="cmp-nm">${label}</span>`;
 if(DEMO.mode!=='est'){
   BOOKS.length=0; TEMPLATES.splice(1);
-  if(DEMO.mode==='kai') BOOKS.push({ id:'kai-base', tpl:'found', market:'Nationwide', job:'Kai cost book', status:'pub', live:'v1', draft:null,
+  if(DEMO.mode==='kai') BOOKS.push({ id:'kai-base', tpl:'found', market:'No market yet', job:'Kai cost book', status:'pub', live:'v1', draft:null,
     open:0, closed:0, edited:'Dec 1, 2026', by:'Kai', from:'Foundational Template · tasks only, no prices', clonedTo:[], clonedFrom:null,
     chk:{trades:[0,14,'No contractors yet'], pricing:[0,TEMPLATE_TASKS], durations:[0,TEMPLATE_TASKS], shop:TEMPLATE_TASKS} });
   if(DEMO.mode==='first') BOOKS.push({ id:'demo-atl', tpl:'found', market:'Wilmington', job:'Acquisition', status:DEMO.atlLive?'pub':'draft', live:DEMO.atlLive?'v1':null, draft:DEMO.atlLive?null:'v1',
@@ -58744,24 +58744,23 @@ function kaiNeeds(){
 let MKT_EDIT=null;
 /* The market can be set or changed on the book itself. */
 function mktEdit(id){ MKT_EDIT=id; renderBook(); mktPreset(BOOKS.find(x=>x.id===id)); setTimeout(()=>{ const i=document.getElementById('mktCity'); if(i) i.focus(); },0); }
-/* Same as the new-book form: a city, or else a state, a region or Nationwide. */
+/* Same as the new-book form: a city and its state. */
 function mktSelect(b){
-  return `<input id="mktCity" class="fld-in mkt-city" placeholder="City (optional)" oninput="const g=CITY_GEO[this.value.trim().toLowerCase()]; if(g) document.getElementById('mktEd').value=g[0];">
-    <select id="mktEd" class="fld-sel mkt-sel" aria-label="State or region" onchange="if(REGIONS.includes(this.value)) document.getElementById('mktCity').value=''">${stateOpts()}</select>`;
+  return `<input id="mktCity" class="fld-in mkt-city" placeholder="City" oninput="const g=CITY_GEO[this.value.trim().toLowerCase()]; if(g) document.getElementById('mktEd').value=g[0];">
+    <select id="mktEd" class="fld-sel mkt-sel" aria-label="State">${stateOpts()}</select>`;
 }
 function mktPreset(b){
-  const cur=b.market, a=(US_STATES.find(([,n])=>n===cur)||[])[0], c=document.getElementById('mktCity'), sel=document.getElementById('mktEd'); if(!c||!sel) return;
-  if(REGIONS.includes(cur)) sel.value=cur;
-  else if(a) sel.value=a;
-  else if(cur!=='No market yet'){ c.value=cur; sel.value=(DEMO.markets.find(m=>m.name===cur)||{}).st || (CITY_GEO[cur.toLowerCase()]||[])[0] || 'Nationwide'; }
+  const cur=b.market, c=document.getElementById('mktCity'), sel=document.getElementById('mktEd'); if(!c||!sel||cur==='No market yet') return;
+  c.value=cur; sel.value=(DEMO.markets.find(m=>m.name===cur)||{}).st || (CITY_GEO[cur.toLowerCase()]||[])[0] || '';
 }
-function mktSave(id){ const b=BOOKS.find(x=>x.id===id), i=document.getElementById('mktEd');
-  const c=document.getElementById('mktCity'), city=((c&&c.value)||'').trim().replace(/\s+/g,' ').replace(/\b\w/g,x=>x.toUpperCase()), st=(i&&i.value)||'';
-  const v=city || (REGIONS.includes(st) ? st : stName(st));
-  MKT_EDIT=null; if(b && v){ b.market=v; try{ markEditedQuiet(b); }catch(e){} toast('Market set to '+v); } renderBook(); }
+function mktSave(id){ const b=BOOKS.find(x=>x.id===id);
+  const c=document.getElementById('mktCity'), city=((c&&c.value)||'').trim().replace(/\s+/g,' ').replace(/\b\w/g,x=>x.toUpperCase()), st=(document.getElementById('mktEd')||{}).value||'';
+  if(!city) return toast('Type the market’s city');
+  if(!st) return toast('Choose the market’s state');
+  MKT_EDIT=null; b.market=city; try{ markEditedQuiet(b); }catch(e){} toast('Market set to '+city); renderBook(); }
 function openKaiEdit(){
   openNew({files:1}); nb.kaiEdit=true;
-  { const kb=BOOKS.find(x=>x.id==='kai-base'); if(kb && kb.market!=='No market yet' && kb.market!=='Nationwide') mktFill(kb.market); }
+  { const kb=BOOKS.find(x=>x.id==='kai-base'); if(kb && kb.market!=='No market yet') mktFill(kb.market); }
   const t=document.getElementById('dwTitle'); if(t) t.textContent='Make the Kai cost book yours';
 }
 function pickBook(id){
@@ -58806,9 +58805,8 @@ const nb = { srcs:new Set(), scans:new Set(), prop:'sf', zips:[], files:[], name
 const nbScan = () => SCANS.find(x=>nb.scans.has(x.id));
 const NEW_MKT='__new__';
 const title = b => b.label || b.job;
-const REGIONS=['Nationwide','Northeast','Southeast','Midwest','Southwest','Northwest'];
-const citiesAll=()=>marketsAll().filter(m=>!REGIONS.includes(m));
-function marketsAll(){ return [...REGIONS, ...[...new Set([...(DEMO.mode==='est'?EST_MARKETS:[]), ...DEMO.markets.map(m=>m.name), ...BOOKS.filter(b=>b.id!=='kai-base').map(b=>b.market)])].filter(m=>!REGIONS.includes(m)).sort()]; }
+const citiesAll=()=>marketsAll();
+function marketsAll(){ return [...[...new Set([...(DEMO.mode==='est'?EST_MARKETS:[]), ...DEMO.markets.map(m=>m.name), ...BOOKS.filter(b=>b.id!=='kai-base').map(b=>b.market)])].filter(m=>m!=='No market yet').sort()]; }
 function openNew(o={}){
   if(ROLE!=='admin') return toast('Only admins can create cost books');
   const sel=document.getElementById('nbMkt');
@@ -58816,7 +58814,7 @@ function openNew(o={}){
   document.getElementById('nbClone').innerHTML=BOOKS.filter(b=>!isMatching(b)).map(b=>`<option value="${b.id}">${esc(b.market)} · ${esc(title(b))} (${esc(version(b))})</option>`).join('');
   document.getElementById('nmSt').innerHTML=stateOpts();
   ['nbJob','nmName','nbName'].forEach(i=>document.getElementById(i).value='');
-  document.getElementById('nmSt').value='Nationwide';   /* a new book covers the whole country until you pick a region, a state or a city */
+  document.getElementById('nmSt').value='';
   nb.sup=new Set(SUPPLIERS.filter(([n,p])=>DEMO.mode==='new'||p).map(x=>x[0])); drawSup();
   Object.assign(nb,{srcs:new Set(o.files?['files']:o.scratch?['tpl']:o.scope?['scan']:[]), scans:new Set(o.scope?[o.scope]:[]), scansTouched:!!o.scope, prop:'sf', zips:[], files:[], nameTouched:false, copy:null});
   document.getElementById('nbDemoFiles').hidden=!DEMO.flow;
@@ -58831,21 +58829,13 @@ function openNew(o={}){
   setTimeout(()=>document.getElementById('nmName').focus(),200);
 }
 function closeNew(){ document.body.classList.remove('dw-open'); }
-/* The market is a city when one is typed; otherwise the state, a region, or Nationwide. */
+/* The market is a city; typing a known one fills its state and zip codes. */
 const stName=a=>(US_STATES.find(([x])=>x===a)||[,''])[1];
-function stateOpts(){ return `<option>Nationwide</option><optgroup label="Regions">${REGIONS.filter(r=>r!=='Nationwide').map(r=>`<option>${r}</option>`).join('')}</optgroup><optgroup label="States">${US_STATES.map(([a,n])=>`<option value="${a}">${n}</option>`).join('')}</optgroup>`; }
+function stateOpts(){ return '<option value="">Choose a state</option>'+US_STATES.map(([a,n])=>`<option value="${a}">${n}</option>`).join(''); }
 function nbCity(){ return (document.getElementById('nmName').value||'').trim().replace(/\s+/g,' ').replace(/\b\w/g,c=>c.toUpperCase()); }
-function nbMarketName(){
-  const c=nbCity(), st=document.getElementById('nmSt').value;
-  return c || (REGIONS.includes(st) ? st : stName(st));
-}
-/* Nationwide or a region covers more than a city, so it clears one. */
-function nmStChange(){ if(REGIONS.includes(document.getElementById('nmSt').value)){ document.getElementById('nmName').value=''; nb.zips=[]; drawZips(); } nbChange(); }
-function mktFill(m){ const a=(US_STATES.find(([,n])=>n===m)||[])[0];
-  if(REGIONS.includes(m)) document.getElementById('nmSt').value=m;
-  else if(a) document.getElementById('nmSt').value=a;
-  else { document.getElementById('nmName').value=m; nmAutoFill(); }
-  nbChange(); }
+function nbMarketName(){ return nbCity(); }
+function nmStChange(){ nbChange(); }
+function mktFill(m){ document.getElementById('nmName').value=m; nmAutoFill(); nbChange(); }
 function nbAutoName(){
   if(nb.nameTouched) return;
   const m=nbMarketName(), j=document.getElementById('nbJob').value;
@@ -58890,7 +58880,7 @@ function nbValidate(){
   if(!warn && same) info=`${esc(same.market)} already has a ${esc(job)} cost book (${esc(same.market)} · ${esc(title(same))}). New ${esc(job)} jobs there will pick between them.`;
   const w=document.getElementById('nbWarn'), i=document.getElementById('nbInfo');
   w.innerHTML=warn; w.hidden=!warn; i.innerHTML=info; i.hidden=!info;
-  let ok = !!(m && job && name && !warn);
+  let ok = !!(m && document.getElementById('nmSt').value && job && name && !warn);
   const S=nb.srcs, noFiles=S.has('files')&&!nb.files.length, noScan=S.has('scan')&&!nb.scans.size, noSup=!(nb.sup&&nb.sup.size);
   if(!S.size || noFiles || noScan || noSup) ok=false;
   document.getElementById('nbGo').disabled=!ok;
@@ -58913,7 +58903,7 @@ const CITY_GEO = {atlanta:['GA',['30303','30308','30318']], wilmington:['NC',['2
 function nmAutoFill(){
   const g = CITY_GEO[(document.getElementById('nmName').value || '').trim().toLowerCase()]; if(!g) return;
   const st = document.getElementById('nmSt');
-  if(!st.value || REGIONS.includes(st.value)) st.value = g[0];
+  if(!st.value) st.value = g[0];
   if(!nb.zips.length){ nb.zips = g[1].slice(); drawZips(); }
 }
 function drawZips(){ document.getElementById('nmZips').innerHTML=nb.zips.map(z=>`<span class="chip">${z}<button type="button" aria-label="Remove ${z}" onclick="event.stopPropagation();nb.zips=nb.zips.filter(x=>x!=='${z}');drawZips()">${XS}</button></span>`).join(''); }
@@ -62416,7 +62406,7 @@ function modalHtml(m){
     <div class="kf-m-eb">Walkthrough in · 3484 South Main Street</div><h2>Price this scope with ${BOOK}?</h2>
     <p>Kai matched the cost book by the job’s market and job type. Every task Kai suggests takes its price, labor, contractor and default products from the book. You can change any of them on the task.</p>
     <div class="kf-m-k">Cost book</div>
-    ${[[BOOK, 'v1 · matches this job’s market and job type'], ['Kai cost book', 'Nationwide · no prices; you enter them on each task']].map(([b, d], i) =>
+    ${[[BOOK, 'v1 · matches this job’s market and job type'], ['Kai cost book', 'No market · no prices; you enter them on each task']].map(([b, d], i) =>
       `<button class="kf-opt kf-pick${(KF._pick || BOOK) === b ? ' on' : ''}" onclick="kfPick(${i})"><span class="kf-opt-m"><b>${b}</b><span>${d}</span></span></button>`).join('')}
     <div class="kf-m-ft"><button class="kf-primary kf-b" onclick="kfBookUse()">Use ${E(KF._pick || BOOK)}</button></div></div>`;
   if(m === 'bidsend') return `<div class="kf-m is-wide">${x}

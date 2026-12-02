@@ -18,8 +18,8 @@ One HTML file that walks the whole "Shop with Kai" journey end to end, for demos
 - **One job:** the whole demo runs on 3484 South Main Street, Wilmington, NC 28401.
 - **Roles:** Admin, Manager, Contractor. There is no Field agent: the walkthrough arrives through Video to Scope captures, with no upload, and the manager reviews it.
 - **The Kai cost book:**
-  - Every new org starts with one Kai cost book: all tasks, no prices, no labor. Market is **Nationwide** by default.
-  - Markets can be Nationwide, a region (Northeast, Southeast, Midwest, Southwest, Northwest; placeholder list) or a city.
+  - Every new org starts with one Kai cost book: all tasks, no prices, no labor. It has no market until the admin sets one.
+  - A market is a city (required); typing a known city fills its state and zip codes. Nationwide and regions were tried and set aside for now.
   - The admin opens the Kai cost book, uploads their files into it, sets the market and job type, and renames it. In the demo it becomes **Wilmington · Acquisition**. Prices come from their files.
   - No cost book is created mid-job, and there's no separate "apply" step: the book is confirmed when the walkthrough arrives (step 2).
   - At the end, after the scope is approved, a prompt offers to update the cost book or save the job's prices as a new one.
@@ -60,7 +60,7 @@ One HTML file that walks the whole "Shop with Kai" journey end to end, for demos
 
 The ring-following test runs through to step 15. In code, steps are referred to by id (`N.award`, `KN.shop`), not number.
 
-**Where the cost book attaches:** at job creation, automatically, by market + job type (outside this prototype). No book for the market → the Kai cost book (no prices); more than one → asked once at job creation. The job's Overview shows the cost book next to Market.
+**Where the cost book attaches:** at job creation, automatically, by market + job type (outside this prototype). No book for the market → the Kai cost book (no market, no prices); more than one → asked once at job creation. The job's Overview shows the cost book next to Market.
 
 ## Navigation (decided)
 
@@ -92,8 +92,7 @@ The ring-following test runs through to step 15. In code, steps are referred to 
 
 - The sizing question above.
 - Shopping from a mood board on the job (planned; Quinn's file covers Shop for now).
-- Should picking a region ask which states it covers?
-- Placeholders to swap for real data when Christine has it: group IDs and descriptions, review items, bid numbers, suppliers, zip codes, the region list.
+- Placeholders to swap for real data when Christine has it: group IDs and descriptions, review items, bid numbers, suppliers, zip codes.
 
 ## Working agreements
 

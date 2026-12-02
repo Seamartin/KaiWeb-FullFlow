@@ -109,7 +109,7 @@
   /* ── The cost book this job is priced from (confirmed when the walkthrough came in) ── */
   function bookHtml(k){
     if(k.book === 'Kai cost book') return `<div class="kf-card is-quiet kf-bookline"><span class="kf-k">Cost book</span>
-      <span class="kf-sub" style="flex:1"><b style="color:var(--ink);font-weight:500">Kai cost book</b> · Nationwide. No prices: enter them on each task.</span></div>`;
+      <span class="kf-sub" style="flex:1"><b style="color:var(--ink);font-weight:500">Kai cost book</b>. No prices: enter them on each task.</span></div>`;
     if(k.book) return `<div class="kf-card is-quiet kf-bookline"><span class="kf-k">Cost book</span>
       <span class="kf-sub" style="flex:1"><b style="color:var(--ink);font-weight:500">${E(k.book)}</b> · v1. Each task’s price, labor, contractor and default products come from it. Change any of them on the task.</span></div>`;
     return `<div class="kf-card kf-book">

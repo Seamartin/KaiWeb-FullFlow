@@ -179,7 +179,7 @@ function modalHtml(m){
     <div class="kf-m-eb">Walkthrough in · 3484 South Main Street</div><h2>Price this scope with ${BOOK}?</h2>
     <p>Kai matched the cost book by the job’s market and job type. Every task Kai suggests takes its price, labor, contractor and default products from the book. You can change any of them on the task.</p>
     <div class="kf-m-k">Cost book</div>
-    ${[[BOOK, 'v1 · matches this job’s market and job type'], ['Kai cost book', 'Nationwide · no prices; you enter them on each task']].map(([b, d], i) =>
+    ${[[BOOK, 'v1 · matches this job’s market and job type'], ['Kai cost book', 'No market · no prices; you enter them on each task']].map(([b, d], i) =>
       `<button class="kf-opt kf-pick${(KF._pick || BOOK) === b ? ' on' : ''}" onclick="kfPick(${i})"><span class="kf-opt-m"><b>${b}</b><span>${d}</span></span></button>`).join('')}
     <div class="kf-m-ft"><button class="kf-primary kf-b" onclick="kfBookUse()">Use ${E(KF._pick || BOOK)}</button></div></div>`;
   if(m === 'bidsend') return `<div class="kf-m is-wide">${x}
