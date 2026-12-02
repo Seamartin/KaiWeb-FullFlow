@@ -111,16 +111,14 @@
           <select class="fld-sel" id="nmSt" onchange="nmStChange()"></select>
         </div>
       </div>
-      <div class="fld-row" id="nmZipRow" hidden>
-        <div class="fld">
+      <div class="fld-row">
+        <div class="fld" id="nmZipRow">
           <label class="fld-l" for="nmZip">Zip codes <i>Optional</i></label>
           <div class="chips" onclick="document.getElementById('nmZip').focus()">
             <input id="nmZip" type="text" inputmode="numeric" placeholder="Type a zip, then Enter" onkeydown="zipKey(event)" onblur="zipKey({key:'Enter',target:this,preventDefault(){}})">
             <div class="chip-row" id="nmZips"></div>
           </div>
         </div>
-      </div>
-      <div class="fld-row">
         <div class="fld">
           <label class="fld-l" for="nbJob">Job type</label>
           <select class="fld-sel" id="nbJob" onchange="nbAutoName();suggestTpl();nbScopesFor();nbValidate()">

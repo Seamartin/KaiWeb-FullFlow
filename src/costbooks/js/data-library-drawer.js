@@ -145,7 +145,7 @@ function detail(b){
       <span class="rec-dt-lbl">Setup checklist</span>
       <div class="chk">
         ${chkLine(c.trades[0]===c.trades[1], `Trades: <b>${c.trades[0]} of ${c.trades[1]}</b> assigned${c.trades[2]?' · '+esc(c.trades[2]):''}`)}
-        ${chkLine(!(c.notPriced), `Pricing: <b>${c.inBook!=null?c.inBook:c.pricing[0]} tasks</b> in this book${c.notPriced?` · ${c.notPriced} use Kai’s budget`:''}`)}
+        ${chkLine(!(c.notPriced), `Pricing: <b>${c.inBook!=null?c.inBook:c.pricing[0]} tasks</b> in this book${c.notPriced?` · ${c.notPriced} have no price yet`:''}`)}
         ${chkLine(true, `Shop: every task has a product · ${c.shop?c.shop+' are Kai picks':'all picked by you'}`)}
       </div>
     </div>`;
@@ -427,7 +427,7 @@ function nbScopesFor(){
   drawScans(); drawCopy();
 }
 function nbChange(){
-  document.getElementById('nmZipRow').hidden=!nbCity();
+
   /* Default the scan to one in this market, when there is one. */
   nbScopesFor();
   nbAutoName(); suggestTpl(); nbValidate();

@@ -1,4 +1,5 @@
 import asyncio, sys, os
+STOP = int(os.environ.get('STOP','0'))  # stop when this step is reached
 from playwright.async_api import async_playwright
 FILE=os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),"dist","KaiWeb_FullFlow_Prototype.html")
 FIND = """(()=>{const docs=[['shell',document]];for(const id of ['iframe','pg-pricebooks']){try{const d=document.getElementById(id).contentDocument;if(d)docs.push([id,d])}catch(e){}}
@@ -26,6 +27,7 @@ async def main():
             last=key
             print(f"step {st:2d} · {r['where']:13s} · {r['tag']} {r['id']} · {r['txt']}")
             if st==LAST: break
+            if STOP and st>=STOP: break
             fr = pg if r['where']=='shell' else await (await pg.query_selector('#'+r['where'])).content_frame()
             loc = fr.locator('.kf-ring').first
             if r['tag']=='SELECT':
@@ -39,5 +41,12 @@ async def main():
         print('final step', await pg.evaluate("KF.step"), '| savedBook', await pg.evaluate("KF.savedBook"))
         await pg.screenshot(path='/home/claude/qa/auto_end.png')
         print('errors', errs[:8])
+        if STOP and os.environ.get('SHOTS'):
+            await pg.evaluate("kaiShow('pricebooks'); document.getElementById('kfModal').style.display='none'"); await pg.wait_for_timeout(800)
+            fr = await (await pg.query_selector('#pg-pricebooks')).content_frame()
+            bid = await fr.evaluate("BOOKS.find(b=>b.id!=='kai-base'&&b.market==='Wilmington').id")
+            for tab in ['overview','trades','pricing']:
+                await fr.evaluate(f"openBook('{bid}','{tab}')"); await pg.wait_for_timeout(900)
+                await pg.screenshot(path=f"/tmp/after1-{tab}.png", full_page=False)
         await b.close()
 asyncio.run(main())

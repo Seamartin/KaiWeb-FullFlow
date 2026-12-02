@@ -117,7 +117,7 @@ function renderBookOverview(b,V){
   </div>`;
   /* 3a · setup mix */
   const segs=['Fixed','Budget','Allowance','Bid','None'].filter(k=>S.mix[k]).map(k=>({k, n:S.mix[k]})); if(T-A) segs.push({k:'Kai', n:T-A});
-  const lbl=k=>k==='Kai'?'Kai budget':SRC_LBL[k]||k;
+  const lbl=k=>k==='Kai'?'No price':SRC_LBL[k]||k;
   const mixCard=`<div class="card card-pad vz">
     <div class="vz-h"><span class="vz-t">How this book prices</span><span class="vz-s">${T} tasks by setup</span></div>
     <div class="stack">${segs.map(s=>`<i class="${s.k==='Kai'?'is-kai':s.k==='Allowance'?'is-allow':''}" style="flex:${s.n};${s.k!=='Kai'?`background:${SETUP_COL[s.k]}`:''}" data-tip="${lbl(s.k)} · ${s.n} tasks · ${Math.round(s.n/T*100)}%"></i>`).join('')}</div>
@@ -284,24 +284,27 @@ function cells(e,open,rec){
 }
 function renderPricing(b,V){
   const P=L.pr, d=bookData(b), q=P.q.trim().toLowerCase();
-  const every=TASKS.map(t=>({t,e:eff(b,t)})), all=every.filter(x=>x.e.inBook), out=every.filter(x=>!x.e.inBook);
+  /* Every Kai task is in the book: the ones your files priced have a price, the rest are listed with none. */
+  const every=TASKS.map(t=>({t,e:eff(b,t)})), all=every, out=[];
   const ns=d.nonstd;
-  const counts={all:all.length, open:all.filter(x=>x.e.unpriced).length, changed:all.filter(x=>x.e.answered&&x.e.changed).length, ns:ns.length, add:out.length};
-  const list=P.show==='ns'?[]:(P.show==='add'?out:all).filter(({t,e})=>(P.show==='all'||P.show==='add'||(P.show==='open'&&e.unpriced)||(P.show==='changed'&&e.answered&&e.changed))
+  const counts={all:all.length, open:all.filter(x=>!x.e.answered).length, changed:all.filter(x=>x.e.answered&&x.e.changed).length, ns:ns.length, add:out.length};
+  const list=P.show==='ns'?[]:(P.show==='add'?out:all).filter(({t,e})=>(P.show==='all'||P.show==='add'||(P.show==='open'&&!e.answered)||(P.show==='changed'&&e.answered&&e.changed))
     && (!q||(t.verb+' '+t.n.noun+' '+t.n.ptype).toLowerCase().includes(q)));
   const gk = P.group==='dept'?(x=>x.t.n.dept):P.group==='trade'?(x=>x.t.n.trade):(x=>x.t.n.rooms[0]==='Entire home'?'Entire home':x.t.n.rooms.length>1?'Several groups':x.t.n.rooms[0]);
   const order = P.group==='dept'?DEPTS:P.group==='trade'?TRADES2:[...ROOMS,'Several groups'];
   const groups=order.map(g=>[g,list.filter(x=>gk(x)===g)]).filter(g=>g[1].length);
-  const row=({t,e})=>{ const n=t.n, add=!e.inBook, open=!e.answered||add, kb=kaiBudget(t,b.market,P.finish);
-    const kbCells=()=>kb.labor==null?['—','—','—']:[`<i class="kb">${fmt(kb.labor)}</i>`,`<i class="kb">${fmt(kb.mat)}</i>`,`<i class="kb">${fmt(round2(kb.labor+kb.mat))}</i>`];
-    const [lab,mat,tot]=add?['','','']:open?kbCells():e.missing?[`<i class="kb">${fmt(kb.labor)}</i>`,fmt(e.mat),fmt(round2((kb.labor||0)+(e.mat||0)))]:cellsEdit(e,t.key);
-    if(add) return `<div class="pr-r is-open is-add" data-k="${t.key}"><span class="pr-n"><span>${esc(n.noun)}</span></span><span>${t.verb}</span><span class="muted">${n.unit}</span>
-      <span><span class="setup is-out">Not in book</span></span><span class="pr-roles muted">${esc(n.trade)}</span><span></span><span></span><span></span><span class="m"><button class="btn-s pr-addb" type="button" onclick="prAdd('${t.key}')">Add</button></span></div>`;
+  /* Every cell is editable in the row; the side panel has the rest. */
+  const stop='onclick="event.stopPropagation()" onmousedown="event.stopPropagation()"';
+  const srcSel=(t,e)=>`<select class="pr-sel" ${stop} aria-label="Price source" onchange="prRow('${t.key}','setup',this.value)">${e.answered?'':'<option value="" selected>No price</option>'}${['Fixed','Budget','Allowance','Bid','None'].map(o=>`<option value="${o}"${e.answered&&e.setup===o?' selected':''}>${SRC_SHORT[o]}</option>`).join('')}</select>`;
+  const roleSel=(t,e,k,lbl)=>`<select class="pr-sel pr-role" ${stop} aria-label="${lbl}" title="${lbl}" onchange="prRow('${t.key}','${k}',this.value)">${[['Org','Org'],['Contractor','Contr.']].map(([o,l])=>`<option value="${o}"${e[k]===o?' selected':''}>${l}</option>`).join('')}</select>`;
+  const durSel=(t,e)=>`<select class="pr-sel pr-dur" ${stop} aria-label="Days" onchange="prRow('${t.key}','dur',this.value)"><option value="">—</option>${[1,2,3,4,5,7,9,10,14].map(x=>`<option value="${x}"${e.dur===x?' selected':''}>${x}d</option>`).join('')}</select>`;
+  const row=({t,e})=>{ const n=t.n, open=!e.answered;
+    const [lab,mat,tot]=open?['—','—','—']:cellsEdit(e,t.key);
     return `<div class="pr-r${open?' is-open':''}${P.key===t.key?' is-sel':''}" data-k="${t.key}" onclick="prOpen('${t.key}')">
-      <span class="pr-n">${e.answered&&e.changed?'<i class="chg" title="Set differently from its trade or Department"></i>':''}<span>${esc(n.noun)}</span></span>
-      <span>${t.verb}</span><span class="muted">${n.unit}</span><span>${open?'<span class="setup is-kai">Kai budget</span>':e.missing?'<span class="setup is-kai">Labor · Kai budget</span>':setupTag(e)}</span>
-      <span class="pr-roles">${`${e.sel} · ${e.pur} · ${e.perf}`}</span><span class="num">${e.dur?e.dur+'d':'—'}</span>
-      <span class="num m">${lab}</span><span class="num m">${mat}</span><span class="num m">${tot}</span></div>`; };
+      <span class="pr-n">${e.answered&&e.changed?'<i class="chg" title="Overrides its trade or Department default"></i>':''}<span>${esc(n.noun)}</span></span>
+      <span>${t.verb}</span><span class="muted">${n.unit}</span><span>${srcSel(t,e)}</span>
+      <span class="pr-roles">${roleSel(t,e,'sel','Selected by')}${roleSel(t,e,'pur','Purchased by')}${roleSel(t,e,'perf','Performed by')}</span><span class="num">${durSel(t,e)}</span>
+      <span class="num m" ${stop}>${lab}</span><span class="num m" ${stop}>${mat}</span><span class="num m">${tot}</span></div>`; };
   const nsShown = (P.show==='all'||P.show==='ns') ? ns.filter(x=>!q||(x.verb+' '+x.noun).toLowerCase().includes(q)) : [];
   const nsRows = nsShown.length ? `${nsShown.map(x=>`
     <div class="pr-r is-ns${P.key===x.key?' is-sel':''}" data-k="${x.key}" onclick="prOpen('${x.key}')"><span class="pr-n"><span>${esc(x.noun)}</span></span><span>${x.verb}</span><span class="muted">${x.unit}</span>
@@ -309,21 +312,19 @@ function renderPricing(b,V){
       <span class="num m">${fmt(x.labor)}</span><span class="num m">${fmt(x.mat)}</span><span class="num m">${fmt(round2(x.labor+x.mat))}</span></div>`).join('')}` : '';
   V.innerHTML=`<div class="ov">
     <header class="art-sec-hdr"><div class="art-sec-hdr-l"><h2 class="art-sec-title">Pricing</h2>
-      <p class="art-sec-desc">${P.show==='add'?'Kai tasks this book doesn’t use yet. Add one when your jobs need it.':'The tasks in this book and how they’re priced. Where you haven’t set a rate, scopes use Kai’s budget for the job’s finish level.'}</p></div>
-      <button class="btn-s" type="button" onclick="prSet('show','${P.show==='add'?'all':'add'}')">${P.show==='add'?'Back to this book':'+ Add Kai tasks'}</button></header>
+      <p class="art-sec-desc">Every Kai task, and how this book prices it. Tasks your files didn’t price have no price yet; a scope enters one on the task until you set it here.</p></div></header>
     <div class="sec-tools">
       <div class="pb-seg" role="tablist" aria-label="Show">
-        <button class="${P.show==='all'?'active':''}" onclick="prSet('show','all')">In this book <i>${counts.all}</i></button>
-        <button class="${P.show==='open'?'active':''}" onclick="prSet('show','open')">Kai budget <i>${counts.open}</i></button>
-        <button class="${P.show==='changed'?'active':''}" onclick="prSet('show','changed')">Set differently <i>${counts.changed}</i></button>
+        <button class="${P.show==='all'?'active':''}" onclick="prSet('show','all')">All tasks <i>${counts.all}</i></button>
+        <button class="${P.show==='open'?'active':''}" onclick="prSet('show','open')">No price <i>${counts.open}</i></button>
+        <button class="${P.show==='changed'?'active':''}" onclick="prSet('show','changed')">Overrides <i>${counts.changed}</i></button>
         ${counts.ns?`<button class="${P.show==='ns'?'active':''}" onclick="prSet('show','ns')">Non-standard <i>${counts.ns}</i></button>`:''}
       </div>
-      <select class="pb-sel" aria-label="Kai budget at finish level" onchange="prSet('finish',this.value)">${FINISH.map(([f])=>`<option value="${f}"${P.finish===f?' selected':''}>Kai budget · ${f}</option>`).join('')}</select>
       <select class="pb-sel" aria-label="Group by" onchange="prSet('group',this.value)">
         <option value="dept"${P.group==='dept'?' selected':''}>By Department</option><option value="trade"${P.group==='trade'?' selected':''}>By trade</option><option value="room"${P.group==='room'?' selected':''}>By group</option></select>
       <label class="pb-search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14" stroke-linecap="round"/></svg>
         <input type="text" id="prQ" placeholder="Search a task" value="${esc(P.q)}" oninput="L.pr.q=this.value;prKeep()"></label>
-      <span class="pb-tools-sp"></span><span class="pr-legend"><i></i>Set differently from its defaults</span>
+      <span class="pb-tools-sp"></span><span class="pr-legend"><i></i>Overrides its trade or Department default</span>
     </div>
     <div class="pr"><div class="pr-hd"><span>Item</span><span>Task</span><span>Unit</span><span>Price source</span><span>Selected · Purchased · Performed</span><span>Days</span><span class="m">Labor</span><span class="m">Material</span><span class="m">Total</span></div>
       ${P.show==='add'?'':nsRows}
@@ -351,10 +352,9 @@ function renderPrPanel(){
         <div class="pf"><span class="pf-l">Department · Trade</span><span class="v" style="font-size:13px;padding-top:9px">${esc(n.dept)} · ${esc(n.trade)}</span></div></div>
       ${e.glOwn?`<span class="inh">Set here · ${esc(n.dept)} default is <b>${esc(dp.gl)}</b> · <button class="link" type="button" onclick="prNoun('gl','')">Use default</button></span>`:''}</div>`;
   if(!a.answered){
-    const kb=kaiBudget(t,b.market,L.pr.finish);
-    $('side').innerHTML=hd+`<div class="side-b"><div class="side-sec"><div class="kai-box"><b style="font-weight:500">Using Kai’s budget</b>
-      <span>${kb.labor==null?'No price needed.':`<b style="font-weight:500">${fmt(kb.labor)}</b> labor + <b style="font-weight:500">${fmt(kb.mat)}</b> material per ${n.unit}`} · ${esc(L.pr.finish)} finish, from ${esc(b.market)} market data. Scopes use the job’s own finish level.</span>
-      <div><button class="btn-s is-ink" type="button" onclick="prAnswer()">Set your own rate</button></div></div></div>${taskSec}</div>`; return; }
+    $('side').innerHTML=hd+`<div class="side-b"><div class="side-sec"><div class="kai-box"><b style="font-weight:500">No price yet</b>
+      <span>Your files didn’t price this task, and Kai doesn’t have prices. Until you set one, a scope enters the price on the task.</span>
+      <div><button class="btn-s is-ink" type="button" onclick="prAnswer()">Set a price</button></div></div></div>${taskSec}</div>`; return; }
   const inh=(k,src,label)=> a.ov[k]!==undefined?`<span class="inh">Set here · ${esc(label)} default is <b>${src[k]===true?'Yes':src[k]===false?'No':src[k]}</b> · <button class="link" type="button" onclick="prReset('${k}')">Use default</button></span>`:`<span class="inh">From ${esc(label)}</span>`;
   const seg=(k,opts,cur)=>`<div class="seg3" style="grid-template-columns:repeat(${opts.length},1fr)">${opts.map(o=>`<button type="button" class="${cur===o?'on':''}" onclick="prOv('${k}','${o}')">${k==='setup'?SRC_SHORT[o]:o==='None'?'Document':o}</button>`).join('')}</div>`;
   const money=(k,v,suf)=>`<div class="pf-money"><b>$</b><input type="text" inputmode="decimal" value="${v==null?'':Number(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}" onchange="prNum('${k}',this.value)"><i>/${suf||n.unit}</i></div>`;
@@ -441,5 +441,11 @@ function prNote(scope,k,v){ const b=BOOKS.find(x=>x.id===L.book), d=bookData(b),
   (scope==='noun'?d.nouns[t.n.i]:d.tasks[t.key])[k]=v; markEdited(b); toast('Directions saved'); }
 function prNoun(k,v){ const b=BOOKS.find(x=>x.id===L.book), d=bookData(b), t=TASKS.find(x=>x.key===L.pr.key); d.nouns[t.n.i][k]=v||null; afterPr(); }
 function prDur(v){ const b=BOOKS.find(x=>x.id===L.book), a=bookData(b).tasks[L.pr.key]; a.hasDur=!!v; if(v) a.ov.dur=+v; else delete a.ov.dur; afterPr(); }
-function prAnswer(){ const b=BOOKS.find(x=>x.id===L.book), a=bookData(b).tasks[L.pr.key]; const t=TASKS.find(x=>x.key===L.pr.key), kb=kaiBudget(t,b.market,L.pr.finish); a.answered=true; a.labor=kb.labor; a.mat=kb.mat; afterPr(); toast('Started from Kai’s budget. Change it to your rate.'); }
+function prAnswer(){ const b=BOOKS.find(x=>x.id===L.book), a=bookData(b).tasks[L.pr.key]; a.answered=true; a.missing=null; if(a.labor===undefined) a.labor=null; if(a.mat===undefined) a.mat=null; afterPr(); toast('Choose a price source and enter the rate.'); }
+/* An edit made right in a Pricing row. */
+function prRow(key,k,v){ L.pr.key=key; const b=BOOKS.find(x=>x.id===L.book), a=bookData(b).tasks[key];
+  if(k==='setup' && !v) return;
+  if(!a.answered){ a.answered=true; a.missing=null; }
+  if(k==='dur') return prDur(v);
+  prOv(k,v); }
 

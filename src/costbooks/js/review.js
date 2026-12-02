@@ -130,7 +130,7 @@ function renderDecide(b,V){
       <div class="rx-m"><b>${done?g.ok:g.t(l.length)}</b><span>${done?g.items.length+' decided':g.d(l)}</span></div>
       <button class="${done?'link':'btn-s'} rx-go" type="button" onclick="decOpenSec('${g.k}')">${isOpen?'Close':done?'Change':g.act}</button></div>
       ${isOpen?`<div class="rx-body">${g.top?g.top(l):''}${g.items.map(g.row).join('')}</div>`:''}`; };
-  const info=upd?'':`<div class="rx-row is-info"><span class="rx-b">i</span><div class="rx-m"><b>${inB.length} tasks in the book</b><span>${D.src?'From '+esc(D.src)+'. ':''}Tasks you didn’t use stay out; add them anytime. Product prices from ${esc(b.sup||'Home Depot')}.</span></div></div>`;
+  const info=upd?'':`<div class="rx-row is-info"><span class="rx-b">i</span><div class="rx-m"><b>${inB.length} Kai tasks in the book</b><span>${D.priced!=null?`${D.priced} priced from ${esc(D.src||'your files')}. The rest have no price until you set one in Pricing. `:''}Product prices from ${esc(b.sup||'Home Depot')}.</span></div></div>`;
   const okOpen=D.open==='ok';
   const okInfo=R?`<div class="rx-row is-info${okOpen?' is-open':''}" data-k="ok"><span class="rx-b">i</span><div class="rx-m"><b>${R.ok.length} lines matched to Kai tasks</b><span>Kai was sure about these. Spot-check any you like.</span></div><button class="btn-s rx-go" type="button" onclick="decOpenSec('ok')">${okOpen?'Close':'View'}</button></div>
     ${okOpen?`<div class="rx-body"><div class="rv-ok"><div class="rv-ok-h"><span>What the file says</span><span>Matched to</span><span>Rate</span><span>From</span><span></span></div>
@@ -179,7 +179,9 @@ function toDecide(b){ const R=revData(b), c=revCounts(R), matched=Math.min(c.ok,
   logChange(b, `Read ${R.files.length} ${R.files.length===1?'file':'files'}`, `${c.ok} lines matched`, []);
   b.dec=makeDec(b,'files','your files'); b.dec.rev=b.id;
   b.dec.mt=R.lines.filter(l=>l.type!=='conflict');
-  { const d=bookData(b); b.dec.bg=TASKS.filter(t=>d.tasks[t.key].inBook && (!d.tasks[t.key].answered||d.tasks[t.key].missing) && t.verb!=='Document').slice(0,4).map((t,i)=>({id:'g'+i, key:t.key, labor:d.tasks[t.key].missing==='labor', val:null, res:null})); } b.dec.rc=R.lines.filter(l=>l.type==='conflict'); }
+  { const d=bookData(b); b.dec.bg=TASKS.filter(t=>d.tasks[t.key].inBook && (!d.tasks[t.key].answered||d.tasks[t.key].missing) && t.verb!=='Document').slice(0,4).map((t,i)=>({id:'g'+i, key:t.key, labor:d.tasks[t.key].missing==='labor', val:null, res:null}));
+    b.dec.priced=Object.values(d.tasks).filter(x=>x.inBook&&x.answered&&!x.missing).length;
+    Object.values(d.tasks).forEach(x=>{ x.inBook=true; }); } b.dec.rc=R.lines.filter(l=>l.type==='conflict'); }
 function revPickI(id,lid,j){ const l=revLine(id,lid); l.res={how:'match', key:tk(...l.sug).key, price:l.srcs[j].price, pick:j}; revAfter(id); }
 function revAcceptGuess(id){ const R=revData(BOOKS.find(b=>b.id===id)); let n=0;
   R.lines.filter(l=>!l.res&&l.type==='look').forEach(l=>{ const v=l.pick||tk(...l.sug).key; l.res={how:'match', key:v, price:l.price}; n++; });

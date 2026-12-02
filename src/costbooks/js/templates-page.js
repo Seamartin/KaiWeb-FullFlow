@@ -154,7 +154,7 @@ function renderNounPanel(){
   if(n.added || !t) across=`<span class="inh">New cost books on this template get ${esc(n.noun.toLowerCase())}. Cost books already built don't change.</span>`;
   else { const rec=kaiRec(t,'');
     const rows=live.map(b=>{ const e=eff(b,t);
-      if(!e.answered) return `<div class="cmp-r is-none"><span class="cmp-nm">${esc(b.market)} · ${esc(b.label||b.job)}</span><span><span class="setup is-kai">Kai budget</span></span><span class="cmp-v">${(()=>{ const k=kaiBudget(t,b.market); return k.labor==null?'—':fmt(round2(k.labor+k.mat))+' /'+n.unit; })()}</span></div>`;
+      if(!e.answered) return `<div class="cmp-r is-none"><span class="cmp-nm">${esc(b.market)} · ${esc(b.label||b.job)}</span><span><span class="setup is-kai">No price</span></span><span class="cmp-v">${(()=>{ return '—'; const k=0; return ' /'+n.unit; })()}</span></div>`;
       return `<div class="cmp-r">${bookRef(b, `${esc(b.market)} · ${esc(b.label||b.job)}`, `openBook('${b.id}','pricing');setTimeout(()=>prOpen('${t.key}'),50)`)}<span>${setupTag(e)}</span><span class="cmp-v">${rateText(e,n)}</span></div>`; }).join('');
     across = live.length ? `<div class="cmp"><div class="cmp-r is-hd"><span>Cost book</span><span>Price source</span><span>Rate</span></div>${rows}</div>
       <span class="inh">Click a book to change its answer. Books that haven't answered get Kai's recommendation.</span>` : (()=>{ const wait=tplBooks(id).filter(isMatching);
