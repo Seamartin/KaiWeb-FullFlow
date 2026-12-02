@@ -53,13 +53,14 @@ function _shopTaskHeaderHtml(t){
        the line actually ran out. 90 is roughly a line at this width: long
        enough to need the control, short enough that it never hides a
        description that was going to fit anyway. */
-    const _descOpen = typeof __expandedDescBodies !== 'undefined' && __expandedDescBodies.has(t.id);
+    /* Full prototype: the description always shows in full, no See all. */
+    const _descOpen = true;
     const _descLong = descText.length > 90;
     const _descCut = descText;
     /* "See all" rather than "…more": the line is clipped by the column, not
        by a character count, so there is no ellipsis for the word to follow
        and nothing to read it as a continuation of. */
-    const _descMore = _descLong
+    const _descMore = false && _descLong
       ? `<button type="button" class="sec-desc-more"
           onclick="event.stopPropagation();toggleDescBody(${t.id})">${_descOpen ? 'See less' : 'See all'}</button>`
       : '';
