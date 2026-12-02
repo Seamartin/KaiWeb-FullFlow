@@ -62423,7 +62423,7 @@ const S = (n, id, who, role, name, o) => Object.assign({n, id, who, role, name},
 const STEPS = [
   S(1,  'setup',    'Admin',      'admin',      'Make the Kai cost book yours', {pb:{mode:'kai', flow:'C'}}),
   S(2,  'capture',  'Manager',    'manager',    'Walkthrough comes in', {preset:'walkthrough-upload'}),
-  S(3,  'review',   'Manager',    'manager',    'Review & edit the scope', {preset:'populated-draft'}),
+  S(3,  'review',   'Manager',    'manager',    'Edit the draft scope', {preset:'populated-draft'}),
   S(4,  'shop',     'Manager',    'manager',    'Shop', {preset:'populated-draft'}),
   S(5,  'bidsend',  'Manager',    'manager',    'Send bid request', {preset:'populated-draft'}),
   S(6,  'bid',      'Contractor', 'contractor', 'Respond to the bid', {preset:'populated-draft'}),
