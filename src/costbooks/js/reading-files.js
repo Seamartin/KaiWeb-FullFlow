@@ -117,7 +117,7 @@ function renderReading(b,V){
 }
 function revTab(id,k){ revData(BOOKS.find(b=>b.id===id)).tab=k; renderBook(); }
 function revAfter(id,msg){ const b=BOOKS.find(x=>x.id===id);
-  if(b.dec&&b.dec.rev){ const D=b.dec; markEditedQuiet(b); if(D.open&&Array.isArray(D[D.open])&&!D[D.open].some(y=>!y.res)) D.open=null; renderBook(); if(msg) toast(msg);
+  if(b.dec&&b.dec.rev){ const D=b.dec; markEditedQuiet(b); decAdvance(D); renderBook(); if(msg) toast(msg);
     if(!decOpen(D)) toast('Every decision is made. Finish review to open the book.'); return; }
   syncMatch(b); markEditedQuiet(b); showView(); renderBook(); if(msg) toast(msg);
   const R=revData(b), c=revCounts(R); if(!c.open) toast('Every line is decided. Finish review to set up the book.'); }

@@ -32,6 +32,7 @@ One HTML file that walks the whole "Shop with Kai" journey end to end, for demos
   - Sections in order: trades needing a default contractor; products needing a pick; lines from your files that need a task (Kai's guess and no match together, one section); prices that differ between your files.
   - Then info rows, including "N lines matched to Kai tasks" with a View button.
   - Matching is **not** a separate first step.
+  - Each section opens as cards, one decision at a time (TurboTax-like): "N of M decided" with a progress bar, Previous/Next, dots per decision. Deciding moves to the next open card; a finished section flows into the next section; "← All of Review" returns to the list.
 - **Bids, approval and sending:** the contractor's bid response is a standalone web page with no login. The manager approves. "Send" replaces "Hand off".
 - **Not built:**
   - Shop: a placeholder ("Quinn's file").

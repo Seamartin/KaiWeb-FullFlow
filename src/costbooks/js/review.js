@@ -137,6 +137,24 @@ function renderDecide(b,V){
       ${R.ok.slice(0,40).map(x=>{ const t=TASKS.find(y=>y.key===x.key); return `<div class="rv-ok-r"><span>“${esc(x.raw)}”</span><span>${esc(taskName(t))}<i>${esc(t.n.dept)}</i></span><span>${fmt(x.price)} /${x.unit}</span><span class="muted">${esc(FL(x.f).name)}</span>
         <span><button class="link" type="button" onclick="pickRematch('${b.id}','${x.id}')">Change</button></span></div>`; }).join('')}
       ${R.ok.length>40?`<div class="rv-more">Showing 40 of ${R.ok.length}. All of them are on the Pricing tab once review is done.</div>`:''}</div></div>`:''}`:'';
+  /* A section opens as cards: one decision at a time, with how many are decided. */
+  const fg = D.open && D.open!=='ok' ? G.find(g=>g.k===D.open) : null;
+  if(fg){
+    const its=fg.items, n=its.length, dn=its.filter(x=>x.res!=null).length;
+    if(D.cur==null || D.cur>=n) D.cur=Math.max(0, its.findIndex(x=>x.res==null));
+    const x=its[D.cur], gi=G.indexOf(fg);
+    V.innerHTML=`<div class="ov dc-fx">
+      <nav class="dc-fx-nav"><button class="link" type="button" onclick="decBack()">← All of Review</button><span>Section ${gi+1} of ${G.length}</span></nav>
+      <header class="dc-fx-hd"><h2>${fg.t(n)}</h2>
+        <div class="dc-fx-prog"><div class="bar"><i style="width:${Math.round(dn/n*100)}%"></i></div><span>${dn} of ${n} decided</span></div></header>
+      ${fg.top?fg.top(left(fg)):''}
+      <div class="rx-body dc-card"><div class="dc-card-k">Decision ${D.cur+1} of ${n}</div>${fg.row(x)}</div>
+      <div class="dc-fx-ft"><button class="btn-s" type="button" ${D.cur===0?'disabled':''} onclick="decGo(-1)">‹ Previous</button>
+        <span class="dc-dots">${its.map((y,i)=>`<button type="button" aria-label="Decision ${i+1}" class="${y.res!=null?'is-done':''}${i===D.cur?' is-on':''}" onclick="decGo(${i},true)"></button>`).join('')}</span>
+        <button class="btn-s" type="button" ${D.cur===n-1?'disabled':''} onclick="decGo(1)">Next ›</button></div>
+    </div>`;
+    return;
+  }
   V.innerHTML=`<div class="ov">
     <header class="art-sec-hdr"><div class="art-sec-hdr-l"><h2 class="art-sec-title">Review</h2>
       <p class="art-sec-desc">${upd?`What ${esc(D.src)} would change in this book. Your picks go into ${esc(b.draft)}; open scopes keep ${esc(b.live||'v1')} until they choose.`:`Kai set up the book${D.src?` from ${esc(D.src)}`:''}. Here’s what needs you before it’s ready. Everything else you can change later.`}</p></div>
@@ -144,10 +162,10 @@ function renderDecide(b,V){
     <div class="rx">${G.map(rowHtml).join('')}${info}${okInfo}</div>
   </div>`;
 }
-function decOpenSec(k){ const b=BOOKS.find(x=>x.id===L.book); b.dec.open = b.dec.open===k?null:k; renderBook();
+function decOpenSec(k){ const b=BOOKS.find(x=>x.id===L.book); b.dec.open = b.dec.open===k?null:k; b.dec.cur=null; renderBook(); if(b.dec.open && k!=='ok'){ const v=document.getElementById('vBook'); if(v) v.scrollTop=0; return; }
   const el=document.querySelector(`.rx-row[data-k="${k}"]`); if(el && b.dec.open) el.scrollIntoView({block:'start',behavior:'smooth'}); }
 function decSet(id,v){ const b=BOOKS.find(x=>x.id===L.book), D=b.dec, x=decItems(D).find(y=>y.id===id); x.res=v; markEditedQuiet(b);
-  if(v!=null && D.open){ const g=D[D.open]; if(g && !g.some(y=>y.res==null)) D.open=null; }
+  if(v!=null) decAdvance(D);
   renderBook();
   if(!decOpen(b.dec)) toast('Every decision is made. Finish review to open the book.'); }
 function finishDecide(id){
@@ -192,3 +210,16 @@ function revAcceptGuess(id){ const R=revData(BOOKS.find(b=>b.id===id)); let n=0;
 function bgItem(id){ const b=BOOKS.find(x=>x.id===L.book); return (b.dec.bg||[]).find(x=>x.id===id); }
 function bgVal(id,v){ const x=bgItem(id), n=parseFloat(String(v).replace(/[^0-9.]/g,'')); x.val = isNaN(n)?null:n; }
 function bgSet(id){ const x=bgItem(id); if(!(x.val>0)) return toast('Enter the allowance first'); decSet(id,'allow'); }
+/* Card navigation: after a decision, move to the next open one; a finished section goes back to Review. */
+function decAdvance(D){
+  const its=D.open&&Array.isArray(D[D.open])?D[D.open]:null; if(!its) return;
+  if(!its.some(y=>y.res==null)){
+    /* Section finished: straight into the next one with decisions left, or back to Review when none are. */
+    const NM={co:'Contractors',prods:'Products',bd:'Price sources',bg:'Budgets',mt:'Task matches',rc:'Prices',ns:'Non-standard',rates:'Rates',cf:'Prices',nt:'New tasks'};
+    const was=D.open, nx=['nt','cf','co','rates','prods','bd','bg','mt','rc','ns'].find(k=>Array.isArray(D[k])&&D[k].some(y=>y.res==null));
+    D.open=nx||null; D.cur=null;
+    setTimeout(()=>toast(`${NM[was]||'Section'} done${nx?' · next: '+(NM[nx]||''):''}`),0); return; }
+  const n=its.length, from=D.cur==null?0:D.cur; for(let k=1;k<=n;k++){ const i=(from+k)%n; if(its[i].res==null){ D.cur=i; return; } }
+}
+function decGo(d,abs){ const b=BOOKS.find(x=>x.id===L.book), D=b.dec, n=(D[D.open]||[]).length; D.cur=Math.min(n-1,Math.max(0,abs?d:(D.cur||0)+d)); renderBook(); }
+function decBack(){ const b=BOOKS.find(x=>x.id===L.book); b.dec.open=null; b.dec.cur=null; renderBook(); }
