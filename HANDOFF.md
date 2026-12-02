@@ -91,7 +91,7 @@ The ring-following test runs through to step 15. In code, steps are referred to 
 ## Open questions / placeholders
 
 - The sizing question above.
-- Should step 2's Kai-written tasks arrive without prices until the cost book is applied in step 4?
+- Shopping from a mood board on the job (planned; Quinn's file covers Shop for now).
 - Should picking a region ask which states it covers?
 - Placeholders to swap for real data when Christine has it: group IDs and descriptions, review items, bid numbers, suppliers, zip codes, the region list.
 
