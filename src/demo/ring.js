@@ -20,8 +20,7 @@ const HX = {
     if(sel && !sel.value) return '#' + row.id + ' .rv-sel';
     return row.querySelector('.rv-acts .is-ink') ? '#' + row.id + ' .rv-acts .is-ink' : '#' + row.id; },
   files:d => d.querySelector('#nbFiles .file') ? '#nbGo' : '#nbDemoFiles',
-  fields:d => { const v = d.getElementById('nbMkt').value; if(!v || v === 'Nationwide') return '#nbMkt';
-    if(v === '__new__'){ if(!d.getElementById('nmName').value.trim()) return '#nmName'; if(!d.getElementById('nmSt').value) return '#nmSt'; }
+  fields:d => { if(!d.getElementById('nmName').value.trim()) return '#nmName';
     return d.getElementById('nbJob').value ? HX.files(d) : '#nbJob'; }
 };
 const PBH = {

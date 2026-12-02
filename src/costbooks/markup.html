@@ -100,39 +100,33 @@
   <div class="dw-body">
     <div class="dw-sec">
       <span class="dw-sec-h">The book</span>
+      <select id="nbMkt" hidden></select>
       <div class="fld-row">
         <div class="fld">
-          <label class="fld-l" for="nbMkt">Market</label>
-          <select class="fld-sel" id="nbMkt" onchange="nbChange()"></select>
+          <label class="fld-l" for="nmName">City <i>Optional</i></label>
+          <input class="fld-in" id="nmName" type="text" placeholder="e.g. Raleigh" oninput="nmAutoFill();nbChange()">
         </div>
+        <div class="fld">
+          <label class="fld-l" for="nmSt">State or region</label>
+          <select class="fld-sel" id="nmSt" onchange="nmStChange()"></select>
+        </div>
+      </div>
+      <div class="fld-row" id="nmZipRow" hidden>
+        <div class="fld">
+          <label class="fld-l" for="nmZip">Zip codes <i>Optional</i></label>
+          <div class="chips" onclick="document.getElementById('nmZip').focus()">
+            <input id="nmZip" type="text" inputmode="numeric" placeholder="Type a zip, then Enter" onkeydown="zipKey(event)" onblur="zipKey({key:'Enter',target:this,preventDefault(){}})">
+            <div class="chip-row" id="nmZips"></div>
+          </div>
+        </div>
+      </div>
+      <div class="fld-row">
         <div class="fld">
           <label class="fld-l" for="nbJob">Job type</label>
           <select class="fld-sel" id="nbJob" onchange="nbAutoName();suggestTpl();nbScopesFor();nbValidate()">
             <option value="">Choose a job type</option>
             <option>Turn</option><option>Unit Turn</option><option>Renovation</option><option>Acquisition</option><option>Make-ready</option>
           </select>
-        </div>
-      </div>
-      <div class="newmkt" id="newMkt" hidden>
-        <div class="newmkt-h"><b>New market</b><span>Also added to Markets</span></div>
-        <div class="fld-row">
-          <div class="fld">
-            <label class="fld-l" for="nmName">City</label>
-            <input class="fld-in" id="nmName" type="text" placeholder="e.g. Raleigh" oninput="nmAutoFill();nbAutoName();nbValidate()">
-          </div>
-          <div class="fld">
-            <label class="fld-l" for="nmSt">State</label>
-            <select class="fld-sel" id="nmSt" onchange="nbValidate()"></select>
-          </div>
-        </div>
-        <div class="fld-row">
-          <div class="fld">
-            <label class="fld-l" for="nmZip">Zip codes <i>Optional</i></label>
-            <div class="chips" onclick="document.getElementById('nmZip').focus()">
-              <input id="nmZip" type="text" inputmode="numeric" placeholder="Type a zip, then Enter" onkeydown="zipKey(event)" onblur="zipKey({key:'Enter',target:this,preventDefault(){}})">
-              <div class="chip-row" id="nmZips"></div>
-            </div>
-          </div>
         </div>
       </div>
       <div class="fld">

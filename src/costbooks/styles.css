@@ -1493,6 +1493,9 @@ body:not(.is-lib) .tb-nav::before{display:none}
 .tg thead th:first-child,.tg tbody th{width:120px;min-width:120px;white-space:normal}
 .tg td{min-width:118px}
 .tg-n span{min-width:0}
-.mkt-ed{display:inline-flex;gap:8px;align-items:stretch;vertical-align:middle}
-.mkt-ed .mkt-sel,.mkt-ed .btn-s{height:36px;box-sizing:border-box}
-.mkt-ed .mkt-sel{width:200px;padding-top:0;padding-bottom:0;font-size:14px}
+.mkt-ed{display:flex;gap:6px;align-items:stretch;width:100%;margin-top:2px}
+.mkt-ed .mkt-sel,.mkt-ed .mkt-city,.mkt-ed .btn-s{height:36px;box-sizing:border-box}
+.mkt-ed .mkt-city,.mkt-ed .mkt-sel{flex:1 1 0;min-width:0;width:auto;font-size:13px;padding-left:10px}
+.mkt-ed .mkt-sel{padding-top:0;padding-bottom:0;padding-right:28px;background-position:right 10px center}
+.mkt-ed .btn-s{flex:0 0 auto;padding:0 12px}
+.bk-hero-f>div:has(.mkt-ed){grid-column:span 2}

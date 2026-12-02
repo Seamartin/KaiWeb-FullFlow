@@ -41,7 +41,7 @@ function scxUpdate(bid){ const b=BOOKS.find(x=>x.id===bid), sc=SCANS.find(x=>x.i
 function kaiSnap(){ const g=id=>document.getElementById(id), nbk=BOOKS.filter(b=>/^nb-/.test(b.id)).pop();
   const cur=L.view==='book'?BOOKS.find(b=>b.id===L.book):null, mv=g('nbMkt')?g('nbMkt').value:'';
   return { drawer:document.body.classList.contains('dw-open'), srcs:[...nb.srcs], scans:nb.scans.size, files:nb.files.length,
-    mkt:!!(mv&&(mv!==NEW_MKT||g('nmName').value.trim())), job:!!(g('nbJob')&&g('nbJob').value), nb:!!nbk, tab:cur?L.bookTab:null,
+    mkt:!!nbMarketName(), job:!!(g('nbJob')&&g('nbJob').value), nb:!!nbk, tab:cur?L.bookTab:null,
     matching:!!(cur&&cur.match), decAll:!!(cur&&cur.dec&&!decOpen(cur.dec)), decDone:!!(cur&&cur.dec&&cur.dec.done),
     pub:!!(cur&&cur.status==='pub'&&(/^nb-/.test(cur.id)||(cur.dec&&cur.dec.kind==='update'))), upd:!!(cur&&cur.dec&&cur.dec.kind==='update'),
     pricing:!!(cur&&L.bookTab==='pricing'), scx:SCX.on, scxDlg:!!(g('scxDlg')&&!g('scxDlg').hidden) }; }

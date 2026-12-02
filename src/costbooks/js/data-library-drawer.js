@@ -321,21 +321,25 @@ function kaiNeeds(){
 }
 let MKT_EDIT=null;
 /* The market can be set or changed on the book itself. */
-function mktEdit(id){ MKT_EDIT=id; renderBook(); setTimeout(()=>{ const i=document.getElementById('mktEd'); if(i) i.focus(); },0); }
-/* Nationwide, a region, a state, or one of the org's city markets. */
+function mktEdit(id){ MKT_EDIT=id; renderBook(); mktPreset(BOOKS.find(x=>x.id===id)); setTimeout(()=>{ const i=document.getElementById('mktCity'); if(i) i.focus(); },0); }
+/* Same as the new-book form: a city, or else a state, a region or Nationwide. */
 function mktSelect(b){
-  const cur=b.market, o=v=>`<option${v===cur?' selected':''}>${esc(v)}</option>`, cities=citiesAll().filter(m=>!US_STATES.some(([,n])=>n===m));
-  return `<select id="mktEd" class="fld-sel mkt-sel" aria-label="Market">${o('Nationwide')}
-    <optgroup label="Regions">${REGIONS.filter(r=>r!=='Nationwide').map(o).join('')}</optgroup>
-    <optgroup label="States">${US_STATES.map(([,n])=>o(n)).join('')}</optgroup>
-    ${cities.length||(!REGIONS.includes(cur)&&!US_STATES.some(([,n])=>n===cur)&&cur!=='No market yet')?`<optgroup label="Cities">${[...new Set([...cities, ...(REGIONS.includes(cur)||US_STATES.some(([,n])=>n===cur)||cur==='No market yet'?[]:[cur])])].map(o).join('')}</optgroup>`:''}</select>`;
+  return `<input id="mktCity" class="fld-in mkt-city" placeholder="City (optional)" oninput="const g=CITY_GEO[this.value.trim().toLowerCase()]; if(g) document.getElementById('mktEd').value=g[0];">
+    <select id="mktEd" class="fld-sel mkt-sel" aria-label="State or region" onchange="if(REGIONS.includes(this.value)) document.getElementById('mktCity').value=''">${stateOpts()}</select>`;
+}
+function mktPreset(b){
+  const cur=b.market, a=(US_STATES.find(([,n])=>n===cur)||[])[0], c=document.getElementById('mktCity'), sel=document.getElementById('mktEd'); if(!c||!sel) return;
+  if(REGIONS.includes(cur)) sel.value=cur;
+  else if(a) sel.value=a;
+  else if(cur!=='No market yet'){ c.value=cur; sel.value=(DEMO.markets.find(m=>m.name===cur)||{}).st || (CITY_GEO[cur.toLowerCase()]||[])[0] || 'Nationwide'; }
 }
 function mktSave(id){ const b=BOOKS.find(x=>x.id===id), i=document.getElementById('mktEd');
-  const v=((i&&i.value)||'').trim();
+  const c=document.getElementById('mktCity'), city=((c&&c.value)||'').trim().replace(/\s+/g,' ').replace(/\b\w/g,x=>x.toUpperCase()), st=(i&&i.value)||'';
+  const v=city || (REGIONS.includes(st) ? st : stName(st));
   MKT_EDIT=null; if(b && v){ b.market=v; try{ markEditedQuiet(b); }catch(e){} toast('Market set to '+v); } renderBook(); }
 function openKaiEdit(){
   openNew({files:1}); nb.kaiEdit=true;
-  { const kb=BOOKS.find(x=>x.id==='kai-base'); if(kb && kb.market!=='No market yet' && kb.market!=='Nationwide'){ const sel=document.getElementById('nbMkt'); if(marketsAll().includes(kb.market)){ sel.value=kb.market; nbChange(); nbValidate(); } else { sel.value=NEW_MKT; nbChange(); document.getElementById('nmName').value=kb.market; nmAutoFill(); nbAutoName(); nbValidate(); } } }
+  { const kb=BOOKS.find(x=>x.id==='kai-base'); if(kb && kb.market!=='No market yet' && kb.market!=='Nationwide') mktFill(kb.market); }
   const t=document.getElementById('dwTitle'); if(t) t.textContent='Make the Kai cost book yours';
 }
 function pickBook(id){
@@ -386,31 +390,40 @@ function marketsAll(){ return [...REGIONS, ...[...new Set([...(DEMO.mode==='est'
 function openNew(o={}){
   if(ROLE!=='admin') return toast('Only admins can create cost books');
   const sel=document.getElementById('nbMkt');
-  sel.innerHTML='<option value="">Choose a market</option><optgroup label="Nationwide and regions">'+REGIONS.map(m=>`<option>${esc(m)}</option>`).join('')+'</optgroup><optgroup label="States">'+US_STATES.map(([,n])=>`<option>${esc(n)}</option>`).join('')+'</optgroup>'+(citiesAll().length?'<optgroup label="Cities">'+citiesAll().map(m=>`<option>${esc(m)}</option>`).join('')+'</optgroup>':'')+`<option value="${NEW_MKT}">+ New market</option>`;
+  sel.innerHTML=`<option value="${NEW_MKT}"></option>`; sel.value=NEW_MKT;
   document.getElementById('nbClone').innerHTML=BOOKS.filter(b=>!isMatching(b)).map(b=>`<option value="${b.id}">${esc(b.market)} · ${esc(title(b))} (${esc(version(b))})</option>`).join('');
-  document.getElementById('nmSt').innerHTML='<option value="">Choose a state</option>'+US_STATES.map(([a,n])=>`<option value="${a}">${n}</option>`).join('');
-  ['nbJob','nmName','nbName','nmSt'].forEach(i=>document.getElementById(i).value='');
-  sel.value='Nationwide';   /* a new book covers the whole country until you pick a region or a city */
+  document.getElementById('nmSt').innerHTML=stateOpts();
+  ['nbJob','nmName','nbName'].forEach(i=>document.getElementById(i).value='');
+  document.getElementById('nmSt').value='Nationwide';   /* a new book covers the whole country until you pick a region, a state or a city */
   nb.sup=new Set(SUPPLIERS.filter(([n,p])=>DEMO.mode==='new'||p).map(x=>x[0])); drawSup();
   Object.assign(nb,{srcs:new Set(o.files?['files']:o.scratch?['tpl']:o.scope?['scan']:[]), scans:new Set(o.scope?[o.scope]:[]), scansTouched:!!o.scope, prop:'sf', zips:[], files:[], nameTouched:false, copy:null});
   document.getElementById('nbDemoFiles').hidden=!DEMO.flow;
   nb.tplTouched=false;
   document.getElementById('nbTpl').innerHTML=TEMPLATES.map(t=>`<option value="${t.id}">${esc(t.name)}${t.def?' (default)':''}</option>`).join('');
   if(o.scope){ const sc=SCANS.find(x=>x.id===o.scope);
-    if(marketsAll().includes(sc.market)) sel.value=sc.market;
-    else { sel.value=NEW_MKT; document.getElementById('nmName').value=sc.market; document.getElementById('nmSt').value=sc.st; nb.zips=[sc.zip]; }
+    document.getElementById('nmName').value=sc.market; document.getElementById('nmSt').value=sc.st; if(!marketsAll().includes(sc.market)) nb.zips=[sc.zip];
     document.getElementById('nbJob').value=sc.job; }
   drawZips(); drawFiles(); drawCopy(); syncOpts(); nbChange();
   if(o.name){ const sc=SCANS.find(x=>x.id===o.scope); document.getElementById('nbName').value=`${sc.market} · ${sc.job} · ${sc.addr.split(',')[0].replace(/^\d+\s*/,'')}`; nb.nameTouched=true; nbValidate(); }
   document.body.classList.add('dw-open');
-  setTimeout(()=>sel.focus(),200);
+  setTimeout(()=>document.getElementById('nmName').focus(),200);
 }
 function closeNew(){ document.body.classList.remove('dw-open'); }
+/* The market is a city when one is typed; otherwise the state, a region, or Nationwide. */
+const stName=a=>(US_STATES.find(([x])=>x===a)||[,''])[1];
+function stateOpts(){ return `<option>Nationwide</option><optgroup label="Regions">${REGIONS.filter(r=>r!=='Nationwide').map(r=>`<option>${r}</option>`).join('')}</optgroup><optgroup label="States">${US_STATES.map(([a,n])=>`<option value="${a}">${n}</option>`).join('')}</optgroup>`; }
+function nbCity(){ return (document.getElementById('nmName').value||'').trim().replace(/\s+/g,' ').replace(/\b\w/g,c=>c.toUpperCase()); }
 function nbMarketName(){
-  const v=document.getElementById('nbMkt').value;
-  if(v!==NEW_MKT) return v;
-  return (document.getElementById('nmName').value||'').trim().replace(/\s+/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+  const c=nbCity(), st=document.getElementById('nmSt').value;
+  return c || (REGIONS.includes(st) ? st : stName(st));
 }
+/* Nationwide or a region covers more than a city, so it clears one. */
+function nmStChange(){ if(REGIONS.includes(document.getElementById('nmSt').value)){ document.getElementById('nmName').value=''; nb.zips=[]; drawZips(); } nbChange(); }
+function mktFill(m){ const a=(US_STATES.find(([,n])=>n===m)||[])[0];
+  if(REGIONS.includes(m)) document.getElementById('nmSt').value=m;
+  else if(a) document.getElementById('nmSt').value=a;
+  else { document.getElementById('nmName').value=m; nmAutoFill(); }
+  nbChange(); }
 function nbAutoName(){
   if(nb.nameTouched) return;
   const m=nbMarketName(), j=document.getElementById('nbJob').value;
@@ -424,9 +437,7 @@ function nbScopesFor(){
   drawScans(); drawCopy();
 }
 function nbChange(){
-  const isNew=document.getElementById('nbMkt').value===NEW_MKT;
-  document.getElementById('newMkt').hidden=!isNew;
-  if(isNew) setTimeout(()=>document.getElementById('nmName').focus(),0);
+  document.getElementById('nmZipRow').hidden=!nbCity();
   /* Default the scan to one in this market, when there is one. */
   nbScopesFor();
   nbAutoName(); suggestTpl(); nbValidate();
@@ -449,10 +460,7 @@ function syncTpl(){
 }
 function nbValidate(){
   const m=nbMarketName(), job=document.getElementById('nbJob').value, name=document.getElementById('nbName').value.trim();
-  const isNew=document.getElementById('nbMkt').value===NEW_MKT;
   let warn='', info='';
-  if(isNew && m && marketsAll().some(x=>x.toLowerCase()===m.toLowerCase()))
-    warn=`${esc(m)} is already a market. <button type="button" onclick="pickExisting('${esc(m)}')">Use it</button>`;
   const full=b=>(b.market+' · '+title(b)).toLowerCase();
   const d = !warn && name && BOOKS.find(b=>full(b)===name.toLowerCase());
   if(d) warn=`There's already a cost book called ${esc(name)}. Rename this one, or <button type="button" onclick="closeNew();pickBook('${d.id}')">open that one</button> to start a new version.`;
@@ -460,15 +468,13 @@ function nbValidate(){
   if(!warn && same) info=`${esc(same.market)} already has a ${esc(job)} cost book (${esc(same.market)} · ${esc(title(same))}). New ${esc(job)} jobs there will pick between them.`;
   const w=document.getElementById('nbWarn'), i=document.getElementById('nbInfo');
   w.innerHTML=warn; w.hidden=!warn; i.innerHTML=info; i.hidden=!info;
-  const st=document.getElementById('nmSt').value;
-  let ok = !!(m && job && name && !warn && (!isNew || st));
+  let ok = !!(m && job && name && !warn);
   const S=nb.srcs, noFiles=S.has('files')&&!nb.files.length, noScan=S.has('scan')&&!nb.scans.size, noSup=!(nb.sup&&nb.sup.size);
   if(!S.size || noFiles || noScan || noSup) ok=false;
   document.getElementById('nbGo').disabled=!ok;
-  const need=[!m&&'a market', isNew&&!st&&'the market’s state', !job&&'a job type', !name&&'a name', !S.size&&'where to start from', noSup&&'a supplier', noScan&&'a scope', noFiles&&'at least one file'].filter(Boolean);
+  const need=[!m&&'a market', !job&&'a job type', !name&&'a name', !S.size&&'where to start from', noSup&&'a supplier', noScan&&'a scope', noFiles&&'at least one file'].filter(Boolean);
   document.getElementById('nbNeed').textContent = !ok && need.length ? 'Add '+need.join(', ').replace(/, ([^,]*)$/,' and $1')+' to continue' : '';
 }
-function pickExisting(m){ document.getElementById('nbMkt').value=marketsAll().find(x=>x.toLowerCase()===m.toLowerCase()); nbChange(); }
 function zipKey(e){
   if(e.key!=='Enter' && e.key!==',') return;
   e.preventDefault(); const v=e.target.value.trim();
@@ -485,7 +491,7 @@ const CITY_GEO = {atlanta:['GA',['30303','30308','30318']], wilmington:['NC',['2
 function nmAutoFill(){
   const g = CITY_GEO[(document.getElementById('nmName').value || '').trim().toLowerCase()]; if(!g) return;
   const st = document.getElementById('nmSt');
-  if(!st.value){ st.value = g[0]; st.dispatchEvent(new Event('change', {bubbles:true})); }
+  if(!st.value || REGIONS.includes(st.value)) st.value = g[0];
   if(!nb.zips.length){ nb.zips = g[1].slice(); drawZips(); }
 }
 function drawZips(){ document.getElementById('nmZips').innerHTML=nb.zips.map(z=>`<span class="chip">${z}<button type="button" aria-label="Remove ${z}" onclick="event.stopPropagation();nb.zips=nb.zips.filter(x=>x!=='${z}');drawZips()">${XS}</button></span>`).join(''); }
@@ -558,7 +564,7 @@ function createBook(){
   const m=nbMarketName(), job=document.getElementById('nbJob').value;
   const name=document.getElementById('nbName').value.trim();
   const label=name.toLowerCase().startsWith(m.toLowerCase()+' · ') ? name.slice(m.length+3) : name;
-  const isNewMkt=document.getElementById('nbMkt').value===NEW_MKT;
+  const isNewMkt=!!nbCity() && !marketsAll().some(x=>x.toLowerCase()===m.toLowerCase());
   const id='nb-'+Date.now(), today='Nov 22, 2026', T=TEMPLATE_TASKS;
   const tplId=tplDefault().id, sup=SUPPLIERS.map(x=>x[0]).filter(n=>nb.sup.has(n)).join(', ');
   const base={ id, tpl:tplId, market:m, job, label: label!==job?label:null, open:0, closed:0, edited:today, by:'Q. Hoang', clonedTo:[], clonedFrom:null, multi:nb.prop==='mf', live:null, draft:null };
