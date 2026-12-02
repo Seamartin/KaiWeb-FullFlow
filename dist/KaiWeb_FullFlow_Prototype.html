@@ -58135,6 +58135,9 @@ body:not(.is-lib) .tb-nav::before{display:none}
 .tg thead th:first-child,.tg tbody th{width:120px;min-width:120px;white-space:normal}
 .tg td{min-width:118px}
 .tg-n span{min-width:0}
+.mkt-ed{display:inline-flex;gap:8px;align-items:stretch;vertical-align:middle}
+.mkt-ed .mkt-sel,.mkt-ed .btn-s{height:36px;box-sizing:border-box}
+.mkt-ed .mkt-sel{width:200px;padding-top:0;padding-bottom:0;font-size:14px}
 </style>
 </head>
 <body class="gnav-float">
@@ -58286,12 +58289,11 @@ body:not(.is-lib) .tb-nav::before{display:none}
           <button type="button" class="on" data-p="sf">Single-family</button>
           <button type="button" data-p="mf">Multifamily</button>
         </div>
-        <span class="fld-note" id="nbPropNote">Single-family books have no floor plan.</span>
+        <span class="fld-note" id="nbPropNote" hidden></span>
       </div>
       <div class="fld">
-        <span class="fld-l">Product prices from <i>Pick one or more</i></span>
+        <span class="fld-l">Preferred vendors</span>
         <div class="msel" id="nbSup"><button class="fld-sel msel-btn" type="button" aria-haspopup="listbox" onclick="event.stopPropagation();this.parentNode.classList.toggle('open')"><span id="nbSupLbl"></span></button><div class="msel-menu" id="nbSupMenu" role="listbox" aria-multiselectable="true"></div></div>
-        <span class="fld-note" id="nbSupNote"></span>
       </div>
       <div class="fld" style="display:none">
         <span class="fld-l"><label for="nbTpl">Template</label> <span class="itip" tabindex="0" role="img" aria-label="The items, tasks and groups this cost book starts from. Kai suggests one that fits the property type, job type or market." data-tip="The items, tasks and groups this cost book starts from. Kai suggests one that fits the property type, job type or market."><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.2v4"/><circle cx="8" cy="4.9" r=".7" fill="currentColor" stroke="none"/></svg></span></span>
@@ -58303,10 +58305,10 @@ body:not(.is-lib) .tb-nav::before{display:none}
     </div>
 
     <div class="dw-sec">
-      <span class="dw-sec-h">Start from <i>one or more</i></span>
+      <span class="dw-sec-h">Start cost book from</span>
       <div class="opts is-multi" id="nbFrom">
         <button type="button" class="opt" data-s="scan"><span class="opt-r"></span><span><span class="opt-t">A scope you’ve done<span class="opt-sug" id="nbSug" hidden>Suggested</span></span><span class="opt-d">Prices and products from a job you’ve scoped become the book’s. You can also save a scope as a cost book once it’s approved.</span></span></button>
-        <button type="button" class="opt" data-s="files"><span class="opt-r"></span><span><span class="opt-t">Partner files</span><span class="opt-d">Upload historical scopes, price books or cost books.</span></span></button>
+        <button type="button" class="opt" data-s="files"><span class="opt-r"></span><span><span class="opt-t">Partner files</span><span class="opt-d">Upload historical scopes, contractor estimates or cost books.</span></span></button>
         <button type="button" class="opt" data-s="clone"><span class="opt-r"></span><span><span class="opt-t">Clone a cost book</span><span class="opt-d">Copy an existing book, then adjust what differs.</span></span></button>
         <button type="button" class="opt" data-s="tpl"><span class="opt-r"></span><span><span class="opt-t">From scratch</span><span class="opt-d">Starts empty. Add the tasks you use; Kai’s budget fills in until you set a rate.</span></span></button>
       </div>
@@ -58333,7 +58335,6 @@ body:not(.is-lib) .tb-nav::before{display:none}
         </label>
         <div class="files" id="nbFiles"></div>
         <button type="button" class="demo-files" id="nbDemoFiles" hidden onclick="demoFiles()">Use sample files (demo)</button>
-        <span class="fld-note">Kai matches each line to one of its tasks. Prices carry over as rates, never quantities. Lines Kai isn’t sure about come to you in Review.</span>
       </div>
 
       <div class="from-panel" data-p="clone" hidden>
@@ -58350,7 +58351,7 @@ body:not(.is-lib) .tb-nav::before{display:none}
     </div>
   </div>
   <div class="dw-ft">
-    <span class="dw-need" id="nbNeed"></span>
+    <span class="dw-need" id="nbNeed" hidden></span>
     <button class="dw-btn" type="button" onclick="closeNew()">Cancel</button>
     <button class="dw-btn is-primary" type="button" id="nbGo" onclick="createBook()">Create cost book</button>
   </div>
@@ -58742,9 +58743,17 @@ function kaiNeeds(){
 }
 let MKT_EDIT=null;
 /* The market can be set or changed on the book itself. */
-function mktEdit(id){ MKT_EDIT=id; renderBook(); setTimeout(()=>{ const i=document.getElementById('mktEd'); if(i){ i.focus(); i.select(); } },0); }
+function mktEdit(id){ MKT_EDIT=id; renderBook(); setTimeout(()=>{ const i=document.getElementById('mktEd'); if(i) i.focus(); },0); }
+/* Nationwide, a region, a state, or one of the org's city markets. */
+function mktSelect(b){
+  const cur=b.market, o=v=>`<option${v===cur?' selected':''}>${esc(v)}</option>`, cities=citiesAll().filter(m=>!US_STATES.some(([,n])=>n===m));
+  return `<select id="mktEd" class="fld-sel mkt-sel" aria-label="Market">${o('Nationwide')}
+    <optgroup label="Regions">${REGIONS.filter(r=>r!=='Nationwide').map(o).join('')}</optgroup>
+    <optgroup label="States">${US_STATES.map(([,n])=>o(n)).join('')}</optgroup>
+    ${cities.length||(!REGIONS.includes(cur)&&!US_STATES.some(([,n])=>n===cur)&&cur!=='No market yet')?`<optgroup label="Cities">${[...new Set([...cities, ...(REGIONS.includes(cur)||US_STATES.some(([,n])=>n===cur)||cur==='No market yet'?[]:[cur])])].map(o).join('')}</optgroup>`:''}</select>`;
+}
 function mktSave(id){ const b=BOOKS.find(x=>x.id===id), i=document.getElementById('mktEd');
-  const v=((i&&i.value)||'').trim().replace(/\s+/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+  const v=((i&&i.value)||'').trim();
   MKT_EDIT=null; if(b && v){ b.market=v; try{ markEditedQuiet(b); }catch(e){} toast('Market set to '+v); } renderBook(); }
 function openKaiEdit(){
   openNew({files:1}); nb.kaiEdit=true;
@@ -58799,11 +58808,11 @@ function marketsAll(){ return [...REGIONS, ...[...new Set([...(DEMO.mode==='est'
 function openNew(o={}){
   if(ROLE!=='admin') return toast('Only admins can create cost books');
   const sel=document.getElementById('nbMkt');
-  sel.innerHTML='<option value="">Choose a market</option><optgroup label="Nationwide and regions">'+REGIONS.map(m=>`<option>${esc(m)}</option>`).join('')+'</optgroup>'+(citiesAll().length?'<optgroup label="Cities">'+citiesAll().map(m=>`<option>${esc(m)}</option>`).join('')+'</optgroup>':'')+`<option value="${NEW_MKT}">+ New market</option>`;
+  sel.innerHTML='<option value="">Choose a market</option><optgroup label="Nationwide and regions">'+REGIONS.map(m=>`<option>${esc(m)}</option>`).join('')+'</optgroup><optgroup label="States">'+US_STATES.map(([,n])=>`<option>${esc(n)}</option>`).join('')+'</optgroup>'+(citiesAll().length?'<optgroup label="Cities">'+citiesAll().map(m=>`<option>${esc(m)}</option>`).join('')+'</optgroup>':'')+`<option value="${NEW_MKT}">+ New market</option>`;
   document.getElementById('nbClone').innerHTML=BOOKS.filter(b=>!isMatching(b)).map(b=>`<option value="${b.id}">${esc(b.market)} · ${esc(title(b))} (${esc(version(b))})</option>`).join('');
   document.getElementById('nmSt').innerHTML='<option value="">Choose a state</option>'+US_STATES.map(([a,n])=>`<option value="${a}">${n}</option>`).join('');
   ['nbJob','nmName','nbName','nmSt'].forEach(i=>document.getElementById(i).value='');
-  if(!citiesAll().length) sel.value=NEW_MKT;   /* no markets yet: go straight to adding one */
+  sel.value='Nationwide';   /* a new book covers the whole country until you pick a region or a city */
   nb.sup=new Set(SUPPLIERS.filter(([n,p])=>DEMO.mode==='new'||p).map(x=>x[0])); drawSup();
   Object.assign(nb,{srcs:new Set(o.files?['files']:o.scratch?['tpl']:o.scope?['scan']:[]), scans:new Set(o.scope?[o.scope]:[]), scansTouched:!!o.scope, prop:'sf', zips:[], files:[], nameTouched:false, copy:null});
   document.getElementById('nbDemoFiles').hidden=!DEMO.flow;
@@ -58919,7 +58928,6 @@ function drawSup(){
   const on=SUPPLIERS.map(x=>x[0]).filter(n=>nb.sup.has(n));
   document.getElementById('nbSupLbl').textContent = on.length ? on.join(', ') : 'Choose suppliers';
   document.getElementById('nbSupMenu').innerHTML = SUPPLIERS.map(([n,p])=>`<button type="button" role="option" aria-selected="${nb.sup.has(n)}" class="msel-opt${nb.sup.has(n)?' on':''}" onclick="event.stopPropagation();nbTogSup('${esc(n)}')"><span class="ck">${CKS}</span>${esc(n)}${pref&&p?'<em>Preferred</em>':''}</button>`).join('');
-  document.getElementById('nbSupNote').textContent = pref ? 'Your preferred suppliers are picked. Kai compares prices across the ones you choose.' : 'Kai compares prices across these. Set preferred suppliers in org settings.';
 }
 function nbTogSup(n){ nb.sup.has(n)?nb.sup.delete(n):nb.sup.add(n); drawSup(); nbValidate(); }
 document.addEventListener('click',e=>{ const m=document.getElementById('nbSup'); if(m && !e.target.closest('#nbSup')) m.classList.remove('open'); });
@@ -58959,9 +58967,7 @@ function syncOpts(){
   document.querySelectorAll('#nbFrom .opt').forEach(o=>o.classList.toggle('on',nb.srcs.has(o.dataset.s)));
   document.querySelectorAll('.from-panel').forEach(p=>p.hidden = !nb.srcs.has(p.dataset.p));
   document.querySelectorAll('#nbProp button').forEach(b=>b.classList.toggle('on',b.dataset.p===nb.prop));
-  document.getElementById('nbPropNote').textContent = nb.prop==='mf'
-    ? 'Build one reference unit per unit type, then multiply it across the building.'
-    : 'Single-family books have no floor plan.';
+  { const pn=document.getElementById('nbPropNote'); pn.textContent = nb.prop==='mf' ? 'Build one reference unit per unit type, then multiply it across the building.' : ''; pn.hidden = nb.prop!=='mf'; }
 }
 document.getElementById('nbFrom').addEventListener('click',e=>{ const o=e.target.closest('.opt'); if(!o) return; const k=o.dataset.s;
   if(k==='tpl') nb.srcs = nb.srcs.has('tpl') ? new Set() : new Set(['tpl']);
@@ -60302,14 +60308,14 @@ function renderBookOverview(b,V){
   const rel = relFull ? `<span class="v-tip" data-tip="${esc(relFull)}">${relShort} ${b.clonedTo.length+(b.clonedFrom?1:0)===1&&!b.clonedTo.length?'cost book':(b.clonedTo.length===1?'cost book':'cost books')}</span>` : '<span class="muted">None</span>';
   const band=`<div class="bk-hero">
     <div class="bk-ver"><span class="bk-ver-k${b.status==='prog'?' is-red':''}" data-tip="${ST_TIP[b.status]}">${b.status==='prog'?'Unpublished changes':ST_LABEL[b.status]}</span><span class="bk-ver-v">${esc(b.draft||b.live||'v1')}</span>
-      <span class="bk-ver-s">${b.status==='prog'?esc(b.live)+' is published':b.status==='pub'?'In use by new scopes':'Not published yet'}</span></div>
+      <span class="bk-ver-s">${b.status==='prog'?esc(b.live)+' is published':b.status==='pub'?'':'Not published yet'}</span></div>
     <div class="bk-hero-b">
       <div class="bk-hero-top"><div class="bk-hero-t">${esc(b.market)} · ${esc(b.label||b.job)}</div></div>
       <div class="bk-hero-s">${b.multi?'Multifamily':'Single-family'} · <i>${S.inB.length} tasks in this book</i></div>
       <div class="bk-hero-f">
         <div><span class="k">Started from</span><span class="v">${fromShort(b)===b.from?esc(b.from):`<span class="v-tip" data-tip="${esc(b.from)}">${esc(fromShort(b))}</span>`}</span></div>
         <div><span class="k">Related</span><span class="v">${rel}</span></div>
-        <div><span class="k">Market</span><span class="v">${MKT_EDIT===b.id ? `<input id="mktEd" list="mktList" class="fld-in" style="height:32px;max-width:200px" value="${esc(b.market==='No market yet'?'':b.market)}" placeholder="Nationwide, a region or a city" onkeydown="if(event.key==='Enter')mktSave('${b.id}');if(event.key==='Escape'){MKT_EDIT=null;renderBook();}"> <datalist id="mktList">${marketsAll().map(m=>`<option value="${esc(m)}">`).join('')}</datalist> <button class="btn-s is-ink" type="button" onclick="mktSave('${b.id}')">Save</button>` : `${esc(b.market)} <button class="link" type="button" style="margin-left:6px" onclick="mktEdit('${b.id}')">Edit</button>`}</span></div>
+        <div><span class="k">Market</span><span class="v">${MKT_EDIT===b.id ? `<span class="mkt-ed">${mktSelect(b)}<button class="btn-s is-ink" type="button" onclick="mktSave('${b.id}')">Save</button></span>` : `${esc(b.market)} <button class="link" type="button" style="margin-left:6px" onclick="mktEdit('${b.id}')">Edit</button>`}</span></div>
         <div><span class="k">Last updated</span><span class="v">${esc(b.edited.replace(', 2026',''))}, ${esc(editTime(b))} <span class="v-who"><i class="v-sep">•</i> ${esc(b.by)}</span></span></div>
       </div>
     </div></div>`;
@@ -62525,7 +62531,7 @@ const HX = {
     if(sel && !sel.value) return '#' + row.id + ' .rv-sel';
     return row.querySelector('.rv-acts .is-ink') ? '#' + row.id + ' .rv-acts .is-ink' : '#' + row.id; },
   files:d => d.querySelector('#nbFiles .file') ? '#nbGo' : '#nbDemoFiles',
-  fields:d => { const v = d.getElementById('nbMkt').value; if(!v) return '#nbMkt';
+  fields:d => { const v = d.getElementById('nbMkt').value; if(!v || v === 'Nationwide') return '#nbMkt';
     if(v === '__new__'){ if(!d.getElementById('nmName').value.trim()) return '#nmName'; if(!d.getElementById('nmSt').value) return '#nmSt'; }
     return d.getElementById('nbJob').value ? HX.files(d) : '#nbJob'; }
 };

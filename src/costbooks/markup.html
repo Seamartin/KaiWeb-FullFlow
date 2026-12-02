@@ -146,12 +146,11 @@
           <button type="button" class="on" data-p="sf">Single-family</button>
           <button type="button" data-p="mf">Multifamily</button>
         </div>
-        <span class="fld-note" id="nbPropNote">Single-family books have no floor plan.</span>
+        <span class="fld-note" id="nbPropNote" hidden></span>
       </div>
       <div class="fld">
-        <span class="fld-l">Product prices from <i>Pick one or more</i></span>
+        <span class="fld-l">Preferred vendors</span>
         <div class="msel" id="nbSup"><button class="fld-sel msel-btn" type="button" aria-haspopup="listbox" onclick="event.stopPropagation();this.parentNode.classList.toggle('open')"><span id="nbSupLbl"></span></button><div class="msel-menu" id="nbSupMenu" role="listbox" aria-multiselectable="true"></div></div>
-        <span class="fld-note" id="nbSupNote"></span>
       </div>
       <div class="fld" style="display:none">
         <span class="fld-l"><label for="nbTpl">Template</label> <span class="itip" tabindex="0" role="img" aria-label="The items, tasks and groups this cost book starts from. Kai suggests one that fits the property type, job type or market." data-tip="The items, tasks and groups this cost book starts from. Kai suggests one that fits the property type, job type or market."><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.2v4"/><circle cx="8" cy="4.9" r=".7" fill="currentColor" stroke="none"/></svg></span></span>
@@ -163,10 +162,10 @@
     </div>
 
     <div class="dw-sec">
-      <span class="dw-sec-h">Start from <i>one or more</i></span>
+      <span class="dw-sec-h">Start cost book from</span>
       <div class="opts is-multi" id="nbFrom">
         <button type="button" class="opt" data-s="scan"><span class="opt-r"></span><span><span class="opt-t">A scope you’ve done<span class="opt-sug" id="nbSug" hidden>Suggested</span></span><span class="opt-d">Prices and products from a job you’ve scoped become the book’s. You can also save a scope as a cost book once it’s approved.</span></span></button>
-        <button type="button" class="opt" data-s="files"><span class="opt-r"></span><span><span class="opt-t">Partner files</span><span class="opt-d">Upload historical scopes, price books or cost books.</span></span></button>
+        <button type="button" class="opt" data-s="files"><span class="opt-r"></span><span><span class="opt-t">Partner files</span><span class="opt-d">Upload historical scopes, contractor estimates or cost books.</span></span></button>
         <button type="button" class="opt" data-s="clone"><span class="opt-r"></span><span><span class="opt-t">Clone a cost book</span><span class="opt-d">Copy an existing book, then adjust what differs.</span></span></button>
         <button type="button" class="opt" data-s="tpl"><span class="opt-r"></span><span><span class="opt-t">From scratch</span><span class="opt-d">Starts empty. Add the tasks you use; Kai’s budget fills in until you set a rate.</span></span></button>
       </div>
@@ -193,7 +192,6 @@
         </label>
         <div class="files" id="nbFiles"></div>
         <button type="button" class="demo-files" id="nbDemoFiles" hidden onclick="demoFiles()">Use sample files (demo)</button>
-        <span class="fld-note">Kai matches each line to one of its tasks. Prices carry over as rates, never quantities. Lines Kai isn’t sure about come to you in Review.</span>
       </div>
 
       <div class="from-panel" data-p="clone" hidden>
@@ -210,7 +208,7 @@
     </div>
   </div>
   <div class="dw-ft">
-    <span class="dw-need" id="nbNeed"></span>
+    <span class="dw-need" id="nbNeed" hidden></span>
     <button class="dw-btn" type="button" onclick="closeNew()">Cancel</button>
     <button class="dw-btn is-primary" type="button" id="nbGo" onclick="createBook()">Create cost book</button>
   </div>

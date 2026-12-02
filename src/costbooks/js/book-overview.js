@@ -96,14 +96,14 @@ function renderBookOverview(b,V){
   const rel = relFull ? `<span class="v-tip" data-tip="${esc(relFull)}">${relShort} ${b.clonedTo.length+(b.clonedFrom?1:0)===1&&!b.clonedTo.length?'cost book':(b.clonedTo.length===1?'cost book':'cost books')}</span>` : '<span class="muted">None</span>';
   const band=`<div class="bk-hero">
     <div class="bk-ver"><span class="bk-ver-k${b.status==='prog'?' is-red':''}" data-tip="${ST_TIP[b.status]}">${b.status==='prog'?'Unpublished changes':ST_LABEL[b.status]}</span><span class="bk-ver-v">${esc(b.draft||b.live||'v1')}</span>
-      <span class="bk-ver-s">${b.status==='prog'?esc(b.live)+' is published':b.status==='pub'?'In use by new scopes':'Not published yet'}</span></div>
+      <span class="bk-ver-s">${b.status==='prog'?esc(b.live)+' is published':b.status==='pub'?'':'Not published yet'}</span></div>
     <div class="bk-hero-b">
       <div class="bk-hero-top"><div class="bk-hero-t">${esc(b.market)} · ${esc(b.label||b.job)}</div></div>
       <div class="bk-hero-s">${b.multi?'Multifamily':'Single-family'} · <i>${S.inB.length} tasks in this book</i></div>
       <div class="bk-hero-f">
         <div><span class="k">Started from</span><span class="v">${fromShort(b)===b.from?esc(b.from):`<span class="v-tip" data-tip="${esc(b.from)}">${esc(fromShort(b))}</span>`}</span></div>
         <div><span class="k">Related</span><span class="v">${rel}</span></div>
-        <div><span class="k">Market</span><span class="v">${MKT_EDIT===b.id ? `<input id="mktEd" list="mktList" class="fld-in" style="height:32px;max-width:200px" value="${esc(b.market==='No market yet'?'':b.market)}" placeholder="Nationwide, a region or a city" onkeydown="if(event.key==='Enter')mktSave('${b.id}');if(event.key==='Escape'){MKT_EDIT=null;renderBook();}"> <datalist id="mktList">${marketsAll().map(m=>`<option value="${esc(m)}">`).join('')}</datalist> <button class="btn-s is-ink" type="button" onclick="mktSave('${b.id}')">Save</button>` : `${esc(b.market)} <button class="link" type="button" style="margin-left:6px" onclick="mktEdit('${b.id}')">Edit</button>`}</span></div>
+        <div><span class="k">Market</span><span class="v">${MKT_EDIT===b.id ? `<span class="mkt-ed">${mktSelect(b)}<button class="btn-s is-ink" type="button" onclick="mktSave('${b.id}')">Save</button></span>` : `${esc(b.market)} <button class="link" type="button" style="margin-left:6px" onclick="mktEdit('${b.id}')">Edit</button>`}</span></div>
         <div><span class="k">Last updated</span><span class="v">${esc(b.edited.replace(', 2026',''))}, ${esc(editTime(b))} <span class="v-who"><i class="v-sep">•</i> ${esc(b.by)}</span></span></div>
       </div>
     </div></div>`;

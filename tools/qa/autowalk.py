@@ -29,7 +29,7 @@ async def main():
             fr = pg if r['where']=='shell' else await (await pg.query_selector('#'+r['where'])).content_frame()
             loc = fr.locator('.kf-ring').first
             if r['tag']=='SELECT':
-                want = next((o for o in ('Bid','Stone Bros','Acquisition','North Carolina') if o in (r['opts'] or [])), None) or (r['opts'][2] if len(r['opts'])>2 else r['opts'][-1])
+                want = next((o for o in ('Bid','Stone Bros','Acquisition','North Carolina','+ New market') if o in (r['opts'] or [])), None) or (r['opts'][2] if len(r['opts'])>2 else r['opts'][-1])
                 await loc.select_option(label=want)
             elif r['tag']=='INPUT':
                 await loc.fill('Wilmington'); await loc.press('Tab')

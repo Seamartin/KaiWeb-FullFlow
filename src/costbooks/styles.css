@@ -1493,3 +1493,6 @@ body:not(.is-lib) .tb-nav::before{display:none}
 .tg thead th:first-child,.tg tbody th{width:120px;min-width:120px;white-space:normal}
 .tg td{min-width:118px}
 .tg-n span{min-width:0}
+.mkt-ed{display:inline-flex;gap:8px;align-items:stretch;vertical-align:middle}
+.mkt-ed .mkt-sel,.mkt-ed .btn-s{height:36px;box-sizing:border-box}
+.mkt-ed .mkt-sel{width:200px;padding-top:0;padding-bottom:0;font-size:14px}

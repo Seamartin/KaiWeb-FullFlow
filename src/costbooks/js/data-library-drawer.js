@@ -321,9 +321,17 @@ function kaiNeeds(){
 }
 let MKT_EDIT=null;
 /* The market can be set or changed on the book itself. */
-function mktEdit(id){ MKT_EDIT=id; renderBook(); setTimeout(()=>{ const i=document.getElementById('mktEd'); if(i){ i.focus(); i.select(); } },0); }
+function mktEdit(id){ MKT_EDIT=id; renderBook(); setTimeout(()=>{ const i=document.getElementById('mktEd'); if(i) i.focus(); },0); }
+/* Nationwide, a region, a state, or one of the org's city markets. */
+function mktSelect(b){
+  const cur=b.market, o=v=>`<option${v===cur?' selected':''}>${esc(v)}</option>`, cities=citiesAll().filter(m=>!US_STATES.some(([,n])=>n===m));
+  return `<select id="mktEd" class="fld-sel mkt-sel" aria-label="Market">${o('Nationwide')}
+    <optgroup label="Regions">${REGIONS.filter(r=>r!=='Nationwide').map(o).join('')}</optgroup>
+    <optgroup label="States">${US_STATES.map(([,n])=>o(n)).join('')}</optgroup>
+    ${cities.length||(!REGIONS.includes(cur)&&!US_STATES.some(([,n])=>n===cur)&&cur!=='No market yet')?`<optgroup label="Cities">${[...new Set([...cities, ...(REGIONS.includes(cur)||US_STATES.some(([,n])=>n===cur)||cur==='No market yet'?[]:[cur])])].map(o).join('')}</optgroup>`:''}</select>`;
+}
 function mktSave(id){ const b=BOOKS.find(x=>x.id===id), i=document.getElementById('mktEd');
-  const v=((i&&i.value)||'').trim().replace(/\s+/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+  const v=((i&&i.value)||'').trim();
   MKT_EDIT=null; if(b && v){ b.market=v; try{ markEditedQuiet(b); }catch(e){} toast('Market set to '+v); } renderBook(); }
 function openKaiEdit(){
   openNew({files:1}); nb.kaiEdit=true;
@@ -378,11 +386,11 @@ function marketsAll(){ return [...REGIONS, ...[...new Set([...(DEMO.mode==='est'
 function openNew(o={}){
   if(ROLE!=='admin') return toast('Only admins can create cost books');
   const sel=document.getElementById('nbMkt');
-  sel.innerHTML='<option value="">Choose a market</option><optgroup label="Nationwide and regions">'+REGIONS.map(m=>`<option>${esc(m)}</option>`).join('')+'</optgroup>'+(citiesAll().length?'<optgroup label="Cities">'+citiesAll().map(m=>`<option>${esc(m)}</option>`).join('')+'</optgroup>':'')+`<option value="${NEW_MKT}">+ New market</option>`;
+  sel.innerHTML='<option value="">Choose a market</option><optgroup label="Nationwide and regions">'+REGIONS.map(m=>`<option>${esc(m)}</option>`).join('')+'</optgroup><optgroup label="States">'+US_STATES.map(([,n])=>`<option>${esc(n)}</option>`).join('')+'</optgroup>'+(citiesAll().length?'<optgroup label="Cities">'+citiesAll().map(m=>`<option>${esc(m)}</option>`).join('')+'</optgroup>':'')+`<option value="${NEW_MKT}">+ New market</option>`;
   document.getElementById('nbClone').innerHTML=BOOKS.filter(b=>!isMatching(b)).map(b=>`<option value="${b.id}">${esc(b.market)} · ${esc(title(b))} (${esc(version(b))})</option>`).join('');
   document.getElementById('nmSt').innerHTML='<option value="">Choose a state</option>'+US_STATES.map(([a,n])=>`<option value="${a}">${n}</option>`).join('');
   ['nbJob','nmName','nbName','nmSt'].forEach(i=>document.getElementById(i).value='');
-  if(!citiesAll().length) sel.value=NEW_MKT;   /* no markets yet: go straight to adding one */
+  sel.value='Nationwide';   /* a new book covers the whole country until you pick a region or a city */
   nb.sup=new Set(SUPPLIERS.filter(([n,p])=>DEMO.mode==='new'||p).map(x=>x[0])); drawSup();
   Object.assign(nb,{srcs:new Set(o.files?['files']:o.scratch?['tpl']:o.scope?['scan']:[]), scans:new Set(o.scope?[o.scope]:[]), scansTouched:!!o.scope, prop:'sf', zips:[], files:[], nameTouched:false, copy:null});
   document.getElementById('nbDemoFiles').hidden=!DEMO.flow;
@@ -498,7 +506,6 @@ function drawSup(){
   const on=SUPPLIERS.map(x=>x[0]).filter(n=>nb.sup.has(n));
   document.getElementById('nbSupLbl').textContent = on.length ? on.join(', ') : 'Choose suppliers';
   document.getElementById('nbSupMenu').innerHTML = SUPPLIERS.map(([n,p])=>`<button type="button" role="option" aria-selected="${nb.sup.has(n)}" class="msel-opt${nb.sup.has(n)?' on':''}" onclick="event.stopPropagation();nbTogSup('${esc(n)}')"><span class="ck">${CKS}</span>${esc(n)}${pref&&p?'<em>Preferred</em>':''}</button>`).join('');
-  document.getElementById('nbSupNote').textContent = pref ? 'Your preferred suppliers are picked. Kai compares prices across the ones you choose.' : 'Kai compares prices across these. Set preferred suppliers in org settings.';
 }
 function nbTogSup(n){ nb.sup.has(n)?nb.sup.delete(n):nb.sup.add(n); drawSup(); nbValidate(); }
 document.addEventListener('click',e=>{ const m=document.getElementById('nbSup'); if(m && !e.target.closest('#nbSup')) m.classList.remove('open'); });
@@ -538,9 +545,7 @@ function syncOpts(){
   document.querySelectorAll('#nbFrom .opt').forEach(o=>o.classList.toggle('on',nb.srcs.has(o.dataset.s)));
   document.querySelectorAll('.from-panel').forEach(p=>p.hidden = !nb.srcs.has(p.dataset.p));
   document.querySelectorAll('#nbProp button').forEach(b=>b.classList.toggle('on',b.dataset.p===nb.prop));
-  document.getElementById('nbPropNote').textContent = nb.prop==='mf'
-    ? 'Build one reference unit per unit type, then multiply it across the building.'
-    : 'Single-family books have no floor plan.';
+  { const pn=document.getElementById('nbPropNote'); pn.textContent = nb.prop==='mf' ? 'Build one reference unit per unit type, then multiply it across the building.' : ''; pn.hidden = nb.prop!=='mf'; }
 }
 document.getElementById('nbFrom').addEventListener('click',e=>{ const o=e.target.closest('.opt'); if(!o) return; const k=o.dataset.s;
   if(k==='tpl') nb.srcs = nb.srcs.has('tpl') ? new Set() : new Set(['tpl']);
