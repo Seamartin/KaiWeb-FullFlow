@@ -26,13 +26,12 @@ const STEPS = [
   S(7,  'award',    'Manager',    'manager',    'Approve the bid', {preset:'populated-draft'}),
   S(8,  'approve',  'Manager',    'manager',    'Approve the scope', {preset:'awaiting-publish'}),
   S(9,  'savebook', 'Manager',    'manager',    'Update the cost book', {preset:'construction-labor'}),
-  S(10, 'checkout', 'Manager',    'manager',    'Check out', {preset:'construction-labor'}),
-  S(11, 'send',     'Manager',    'manager',    'Send to contractors', {preset:'construction-labor'}),
-  S(12, 'accept',   'Contractor', 'contractor', 'Accept the terms', {preset:'construction-labor'}),
-  S(13, 'cshop',    'Contractor', 'contractor', 'Shop the allowance', {preset:'construction-labor'}),
-  S(14, 'overage',  'Contractor → Manager', 'contractor', 'Approve the overage', {preset:'construction-labor'}),
-  S(15, 'work',     'Contractor · Manager', 'manager', 'Do the work', {preset:'construction-labor'}),
-  S(16, 'closeout', 'Manager',    'manager',    'Close out', {preset:'closeout'}),
+  S(10, 'send',     'Manager',    'manager',    'Send to contractors', {preset:'construction-labor'}),
+  S(11, 'accept',   'Contractor', 'contractor', 'Accept the terms', {preset:'construction-labor'}),
+  S(12, 'cshop',    'Contractor', 'contractor', 'Shop the allowance', {preset:'construction-labor'}),
+  S(13, 'checkout', 'Manager',    'manager',    'Check out', {preset:'construction-labor'}),
+  S(14, 'work',     'Contractor · Manager', 'manager', 'Do the work', {preset:'construction-labor'}),
+  S(15, 'closeout', 'Manager',    'manager',    'Close out', {preset:'closeout'}),
 ];
 /* Step numbers by id, so the flow reads by name: N.award is "Approve the bid". */
 const N = Object.fromEntries(STEPS.map(s => [s.id, s.n]));
@@ -71,7 +70,7 @@ function base(i){
     shopped: i >= N.shop, bid: i < N.bid ? 'none' : i === N.bid ? 'sent' : i === N.award ? 'received' : 'awarded',
     bidFile: i > N.bid, approved: i > N.approve, pbOpen: false, savedBook: i > N.savebook,
     checkout: i > N.checkout ? all(SUPPLIERS) : {}, sent: i > N.send ? all(SENDS) : {},
-    accepted: i > N.accept, cshop: i > N.cshop, overage: i > N.overage ? 'approved' : i === N.overage ? 'over' : 'none', modal: ''};
+    accepted: i > N.accept, cshop: i > N.cshop, overage: 'none', modal: ''};
 }
 let KF = loadKF();
 function loadKF(){
@@ -110,7 +109,6 @@ function applyStep(n, opts){
   KF = Object.assign({step:n}, keep ? KF : base(n), {step:n, modal:''});
   if(n === N.capture && !keep) KF.modal = 'usebook';
   if(n === N.savebook && !keep) KF.modal = 'savebook';
-  if(n === N.overage && !keep) KF.overage = 'over';
   saveKF();
   const role = opts.role || s.role, prevRole = state.role;
   const P = PRESETS.find(p => p.id === s.preset);
@@ -134,7 +132,7 @@ function enter(n, fresh){
   if(s.pb){ openBooks(s.pb); return; }
   whenPanel(w => {
     w.kfDecorate && w.kfDecorate();
-    if(n === N.capture || n === N.review || n === N.approve || (n >= N.savebook && n <= N.overage)) w.kfOpenScope();
+    if(n === N.capture || n === N.review || n === N.approve || (n >= N.savebook && n <= N.checkout)) w.kfOpenScope();
     if(n >= N.bidsend && n <= N.award) w.kfOpenTask('KIT-F362');
     if(n === N.shop) w.kfTab('store');
   }, 0, fresh);
@@ -146,7 +144,8 @@ function openBooks(pb){
   kfSub = -1;
   kaiResetPages(); kaiShow('pricebooks', true);
   if(pb.scope) whenBooks(w => w.openNew({scope:pb.scope}));
-  if(pb.scx) whenBooks(w => { try{ w.openScx(pb.scx); w.scxSave(); }catch(e){} });
+  /* Open the approved scope and let them look first; Save as cost book opens the choice. */
+  if(pb.scx) whenBooks(w => { try{ w.openScx(pb.scx); }catch(e){} });
 }
 function whenBooks(fn, tries){
   tries = tries || 0;
@@ -251,7 +250,7 @@ function pageHtml(){
   const n = KF.step, r = state.role;
   if(r !== 'contractor') return '';
   if(n === N.bid) return bidPageHtml();
-  if(n >= N.accept && n <= N.overage) return portalHtml(n);
+  if(n >= N.accept && n <= N.cshop) return portalHtml(n);
   if(n >= N.capture && n <= N.send) return `<div class="kf-pg is-empty"><div class="kf-empty">
     <span class="kf-m-eb">Stone Bros</span><h2>Nothing shared with you yet</h2>
     <p>${n >= N.savebook ? 'The scope is approved. You’ll see your tasks and their terms once Main St Renovation sends them.' : 'Contractors see a job once tasks are sent to them, or when a bid request comes in.'}</p></div></div>`;
@@ -307,9 +306,8 @@ function portalHtml(n){
   }
   if(n === N.cshop){
     return `<div class="kf-pg"><div class="kf-pt">${hd}
-      <div class="kf-allow"><span><b>Primary Bath · Double vanity</b> · Allowance at cost</span><span>$900.00 allowance</span></div>
-      <div class="kf-shopcard"><span class="kf-m-eb">Shop</span><b>Quinn’s file</b><span>Shopping within the allowance lives in Quinn’s file. Kai recommends vanities that fit the $900.00 allowance.</span></div>
-      <div class="kf-m-ft">${KF.cshop ? '<span class="kf-ok">Checked out</span>' : '<button class="kf-b kf-primary" onclick="kfCShop()">Continue to checkout</button>'}</div>
+      <div class="kf-shopcard"><span class="kf-m-eb">Shop</span><b>Quinn’s file</b></div>
+      <div class="kf-m-ft">${KF.cshop ? '<span class="kf-ok">Sent to Main St Renovation for checkout</span>' : '<button class="kf-b kf-primary" onclick="kfCShop()">Done shopping</button>'}</div>
     </div></div>`;
   }
   const st = KF.overage;
@@ -324,7 +322,7 @@ function portalHtml(n){
   </div></div>`;
 }
 window.kfAccept = () => { KF.accepted = true; saveKF(); paintPage(); toast('Accepted · dates confirmed'); };
-window.kfCShop = () => { KF.cshop = true; saveKF(); paintPage(); toast('On to checkout'); };
+window.kfCShop = () => { KF.cshop = true; saveKF(); paintPage(); toast('Cart sent to Main St Renovation for checkout'); };
 /* The request goes to the manager: the view switches to who acts next. */
 window.kfAskOverage = () => { KF.overage = 'requested'; KF.modal = 'overage'; saveKF(); paintPage();
   toast('Sent to Main St Renovation'); setTimeout(() => { setRole('manager'); }, 700); };
@@ -351,7 +349,7 @@ syncAppApproveBtn = function(){
   if(n === N.savebook) { btn.hidden = true; return; }
   if(n === N.checkout) return set('Check out', () => kfAct('modal', 'checkout'));
   if(n === N.send) return set('Send', () => kfAct('modal', 'send'));
-  if(n >= N.accept && n <= N.overage) { btn.hidden = true; return; }
+  if(n >= N.accept && n <= N.cshop) { btn.hidden = true; return; }
 };
 
 /* ── The Demo menu: steps, and Viewing as ─────────────────────────── */

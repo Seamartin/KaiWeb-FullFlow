@@ -56,7 +56,6 @@ function stepDone(){
   if(n === N.send) return SENDS.every(s => KF.sent[s.n]);
   if(n === N.accept) return KF.accepted;
   if(n === N.cshop) return KF.cshop;
-  if(n === N.overage) return KF.overage === 'approved' || KF.overage === 'declined';
   return false;
 }
 /* What to click next, as [document, selector]. */
@@ -69,7 +68,7 @@ function nextTarget(){
     return menuOpen ? [P, `.tb-preset[data-step="${n + 1}"]`] : [P, '#tbSet .tb-set-btn'];
   }
   /* Someone else's move: point at the person who acts. */
-  const acting = n === N.overage ? (KF.overage === 'requested' ? 'manager' : 'contractor') : s.role;
+  const acting = s.role;
   if(r !== acting && !(acting === 'manager' && r === 'admin' && n !== N.savebook)){
     return $('tbRole').classList.contains('open') ? [P, `#roleMenu .tb-role-opt:nth-child(${['admin','manager','contractor'].indexOf(acting) + 1})`] : [P, '#tbRole .tb-role-btn'];
   }
@@ -80,7 +79,7 @@ function nextTarget(){
     try{ return [d, H(d, st)]; }catch(e){ return null; }
   }
   if(n === N.bid && !KF.bidFile) return [P, '#kfPage .kf-up .kf-b'];
-  if(n === N.bid || (n >= N.accept && n <= N.overage)) return [P, '#kfPage .kf-primary'];
+  if(n === N.bid || (n >= N.accept && n <= N.cshop)) return [P, '#kfPage .kf-primary'];
   if(!pd) return null;
   if(n === N.capture){ return [pd, '.grp-new-row.has-ai > :last-child']; }
   if(n === N.bidsend || n === N.award) return [pd, '.kf-bid .kf-btn-primary'];
