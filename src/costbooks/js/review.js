@@ -199,7 +199,7 @@ function finishDecide(id){
   const b=BOOKS.find(x=>x.id===id), D=b.dec, n=decOpen(D);
   if(n) return toast(`${n} ${n===1?'decision is':'decisions are'} left`);
   const d=bookData(b);
-  if(D.rev){ const R=revData(b), ns=R.lines.filter(l=>l.res&&l.res.how==='ns').map((l,i)=>{ const F=R.files[l.f]||{name:'Partner file'}; return {key:'ns:r'+i, noun:l.raw.replace(/[–-].*$/,'').trim(), verb:'Install new', dept:'Exterior', trade:'Demo & Clean-out', unit:l.unit, labor:round2(l.price*.6), mat:round2(l.price*.4), from:F.name, said:`“${l.raw}”`, near:'No close match'}; });
+  if(D.rev){ const R=revData(b), ns=R.lines.filter(l=>l.res&&l.res.how==='ns').map((l,i)=>{ const F=R.files[l.f]||{name:'Partner file'}; return {key:'ns:r'+i, noun:l.raw.replace(/[–-].*$/,'').trim(), verb:'Install new', dept:'Exterior', trade:'Demo & Clean-out', unit:l.unit, labor:round2(l.price*.6), mat:round2(l.price*.4), from:F.name, said:`“${l.raw}”`, near:'No close match', kept:true}; });
     NONSTD[b.id]=(NONSTD[b.id]||[]).concat(ns); ns.forEach(x=>{ if(!d.nonstd.some(y=>y.key===x.key)) d.nonstd.push(x); }); }
   if(D.kind!=='update') TRADES2.forEach(t=>{ const c=D.co.find(x=>x.t===t); d.trades[t].cos = c?[c.res]:[CONTRACTORS[t][0]]; });
   (D.cf||[]).forEach(x=>{ const a=d.tasks[x.key]; a.answered=true; a.missing=null; a.labor=x.opts[x.res].price; });

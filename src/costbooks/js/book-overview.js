@@ -108,7 +108,8 @@ function renderBookOverview(b,V){
       </div>
     </div></div>`;
   /* 2 · readiness tiles */
-  const ns=S.d.nonstd.length;
+  /* Non-standard tasks kept in Review are decided; only flagged ones need attention. */
+  const ns=S.d.nonstd.filter(x=>!x.kept).length;
   const tiles=`<div class="rts">
     ${tile('Trades', T&&TRADES2.length-S.gaps.length, TRADES2.length, S.gaps.length?`${esc(S.gaps.join(', '))} ${S.gaps.length===1?'has':'have'} no contractor`:'Every trade has a contractor', !S.gaps.length, "bookTab('trades')")}
     ${tile('Pricing', A, T, A<T?`${T-A} tasks use Kai’s recommendation`:'Every task has your answer', A===T, "L.pr.show='open';bookTab('pricing')")}
@@ -162,7 +163,7 @@ function renderBookOverview(b,V){
     {k:'Trades', v:S.used.length-S.gaps.length, of:S.used.length, unit:'trades in this book have a contractor', note:S.gaps.length>3?`${S.gaps.length} trades still need one`:S.gaps.length?`${esc(S.gaps.join(', '))} ${S.gaps.length===1?'has':'have'} no contractor`:'', go:"bookTab('trades')", cta:'Assign'},
     {k:'Pricing', v:S.inB.length-S.unp, of:S.inB.length, unit:'tasks have your rate', note:S.unp?`${S.unp} still need a price`:'', go:"L.pr.show='open';bookTab('pricing')", cta:'Price'},
     {k:'Shop', v:b.id==='kai-base'?0:S.inB.length, of:S.inB.length, unit:'tasks have a product', note:b.id==='kai-base'?'No products picked yet':`${S.prods} picked by you · the rest are Kai picks`, go:"bookTab('shop')", cta:'Open Shop'},
-    {k:'Non-standard', v:(ns||b.id==='kai-base')?0:1, of:1, unit:'', note:ns?`${ns} ${ns===1?'task isn’t':'tasks aren’t'} a Kai task yet`:b.id==='kai-base'?'Upload your files to check for tasks Kai doesn’t have':'Every task is a Kai task', go:b.id==='kai-base'?'openKaiEdit()':"L.pr.show='ns';bookTab('pricing')", cta:b.id==='kai-base'?'Upload files':'Resolve', warn:!!ns, count:ns},
+    {k:'Non-standard', v:(ns||b.id==='kai-base')?0:1, of:1, unit:'', note:ns?`${ns} ${ns===1?'task isn’t':'tasks aren’t'} a Kai task yet`:b.id==='kai-base'?'Upload your files to check for tasks Kai doesn’t have':(S.d.nonstd.length?`${S.d.nonstd.length} of your own tasks, kept in review`:'Every task is a Kai task'), go:b.id==='kai-base'?'openKaiEdit()':"L.pr.show='ns';bookTab('pricing')", cta:b.id==='kai-base'?'Upload files':'Resolve', warn:!!ns, count:ns},
   ];
   const ready=items.filter(x=>x.v>=x.of).length;
   const mixNote=segs.map(s=>`${s.n} ${lbl(s.k).replace(' (not answered)','').toLowerCase()}`).join(' · ');
@@ -307,19 +308,15 @@ function renderPricing(b,V){
       <span class="num m" ${stop}>${lab}</span><span class="num m" ${stop}>${mat}</span><span class="num m">${tot}</span></div>`; };
   const nsShown = (P.show==='all'||P.show==='ns') ? ns.filter(x=>!q||(x.verb+' '+x.noun).toLowerCase().includes(q)) : [];
   const nsRows = nsShown.length ? `${nsShown.map(x=>`
-    <div class="pr-r is-ns${P.key===x.key?' is-sel':''}" data-k="${x.key}" onclick="prOpen('${x.key}')"><span class="pr-n"><span>${esc(x.noun)}</span></span><span>${x.verb}</span><span class="muted">${x.unit}</span>
-      <span><span class="setup is-ns">Non-standard</span></span><span class="pr-roles">Flagged ${esc(x.from)}</span><span class="num">—</span>
+    <div class="pr-r${x.kept?'':' is-ns'}${P.key===x.key?' is-sel':''}" data-k="${x.key}" onclick="prOpen('${x.key}')"><span class="pr-n"><span>${esc(x.noun)}</span></span><span>${x.verb}</span><span class="muted">${x.unit}</span>
+      <span><span class="setup${x.kept?'':' is-ns'}">${x.kept?'Your task':'Non-standard'}</span></span><span class="pr-roles${x.kept?' muted':''}">${x.kept?'From':'Flagged'} ${esc(x.from)}</span><span class="num">—</span>
       <span class="num m">${fmt(x.labor)}</span><span class="num m">${fmt(x.mat)}</span><span class="num m">${fmt(round2(x.labor+x.mat))}</span></div>`).join('')}` : '';
   V.innerHTML=`<div class="ov">
     <header class="art-sec-hdr"><div class="art-sec-hdr-l"><h2 class="art-sec-title">Pricing</h2>
       <p class="art-sec-desc">Every Kai task, and how this book prices it. Tasks your files didn’t price have no price yet; a scope enters one on the task until you set it here.</p></div></header>
     <div class="sec-tools">
-      <div class="pb-seg" role="tablist" aria-label="Show">
-        <button class="${P.show==='all'?'active':''}" onclick="prSet('show','all')">All tasks <i>${counts.all}</i></button>
-        <button class="${P.show==='open'?'active':''}" onclick="prSet('show','open')">No price <i>${counts.open}</i></button>
-        <button class="${P.show==='changed'?'active':''}" onclick="prSet('show','changed')">Overrides <i>${counts.changed}</i></button>
-        ${counts.ns?`<button class="${P.show==='ns'?'active':''}" onclick="prSet('show','ns')">Non-standard <i>${counts.ns}</i></button>`:''}
-      </div>
+      <select class="pb-sel" aria-label="Show" onchange="prSet('show',this.value)">
+        ${[['all','All tasks',counts.all],['open','No price',counts.open],['changed','Overrides',counts.changed],['ns','Your tasks (not Kai’s)',counts.ns]].filter(([k,,n])=>k==='all'||n).map(([k,l,n])=>`<option value="${k}"${P.show===k?' selected':''}>${l} · ${n}</option>`).join('')}</select>
       <select class="pb-sel" aria-label="Group by" onchange="prSet('group',this.value)">
         <option value="dept"${P.group==='dept'?' selected':''}>By Department</option><option value="trade"${P.group==='trade'?' selected':''}>By trade</option><option value="room"${P.group==='room'?' selected':''}>By group</option></select>
       <label class="pb-search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14" stroke-linecap="round"/></svg>
@@ -414,7 +411,7 @@ function renderNsPanel(b,d){
   const x=d.nonstd.find(y=>y.key===L.pr.key);
   $('side').innerHTML=`<div class="side-hd"><div><div class="side-eb">Non-standard · ${esc(x.dept)} · ${esc(x.trade)}</div><div class="side-t">${esc(x.verb)} ${esc(x.noun.toLowerCase())}</div>
       <div class="side-s">Not a Kai task</div></div><button class="side-x" type="button" aria-label="Close" onclick="closeSide()">${XSV}</button></div>
-    <div class="side-b"><div class="side-sec"><div class="kai-box" style="border-color:var(--error);background:#FBEDEB">
+    <div class="side-b">${x.kept?`<div class="side-sec"><div class="kai-box"><b style="font-weight:500">Your task</b><span>Kept in review from <b style="font-weight:500">${esc(x.from)}</b>: ${esc(x.said)}. It isn’t one of Kai’s tasks, so scopes add it by name. Labor ${fmt(x.labor)} · material ${fmt(x.mat)} per ${esc(x.unit)}.</span></div></div>`:''}<div class="side-sec"${x.kept?' hidden':''}><div class="kai-box" style="border-color:var(--error);background:#FBEDEB">
       <span>Flagged in review at <b style="font-weight:500">${esc(x.from)}</b>. Someone said ${esc(x.said)} and it didn't match a Kai task.</span>
       <span>Closest match: <b style="font-weight:500">${esc(x.near)}</b></span>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-s is-ink" type="button" onclick="nsResolve('match')">Match to ${esc(x.near)}</button><button class="btn-s" type="button" onclick="nsResolve('keep')">Keep as non-standard</button></div></div></div>
