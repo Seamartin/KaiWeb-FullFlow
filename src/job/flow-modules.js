@@ -165,12 +165,10 @@
     if(b === 'sent') return `<div class="kf-bid"><span class="kf-main"><b>Bid sent to ${E(c.gc)}</b><span>Respond by Nov 24. Waiting on their price.</span></span></div>`;
     const att = `<button class="kf-att" onclick="kfDocs()"><i>PDF</i>StoneBros_Bid_3484SMain.pdf</button>`;
     if(b === 'received') return `<div class="kf-bid"><span class="kf-main"><b>${E(c.gc)} bid $3,950.00</b><span>Labor $1,450.00 · material $2,500.00 · 2 days on site · earliest start Dec 16</span>${att}</span>
-      <span class="kf-bid-acts">${k.canAward ? `<button class="kf-btn" onclick="kfA('bidno')">Decline</button><button class="kf-btn" onclick="kfA('counter')">Counter</button><button class="kf-btn kf-btn-primary" onclick="kfA('award')">Award</button>` : ''}</span></div>`;
-    if(b === 'countered') return `<div class="kf-bid"><span class="kf-main"><b>Counter sent to ${E(c.gc)} · $3,600.00</b><span>You asked for $3,600.00 against their $3,950.00. Waiting on their answer.</span>${att}</span>
-      <span class="kf-bid-acts"><button class="kf-btn" onclick="kfA('uncounter')">Withdraw</button></span></div>`;
+      <span class="kf-bid-acts">${k.canAward ? `<button class="kf-btn" onclick="kfA('bidno')">Decline</button><button class="kf-btn kf-btn-primary" onclick="kfA('award')">Approve</button>` : ''}</span></div>`;
     if(b === 'declined') return `<div class="kf-bid"><span class="kf-main"><b>You declined ${E(c.gc)}’s bid</b><span>Send the request to another countertop contractor, or price the task yourself.</span>${att}</span>
       <span class="kf-bid-acts"><button class="kf-btn kf-btn-primary" onclick="kfA('rebid')">Send to Coastal Stone Works</button></span></div>`;
-    return `<div class="kf-bid"><span class="kf-main"><b>Awarded to ${E(c.gc)} · $3,950.00</b><span>Price and dates filled from the bid: Dec 16 – Dec 17.</span>${att}</span><span class="kf-done">Awarded</span></div>`;
+    return `<div class="kf-bid"><span class="kf-main"><b>Approved · ${E(c.gc)} · $3,950.00</b><span>Price and dates filled from the bid: Dec 16 – Dec 17.</span>${att}</span><span class="kf-done">Approved</span></div>`;
   }
   /* ── Shop ───────────────────────────────────────────────── */
   function shopHtml(k){
@@ -214,7 +212,7 @@
   /* Bids land in Documents, under their own heading. */
   window.kfBidsSection = function(){
     const k = K(); if(!k || ['none','sent'].includes(k.bid)) return '';
-    const st = {received:['Received','is-wait'], countered:['Countered','is-wait'], declined:['Declined','is-no'], awarded:['Awarded','']}[k.bid] || ['',''];
+    const st = {received:['Received','is-wait'], declined:['Declined','is-no'], awarded:['Approved','']}[k.bid] || ['',''];
     return `<section class="art-sec kf-bids"><header class="art-sec-hdr"><div class="art-sec-hdr-l"><h2 class="art-sec-title">Bids</h2>
       <p class="art-sec-desc">What contractors sent back on bid requests, with their files.</p></div></header>
       <div class="kf-bids-r"><span class="kf-file-ic">PDF</span><span class="kf-bids-m"><b>StoneBros_Bid_3484SMain.pdf</b><span>Stone Bros · Kitchen · Replace countertop · received Nov 23</span></span>

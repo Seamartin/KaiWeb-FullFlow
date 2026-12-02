@@ -23,8 +23,8 @@ const STEPS = [
   S(4,  'shop',     'Manager',    'manager',    'Shop', {preset:'populated-draft'}),
   S(5,  'bidsend',  'Manager',    'manager',    'Send bid request', {preset:'populated-draft'}),
   S(6,  'bid',      'Contractor', 'contractor', 'Respond to the bid', {preset:'populated-draft'}),
-  S(7,  'award',    'Manager',    'manager',    'Award the bid', {preset:'populated-draft'}),
-  S(8,  'approve',  'Manager',    'manager',    'Approve the scope', {preset:'populated-draft'}),
+  S(7,  'award',    'Manager',    'manager',    'Approve the bid', {preset:'populated-draft'}),
+  S(8,  'approve',  'Manager',    'manager',    'Approve the scope', {preset:'awaiting-publish'}),
   S(9,  'savebook', 'Manager',    'manager',    'Update the cost book', {preset:'construction-labor'}),
   S(10, 'checkout', 'Manager',    'manager',    'Check out', {preset:'construction-labor'}),
   S(11, 'send',     'Manager',    'manager',    'Send to contractors', {preset:'construction-labor'}),
@@ -34,7 +34,7 @@ const STEPS = [
   S(15, 'work',     'Contractor · Manager', 'manager', 'Do the work', {preset:'construction-labor'}),
   S(16, 'closeout', 'Manager',    'manager',    'Close out', {preset:'closeout'}),
 ];
-/* Step numbers by id, so the flow reads by name: N.award is "Award the bid". */
+/* Step numbers by id, so the flow reads by name: N.award is "Approve the bid". */
 const N = Object.fromEntries(STEPS.map(s => [s.id, s.n]));
 window.KN = N;
 window.KF_STEPS = STEPS;
@@ -167,11 +167,9 @@ window.kfAct = function(kind, a, b, c){
   else if(kind === 'modal'){ KF.modal = a; }
   else if(kind === 'cost'){ KF.cost[a] = Object.assign({}, KF.cost[a], {[b]: c}); KF.ovr = Object.assign({}, KF.ovr, {[a]: 1}); }
   else if(kind === 'shopped'){ KF.shopped = true; toast('Products picked for the job'); }
-  else if(kind === 'counter'){ KF.bid = 'countered'; toast('Counter sent to Stone Bros · $3,600.00'); }
-  else if(kind === 'uncounter'){ KF.bid = 'received'; toast('Counter withdrawn'); }
   else if(kind === 'bidno'){ KF.bid = 'declined'; toast('Bid declined'); }
   else if(kind === 'rebid'){ KF.cost['KIT-F362'] = Object.assign({}, KF.cost['KIT-F362'], {gc:'Coastal Stone Works'}); KF.bid = 'sent'; toast('Bid request sent to Coastal Stone Works'); }
-  else if(kind === 'award'){ KF.bid = 'awarded'; Object.assign(KF.cost['KIT-F362'], {amt:'$3,950', start:'Dec 16', end:'Dec 17'}); toast('Awarded to Stone Bros · price and dates filled'); }
+  else if(kind === 'award'){ KF.bid = 'awarded'; Object.assign(KF.cost['KIT-F362'], {amt:'$3,950', start:'Dec 16', end:'Dec 17'}); toast('Bid approved · Stone Bros · price and dates filled'); }
   saveKF(); publish(); paintModal();
   const w = panel(); if(w && w.kfDecorate) w.kfDecorate();
 };
@@ -204,7 +202,7 @@ function modalHtml(m){
     <div class="kf-m-ft"><button class="kf-b" onclick="kfAct('modal','')">Cancel</button><button class="kf-b kf-primary" onclick="kfApprove()">Approve scope</button></div></div>`;
   if(m === 'savebook') return `<div class="kf-m">${x}
     <div class="kf-m-eb">Scope approved</div><h2>Save this job’s prices to a cost book?</h2>
-    <p>This job changed some prices: the countertop went to bid and was awarded at $3,950.00. Update Wilmington · Acquisition with them, or duplicate them into a new cost book.</p>
+    <p>This job changed some prices: the countertop went to bid and Stone Bros’ $3,950.00 was approved. Update Wilmington · Acquisition with them, or duplicate them into a new cost book.</p>
     <div class="kf-m-note">Not copied: quantities, photos, dates and this property. A cost book holds rates, not amounts.</div>
     <div class="kf-m-ft"><button class="kf-b" onclick="kfAct('modal','')">Not now</button><button class="kf-b kf-primary" onclick="kfMakeBook()">Continue</button></div></div>`;
   if(m === 'checkout') return `<div class="kf-m is-wide">${x}
@@ -297,7 +295,7 @@ function portalHtml(n){
   if(n === N.accept){
     return `<div class="kf-pg"><div class="kf-pt">${hd}
       <table class="kf-tb"><tr><th>Your task</th><th>Price source</th><th>Selected · Purchased · Performed</th><th>Amount</th><th>Dates</th></tr>
-        <tr><td><b>Kitchen · Countertops</b></td><td>Bid · awarded</td><td>Org · You · You</td><td>$3,950.00</td><td>${KF.accepted ? 'Dec 16 – Dec 17' : '<input class="kf-in" value="Dec 16 – Dec 17">'}</td></tr>
+        <tr><td><b>Kitchen · Countertops</b></td><td>Bid · approved</td><td>Org · You · You</td><td>$3,950.00</td><td>${KF.accepted ? 'Dec 16 – Dec 17' : '<input class="kf-in" value="Dec 16 – Dec 17">'}</td></tr>
         <tr><td><b>Primary Bath · Double vanity</b></td><td>Allowance at cost</td><td>You · You · You</td><td>$900.00 allowance</td><td>${KF.accepted ? 'Dec 11' : '<input class="kf-in" value="Dec 11">'}</td></tr></table>
       <div class="kf-terms"><b>Terms · both sides see these before you accept</b>
         <ul><li>Who pays decides who sees. On the countertop bid, your costs stay private: the org sees the price it pays.</li>
@@ -343,7 +341,13 @@ syncAppApproveBtn = function(){
   const n = KF.step, tip = $('appApproveTip');
   const set = (label, fn) => { btn.hidden = false; btn.disabled = false; btn.textContent = label; btn.onclick = fn; if(tip) tip.hidden = true; };
   if(n >= N.capture && n <= N.award) { btn.hidden = true; return; }
-  if(n === N.approve) return set(KF.approved ? 'Approved' : 'Approve scope', () => { if(!KF.approved) kfAct('modal', 'approve'); });
+  /* The index's pattern: approve tasks in the navigator (or Approve all), then Approve scope. */
+  if(n === N.approve){
+    if(KF.approved) return set('Approved', () => {});
+    const d = window.__KAI_DECISION || {};
+    if(d.total && !d.ready){ set(`${d.done} of ${d.total} approved`, () => {}); btn.disabled = true; return; }
+    return set('Approve scope', () => kfAct('modal', 'approve'));
+  }
   if(n === N.savebook) { btn.hidden = true; return; }
   if(n === N.checkout) return set('Check out', () => kfAct('modal', 'checkout'));
   if(n === N.send) return set('Send', () => kfAct('modal', 'send'));

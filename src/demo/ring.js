@@ -84,6 +84,8 @@ function nextTarget(){
   if(!pd) return null;
   if(n === N.capture){ return [pd, '.grp-new-row.has-ai > :last-child']; }
   if(n === N.bidsend || n === N.award) return [pd, '.kf-bid .kf-btn-primary'];
+  /* Approve the scope the index's way: Approve on the JOB row (every task), then the toolbar's Approve scope. */
+  if(n === N.approve && !KF.approved && !(window.__KAI_DECISION || {}).ready) return [pd, '.sb-hdr.is-selscope .ap-ctrl.is-approve, .ap-confirm .is-approve, [class*="ap-"][class*="confirm"] button'];
   if(n === N.approve || n === N.checkout || n === N.send) return [P, '#appApproveBtn'];
   return null;
 }
