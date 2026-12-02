@@ -1,6 +1,8 @@
 # KaiWeb-FullFlow
 Kai Web Flow (Cost books, VS review, Scope edit & review, and Markets).
 
+Shareable copy: https://claude.ai/artifact/EJFBTAvcDLxq71YrC2YJLo (republish it from `dist/` after changes).
+
 ## Kai · Shop with Kai full-flow prototype — source
 
 The prototype you open is still one file: `dist/KaiWeb_FullFlow_Prototype.html`.
