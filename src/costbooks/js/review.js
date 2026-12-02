@@ -148,6 +148,13 @@ function renderDecide(b,V){
   let x=null, n=0, dn=0;
   if(fg){ n=fg.items.length; dn=fg.items.filter(y=>y.res!=null).length; if(D.cur==null||D.cur>=n) D.cur=Math.max(0, fg.items.findIndex(y=>y.res==null)); x=fg.items[D.cur]; }
   const nm=g=>DEC_NM[g.k]||g.k;
+  /* What Kai already settled in each section, said once under its title. */
+  const kaiDid=k=>({co:`Kai set the default for the other ${D.auto} trades; each has one contractor in ${esc(b.market)}.`,
+    prods:'Kai picked a default product for every other task in the book.',
+    bd:'Every other task takes its price source from your files or its trade.',
+    bg:D.priced!=null?`${D.priced} tasks already have a price from your files.`:'',
+    mt:R?`Kai matched the other ${R.ok.length} lines from your files on its own.`:'',
+    rc:'Everywhere else, your files agree on the price.'})[k]||'';
   const segs=G.map(g=>{ const gn=g.items.length, gd=g.items.filter(y=>y.res!=null).length, ls=g.items.slice(0,6).map(lbl).join(', ')+(gn>6?` and ${gn-6} more`:'');
     return `<button type="button" class="rv-seg${g.k===D.open?' is-on':''}${gd===gn?' is-done':''}" style="flex:${Math.max(gn,3)}" onclick="decOpenSec('${g.k}')" aria-label="${nm(g)}: ${gd} of ${gn} decided">
       <span class="rv-seg-n">${nm(g)}</span><span class="rv-seg-b"><i style="width:${Math.round(gd/gn*100)}%"></i></span>
@@ -166,13 +173,12 @@ function renderDecide(b,V){
   }
   const gl=left(fg).length;
   V.innerHTML=`${bar}<div class="ov dc-fx">
-      <header class="dc-fx-hd"><span class="dc-card-k">${nm(fg)} · decision ${D.cur+1} of ${n}</span><h2>${fg.t(n)}</h2></header>
+      <header class="dc-fx-hd"><span class="dc-card-k">${nm(fg)} · decision ${D.cur+1} of ${n}</span><h2>${fg.t(n)}</h2>${kaiDid(fg.k)?`<p class="dc-kd">${CK}${kaiDid(fg.k)}</p>`:''}</header>
       ${fg.top?fg.top(left(fg)):''}
       <div class="rx-body dc-card">${fg.row(x)}</div>
       <div class="dc-fx-ft"><button class="btn-s" type="button" ${D.cur===0?'disabled':''} onclick="decGo(-1)">‹ Previous</button>
         <span class="dc-sec-left">${gl?`<b>${gl} of ${n}</b> left in ${nm(fg)}`:`${nm(fg)} done`}${x.res==null&&total-decided>1?` · <button class="link" type="button" onclick="decSkip()">Skip for now</button>`:''}</span>
         <button class="btn-s" type="button" ${D.cur===n-1?'disabled':''} onclick="decGo(1)">Next ›</button></div>
-      ${later}
     </div>`;
 }
 const DEC_NM={co:'Contractors',prods:'Products',bd:'Price sources',bg:'Budgets',mt:'Task matches',rc:'Price conflicts',ns:'Non-standard',rates:'Rates',cf:'Price conflicts',nt:'New tasks'};

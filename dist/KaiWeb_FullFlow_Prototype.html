@@ -58224,7 +58224,7 @@ body:not(.is-lib) .tb-nav::before{display:none}
 .dc-dots button.is-on{outline:2px solid var(--ink);outline-offset:1px}
 @media (max-width:560px){ .dc-fx-ft{grid-template-columns:1fr 1fr} .dc-dots{grid-column:1/-1;grid-row:1} }
 /* Review progress: one bar, split by section */
-.rv-bar{position:sticky;top:0;z-index:5;display:flex;align-items:stretch;gap:0;margin:6px 0 26px;background:var(--white);border:1px solid var(--stroke);border-bottom:2px solid var(--ink)}
+.rv-bar{position:sticky;top:0;z-index:5;display:flex;align-items:stretch;gap:0;margin:6px 28px 26px;background:var(--white);border:1px solid var(--stroke)}
 .rv-bar-l{flex:0 0 auto;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:14px 22px;border-right:1px solid var(--stroke);min-width:240px}
 .rv-left{font-family:var(--display);font-size:20px;font-weight:500;color:var(--error,#C0443A)}
 .rv-left.is-done{color:var(--success,#2E9048)}
@@ -58255,6 +58255,8 @@ body:not(.is-lib) .tb-nav::before{display:none}
 .rv-later-h{display:block;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--t3);margin-bottom:10px}
 .dc-card.dc-done .dc-n{color:var(--success,#2E9048)}
 @media (max-width:900px){ .rv-bar{flex-direction:column} .rv-bar-l{border-right:0;border-bottom:1px solid var(--stroke)} .rv-seg-n{display:none} }
+.dc-kd{display:flex;align-items:flex-start;gap:8px;margin:10px 0 0;font-size:14px;color:var(--t2)}
+.dc-kd svg{flex:0 0 14px;width:14px;height:14px;margin-top:3px;fill:none;stroke:var(--success,#2E9048);stroke-width:1.8}
 </style>
 </head>
 <body class="gnav-float">
@@ -59992,6 +59994,13 @@ function renderDecide(b,V){
   let x=null, n=0, dn=0;
   if(fg){ n=fg.items.length; dn=fg.items.filter(y=>y.res!=null).length; if(D.cur==null||D.cur>=n) D.cur=Math.max(0, fg.items.findIndex(y=>y.res==null)); x=fg.items[D.cur]; }
   const nm=g=>DEC_NM[g.k]||g.k;
+  /* What Kai already settled in each section, said once under its title. */
+  const kaiDid=k=>({co:`Kai set the default for the other ${D.auto} trades; each has one contractor in ${esc(b.market)}.`,
+    prods:'Kai picked a default product for every other task in the book.',
+    bd:'Every other task takes its price source from your files or its trade.',
+    bg:D.priced!=null?`${D.priced} tasks already have a price from your files.`:'',
+    mt:R?`Kai matched the other ${R.ok.length} lines from your files on its own.`:'',
+    rc:'Everywhere else, your files agree on the price.'})[k]||'';
   const segs=G.map(g=>{ const gn=g.items.length, gd=g.items.filter(y=>y.res!=null).length, ls=g.items.slice(0,6).map(lbl).join(', ')+(gn>6?` and ${gn-6} more`:'');
     return `<button type="button" class="rv-seg${g.k===D.open?' is-on':''}${gd===gn?' is-done':''}" style="flex:${Math.max(gn,3)}" onclick="decOpenSec('${g.k}')" aria-label="${nm(g)}: ${gd} of ${gn} decided">
       <span class="rv-seg-n">${nm(g)}</span><span class="rv-seg-b"><i style="width:${Math.round(gd/gn*100)}%"></i></span>
@@ -60010,13 +60019,12 @@ function renderDecide(b,V){
   }
   const gl=left(fg).length;
   V.innerHTML=`${bar}<div class="ov dc-fx">
-      <header class="dc-fx-hd"><span class="dc-card-k">${nm(fg)} · decision ${D.cur+1} of ${n}</span><h2>${fg.t(n)}</h2></header>
+      <header class="dc-fx-hd"><span class="dc-card-k">${nm(fg)} · decision ${D.cur+1} of ${n}</span><h2>${fg.t(n)}</h2>${kaiDid(fg.k)?`<p class="dc-kd">${CK}${kaiDid(fg.k)}</p>`:''}</header>
       ${fg.top?fg.top(left(fg)):''}
       <div class="rx-body dc-card">${fg.row(x)}</div>
       <div class="dc-fx-ft"><button class="btn-s" type="button" ${D.cur===0?'disabled':''} onclick="decGo(-1)">‹ Previous</button>
         <span class="dc-sec-left">${gl?`<b>${gl} of ${n}</b> left in ${nm(fg)}`:`${nm(fg)} done`}${x.res==null&&total-decided>1?` · <button class="link" type="button" onclick="decSkip()">Skip for now</button>`:''}</span>
         <button class="btn-s" type="button" ${D.cur===n-1?'disabled':''} onclick="decGo(1)">Next ›</button></div>
-      ${later}
     </div>`;
 }
 const DEC_NM={co:'Contractors',prods:'Products',bd:'Price sources',bg:'Budgets',mt:'Task matches',rc:'Price conflicts',ns:'Non-standard',rates:'Rates',cf:'Price conflicts',nt:'New tasks'};
