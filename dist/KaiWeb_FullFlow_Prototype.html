@@ -688,7 +688,7 @@ header.tb{z-index:900}
 /* pages: the contractor's bid link (outside the app) and their own view */
 .kf-page{position:absolute;inset:0;z-index:500;background:var(--app-bg,#FFFDF8);overflow:auto;font-family:var(--body);color:var(--ink,#1A1A1A)}
 .kf-pg{min-height:100%;display:flex;justify-content:center;padding:40px 24px}
-.kf-pg.is-web{background:#EEE9DD}
+.kf-pg.is-web{background-color:var(--app-bg,#FFFDF8);background-image:linear-gradient(rgba(26,26,26,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(26,26,26,.04) 1px,transparent 1px);background-size:24px 24px}
 .kf-pg.is-empty{align-items:center}
 .kf-empty{max-width:420px;text-align:center}
 .kf-web{width:640px;max-width:100%;background:var(--white,#fff);border:1px solid var(--stroke,#DDD6C8);align-self:flex-start}
@@ -699,7 +699,22 @@ header.tb{z-index:900}
 .kf-web-b h1{margin:0 0 6px;font-family:var(--display);font-size:22px;font-weight:700}
 .kf-web-sub{display:block;font-size:13px;color:var(--t2,#5C5750)}
 .kf-ph{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0 12px}
-.kf-ph span{height:96px;display:flex;align-items:center;justify-content:center;background:repeating-linear-gradient(45deg,#F4F0E6 0 8px,#ECE6D8 8px 16px);font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--t3,#8A8470)}
+.kf-ph span{position:relative;height:96px;display:flex;align-items:center;justify-content:center;background:#ECE6D8}
+.kf-ph .is-vid{background:#2B2A27}
+.kf-ph .is-vid svg{width:26px;height:26px;fill:#fff;opacity:.9}
+.kf-ph .is-vid i{position:absolute;left:8px;bottom:6px;font-style:normal;font-family:var(--mono);font-size:9.5px;color:#fff;opacity:.85}
+.kf-ph .is-plan svg{width:44px;height:44px;fill:none;stroke:#B8B0A0;stroke-width:1.4}
+.kf-req{display:flex;align-items:center;gap:10px;margin:16px 0 0;padding:12px 14px;border:1px solid var(--stroke,#DDD6C8);background:var(--app-bg,#FFFDF8);font-size:13px;color:var(--t2,#5C5750)}
+.kf-req .kf-av{width:30px;height:30px;border-radius:50%;background:var(--ink,#1A1A1A);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:10px;font-weight:700;flex:0 0 auto}
+.kf-req b{color:var(--ink,#1A1A1A);font-weight:500}
+.kf-up{display:flex;align-items:center;gap:12px;margin-top:14px;padding:14px;border:1px dashed var(--stroke-hi,#C9C1B0);font-size:13px;color:var(--t2,#5C5750)}
+.kf-up.is-on{border-style:solid;background:var(--app-bg,#FFFDF8)}
+.kf-up .kf-file{display:inline-flex;align-items:center;gap:8px;color:var(--ink,#1A1A1A)}
+.kf-up .kf-file i{font-style:normal;font-family:var(--mono);font-size:9.5px;font-weight:700;padding:2px 5px;background:#C0443A;color:#fff}
+.kf-up .kf-b{margin-left:auto}
+.kf-bid-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.kf-att{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:13px;color:var(--ink,#1A1A1A);text-decoration:underline;text-underline-offset:2px;cursor:pointer;background:none;border:0;padding:0;font-family:inherit}
+.kf-att i{font-style:normal;font-family:var(--mono);font-size:9px;font-weight:700;padding:1px 4px;background:#C0443A;color:#fff;text-decoration:none}
 .kf-web-note{font-size:13px;color:var(--t2,#5C5750)}
 .kf-form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .kf-form label{display:flex;flex-direction:column;gap:5px}
@@ -41783,6 +41798,7 @@ function _renderArtifactIndex(){
   return `<div class="art-index is-rec">
     ${_renderDocsCurrent()}
     ${_renderDocsChangeOrders()}
+    ${typeof kfBidsSection === 'function' ? kfBidsSection() : ''}
     ${_renderHistoricalSection()}
     ${_renderCopiesSection()}
     ${_renderDocsGroups()}
@@ -54835,6 +54851,16 @@ new MutationObserver(() => { if(_fgrpQ) return; _fgrpQ = requestAnimationFrame((
   window.kfA = act;
   const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const CSS = `
+.kf-bids-r{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--stroke);background:var(--white,#fff)}
+.kf-file-ic{font-family:var(--mono);font-size:9.5px;font-weight:700;padding:3px 6px;background:#C0443A;color:#fff}
+.kf-bids-m{flex:1;display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--t2)}
+.kf-bids-m b{font-weight:500;color:var(--ink);font-size:14px}
+.kf-bids-amt{font-weight:500;font-size:15px}
+.kf-ok.is-no{color:var(--error,#C0443A)}
+.kf-bid-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.kf-att{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:13px;color:var(--ink);text-decoration:underline;text-underline-offset:2px;cursor:pointer;background:none;border:0;padding:0;font-family:inherit;align-self:flex-start}
+.kf-att i{font-style:normal;font-family:var(--mono);font-size:9px;font-weight:700;padding:1px 4px;background:#C0443A;color:#fff}
+
 #workHdr{display:none!important}
 /* The page title row reads like JOB at the top of the left panel. */
 .work-nav .pgd-crumb{font-family:var(--display);font-size:13px;font-weight:700;letter-spacing:0;text-transform:uppercase}
@@ -54920,7 +54946,8 @@ new MutationObserver(() => { if(_fgrpQ) return; _fgrpQ = requestAnimationFrame((
   ];
   function reviewHtml(k){
     const R = k.review || {}, left = REVIEW.filter(r => !R[r.k]).length;
-    return `<div class="kf-card kf-review">
+    return `
+<div class="kf-card kf-review">
       <div class="kf-hd"><span class="kf-t">Needs review · ${left}</span>${left ? '<span class="kf-k">Before you send it</span>' : '<span class="kf-done">Review done</span>'}</div>
       <div class="kf-rows">${REVIEW.map(r => {
         const done = R[r.k];
@@ -54978,9 +55005,14 @@ new MutationObserver(() => { if(_fgrpQ) return; _fgrpQ = requestAnimationFrame((
     if(b === 'none') return `<div class="kf-bid"><span class="kf-main"><b>Not sent</b><span>${E(c.gc)} prices it from photos, measurements and notes. No site visit.</span></span>
       ${k.canBid ? `<button class="kf-btn kf-btn-primary" onclick="kfA('modal','bidsend')">Send for bid</button>` : ''}</div>`;
     if(b === 'sent') return `<div class="kf-bid"><span class="kf-main"><b>Bid sent to ${E(c.gc)}</b><span>Respond by Nov 24. Waiting on their price.</span></span></div>`;
-    if(b === 'received') return `<div class="kf-bid"><span class="kf-main"><b>${E(c.gc)} bid $3,950.00 · blended</b><span>2 days on site · 5 business days lead time · earliest start Dec 16</span></span>
-      <button class="kf-btn kf-btn-primary" onclick="kfA('award')">Award</button></div>`;
-    return `<div class="kf-bid"><span class="kf-main"><b>Awarded to ${E(c.gc)} · $3,950.00</b><span>Price and dates filled from the bid: Dec 16 – Dec 17.</span></span><span class="kf-done">Awarded</span></div>`;
+    const att = `<button class="kf-att" onclick="kfDocs()"><i>PDF</i>StoneBros_Bid_3484SMain.pdf</button>`;
+    if(b === 'received') return `<div class="kf-bid"><span class="kf-main"><b>${E(c.gc)} bid $3,950.00</b><span>Labor $1,450.00 · material $2,500.00 · 2 days on site · earliest start Dec 16</span>${att}</span>
+      <span class="kf-bid-acts">${k.canAward ? `<button class="kf-btn" onclick="kfA('bidno')">Decline</button><button class="kf-btn" onclick="kfA('counter')">Counter</button><button class="kf-btn kf-btn-primary" onclick="kfA('award')">Award</button>` : ''}</span></div>`;
+    if(b === 'countered') return `<div class="kf-bid"><span class="kf-main"><b>Counter sent to ${E(c.gc)} · $3,600.00</b><span>You asked for $3,600.00 against their $3,950.00. Waiting on their answer.</span>${att}</span>
+      <span class="kf-bid-acts"><button class="kf-btn" onclick="kfA('uncounter')">Withdraw</button></span></div>`;
+    if(b === 'declined') return `<div class="kf-bid"><span class="kf-main"><b>You declined ${E(c.gc)}’s bid</b><span>Send the request to another countertop contractor, or price the task yourself.</span>${att}</span>
+      <span class="kf-bid-acts"><button class="kf-btn kf-btn-primary" onclick="kfA('rebid')">Send to Coastal Stone Works</button></span></div>`;
+    return `<div class="kf-bid"><span class="kf-main"><b>Awarded to ${E(c.gc)} · $3,950.00</b><span>Price and dates filled from the bid: Dec 16 – Dec 17.</span>${att}</span><span class="kf-done">Awarded</span></div>`;
   }
   /* ── Shop ───────────────────────────────────────────────── */
   function shopHtml(k){
@@ -55012,13 +55044,25 @@ new MutationObserver(() => { if(_fgrpQ) return; _fgrpQ = requestAnimationFrame((
       /* The task's own Contractor field follows Cost setup. */
       const c = t && k.cost && k.cost[t.code];
       if(c && c.gc && t.gc !== c.gc){ t.gc = c.gc; if(typeof renderAll === 'function'){ renderAll(); return; } }
-      if(t) html += costHtml(k, t);
+      /* Costs come from the cost book and live on the task itself. The only
+         thing this adds is the bid, on a task the book prices by bid. */
+      if(t && c && c.src === 'Bid') html += `<div class="kf-card"><div class="kf-hd"><span class="kf-t">Bid</span><span class="kf-k">${E(c.gc)} · from ${E(k.book || 'the cost book')}</span></div>${bidHtml(k, t, c)}</div>`;
     }
     if(!html) return;
     const d = document.createElement('div'); d.className = 'kf-mod'; d.innerHTML = html;
     const after = onScope ? pgd.querySelector(':scope > .pgd-hdr-box') : (pgd.querySelector(':scope > .sec-taskhdr') || pgd.querySelector(':scope > .pgd-hdr-box'));
     if(after) after.after(d); else pgd.prepend(d);
   }
+  /* Bids land in Documents, under their own heading. */
+  window.kfBidsSection = function(){
+    const k = K(); if(!k || ['none','sent'].includes(k.bid)) return '';
+    const st = {received:['Received','is-wait'], countered:['Countered','is-wait'], declined:['Declined','is-no'], awarded:['Awarded','']}[k.bid] || ['',''];
+    return `<section class="art-sec kf-bids"><header class="art-sec-hdr"><div class="art-sec-hdr-l"><h2 class="art-sec-title">Bids</h2>
+      <p class="art-sec-desc">What contractors sent back on bid requests, with their files.</p></div></header>
+      <div class="kf-bids-r"><span class="kf-file-ic">PDF</span><span class="kf-bids-m"><b>StoneBros_Bid_3484SMain.pdf</b><span>Stone Bros · Kitchen · Replace countertop · received Nov 23</span></span>
+        <span class="kf-ok ${st[1]}">${st[0]}</span><b class="kf-bids-amt">$3,950.00</b></div></section>`;
+  };
+  window.kfDocs = function(){ if(typeof pickWorkMode === 'function') pickWorkMode('artifact'); setTimeout(() => { const el = document.querySelector('.kf-bids'); if(el) el.scrollIntoView({block:'start', behavior:'smooth'}); }, 300); };
   const _rw = renderWork;
   renderWork = function(){ const r = _rw.apply(this, arguments); try{ decorate(); }catch(e){} return r; };
   window.kfDecorate = decorate;
@@ -62310,7 +62354,7 @@ function base(i){
     review: i > N.review ? {jt:'Confirmed', nm:'Mapped to Replace · Door hardware', rm:'Kept Living Room', qt:'Confirmed 154 sqft'} : {},
     book: i > N.capture ? BOOK : '', cost, ovr: {},
     shopped: i >= N.shop, bid: i < N.bid ? 'none' : i === N.bid ? 'sent' : i === N.award ? 'received' : 'awarded',
-    approved: i > N.approve, pbOpen: false, savedBook: i > N.savebook,
+    bidFile: i > N.bid, approved: i > N.approve, pbOpen: false, savedBook: i > N.savebook,
     checkout: i > N.checkout ? all(SUPPLIERS) : {}, sent: i > N.send ? all(SENDS) : {},
     accepted: i > N.accept, cshop: i > N.cshop, overage: i > N.overage ? 'approved' : i === N.overage ? 'over' : 'none', modal: ''};
 }
@@ -62325,8 +62369,8 @@ const step = () => STEPS[KF.step - 1];
 function publish(){
   const n = KF.step, r = state.role;
   window.KF = Object.assign({}, KF, {
-    show: {review: n === N.review, book: n >= N.review && n <= N.approve, cost: n >= N.review, shop: n >= N.shop},
-    costEdit: n >= N.review && n <= N.award && r !== 'contractor', canBid: n === N.bidsend && r !== 'contractor'});
+    show: {review: false, book: n >= N.review && n <= N.approve, cost: n >= N.review, shop: n >= N.shop},
+    costEdit: n >= N.review && n <= N.award && r !== 'contractor', canBid: n === N.bidsend && r !== 'contractor', canAward: n === N.award && r !== 'contractor'});
 }
 
 /* ── Applying a step ──────────────────────────────────────────────── */
@@ -62408,6 +62452,10 @@ window.kfAct = function(kind, a, b, c){
   else if(kind === 'modal'){ KF.modal = a; }
   else if(kind === 'cost'){ KF.cost[a] = Object.assign({}, KF.cost[a], {[b]: c}); KF.ovr = Object.assign({}, KF.ovr, {[a]: 1}); }
   else if(kind === 'shopped'){ KF.shopped = true; toast('Products picked for the job'); }
+  else if(kind === 'counter'){ KF.bid = 'countered'; toast('Counter sent to Stone Bros · $3,600.00'); }
+  else if(kind === 'uncounter'){ KF.bid = 'received'; toast('Counter withdrawn'); }
+  else if(kind === 'bidno'){ KF.bid = 'declined'; toast('Bid declined'); }
+  else if(kind === 'rebid'){ KF.cost['KIT-F362'] = Object.assign({}, KF.cost['KIT-F362'], {gc:'Coastal Stone Works'}); KF.bid = 'sent'; toast('Bid request sent to Coastal Stone Works'); }
   else if(kind === 'award'){ KF.bid = 'awarded'; Object.assign(KF.cost['KIT-F362'], {amt:'$3,950', start:'Dec 16', end:'Dec 17'}); toast('Awarded to Stone Bros · price and dates filled'); }
   saveKF(); publish(); paintModal();
   const w = panel(); if(w && w.kfDecorate) w.kfDecorate();
@@ -62496,27 +62544,38 @@ function pageHtml(){
     <p>${n >= N.savebook ? 'The scope is approved. You’ll see your tasks and their terms once Main St Renovation sends them.' : 'Contractors see a job once tasks are sent to them, or when a bid request comes in.'}</p></div></div>`;
   return '';
 }
+/* Who asked, what it is, the walk's media, and labor + material: the org
+   doesn't pick the product on a bid, the contractor prices what they'd use. */
+const BID_FILE = 'StoneBros_Bid_3484SMain.pdf';
+const PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+const PLAN = '<svg viewBox="0 0 48 48"><path d="M6 8h36v32H6zM6 24h16M22 8v20M30 24h12M30 24v16"/></svg>';
 function bidPageHtml(){
   const done = KF.bid !== 'sent';
   return `<div class="kf-pg is-web"><div class="kf-web">
     <div class="kf-web-hd">${KAI_MARK}<span>Bid request</span></div>
     <div class="kf-web-b">
-      <h1>Kitchen · Replace · Quartz countertop</h1>
-      <div class="kf-web-sub">3484 South Main Street, Wilmington · 42 sqft · respond by Nov 24 · from Main St Renovation</div>
-      <div class="kf-ph"><span>Photo</span><span>Photo</span><span>Floor plan</span></div>
-      <div class="kf-web-note">Selected by Org: Silestone Ethereal Haze, polished, 3 cm. Purchased and performed by you.</div>
-      ${done ? `<div class="kf-web-done"><b>Bid sent</b><span>$3,950.00 blended · 2 days on site · earliest start Dec 16. Main St Renovation will let you know.</span></div>`
+      <h1>Kitchen · Replace · Countertop</h1>
+      <div class="kf-web-sub">3484 South Main Street, Wilmington, NC · 42 sqft · respond by Nov 24</div>
+      <div class="kf-req"><span class="kf-av">JE</span><span><b>Jordan Ellis</b> · Project manager, Main St Renovation · jordan@mainstreno.com · (910) 555-0142</span></div>
+      <div class="kf-ph"><span class="is-vid">${PLAY}<i>Walkthrough · 0:42</i></span><span></span><span class="is-plan">${PLAN}</span></div>
+      <div class="kf-web-note">Remove the existing laminate tops and install new countertops, about 42 sqft with one sink cutout. You choose the material and price it in your bid; you purchase and install it.</div>
+      ${done ? `<div class="kf-web-done"><b>Bid sent</b><span>Labor $1,450.00 · material $2,500.00 · 2 days on site · earliest start Dec 16. ${BID_FILE} attached. Jordan will let you know.</span></div>`
       : `<div class="kf-m-k">Your bid</div>
       <div class="kf-form">
-        <label><span>Blended price</span><input value="$3,950.00"></label>
+        <label><span>Labor</span><input value="$1,450.00"></label>
+        <label><span>Material</span><input value="$2,500.00"></label>
         <label><span>Days on site</span><input value="2"></label>
-        <label><span>Lead time</span><input value="5 business days"></label>
         <label><span>Earliest start</span><input value="Dec 16"></label>
+        <label><span>Lead time</span><input value="5 business days"></label>
       </div>
+      <div class="kf-up${KF.bidFile ? ' is-on' : ''}">${KF.bidFile
+        ? `<span class="kf-file"><i>PDF</i>${BID_FILE}</span><button class="kf-b" onclick="kfBidFile(false)">Remove</button>`
+        : `<span>Attach your bid · PDF, Word or a photo</span><button class="kf-b" onclick="kfBidFile(true)">Upload bid</button>`}</div>
       <div class="kf-m-ft"><button class="kf-b">Decline</button><button class="kf-b kf-primary" onclick="kfBidSubmit()">Submit bid</button></div>`}
     </div></div></div>`;
 }
-window.kfBidSubmit = () => { KF.bid = 'received'; saveKF(); publish(); paintPage(); toast('Bid submitted'); };
+window.kfBidFile = on => { KF.bidFile = on; saveKF(); paintPage(); };
+window.kfBidSubmit = () => { KF.bid = 'received'; KF.bidFile = true; saveKF(); publish(); paintPage(); toast('Bid submitted'); };
 function portalHtml(n){
   const tabs = `<div class="kf-pt-tabs"><span class="${n === N.accept ? 'on' : ''}">Tasks &amp; terms</span><span class="${n >= N.cshop ? 'on' : ''}">Shop</span></div>`;
   const hd = `<div class="kf-pt-hd"><div><span class="kf-m-eb">Stone Bros · invited by Main St Renovation</span><h2>3484 South Main Street</h2><span class="kf-web-sub">Wilmington, NC 28401</span></div>${tabs}</div>`;
@@ -62654,7 +62713,8 @@ function stepDone(){
     return kfSub >= F.length - 1;
   }
   if(n === N.capture){ if(!KF.book) return false; const w = panel(); try{ return w && w.eval('CRAWL.synced.size') >= 7; }catch(e){ return false; } }
-  if(n === N.review) return ['jt','nm','rm','qt'].every(k => KF.review[k]);
+  /* Review & edit: the scope review now happens in step 2's suggestions; here the manager edits freely. */
+  if(n === N.review) return true;
   /* Shop is Quinn's file: shown as a step, nothing to do here. */
   if(n === N.shop) return true;
   if(n === N.bidsend) return KF.bid !== 'none';
@@ -62688,10 +62748,10 @@ function nextTarget(){
     const H = PBH[n === N.setup ? 'C' : 'H'][kfSub + 1]; if(!H) return null;
     try{ return [d, H(d, st)]; }catch(e){ return null; }
   }
+  if(n === N.bid && !KF.bidFile) return [P, '#kfPage .kf-up .kf-b'];
   if(n === N.bid || (n >= N.accept && n <= N.overage)) return [P, '#kfPage .kf-primary'];
   if(!pd) return null;
   if(n === N.capture){ return [pd, '.grp-new-row.has-ai > :last-child']; }
-  if(n === N.review) return [pd, '.kf-review .kf-row:not(.is-done) .kf-btn-primary'];
   if(n === N.bidsend || n === N.award) return [pd, '.kf-bid .kf-btn-primary'];
   if(n === N.approve || n === N.checkout || n === N.send) return [P, '#appApproveBtn'];
   return null;

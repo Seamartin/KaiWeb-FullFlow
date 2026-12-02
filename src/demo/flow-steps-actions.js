@@ -69,7 +69,7 @@ function base(i){
     review: i > N.review ? {jt:'Confirmed', nm:'Mapped to Replace · Door hardware', rm:'Kept Living Room', qt:'Confirmed 154 sqft'} : {},
     book: i > N.capture ? BOOK : '', cost, ovr: {},
     shopped: i >= N.shop, bid: i < N.bid ? 'none' : i === N.bid ? 'sent' : i === N.award ? 'received' : 'awarded',
-    approved: i > N.approve, pbOpen: false, savedBook: i > N.savebook,
+    bidFile: i > N.bid, approved: i > N.approve, pbOpen: false, savedBook: i > N.savebook,
     checkout: i > N.checkout ? all(SUPPLIERS) : {}, sent: i > N.send ? all(SENDS) : {},
     accepted: i > N.accept, cshop: i > N.cshop, overage: i > N.overage ? 'approved' : i === N.overage ? 'over' : 'none', modal: ''};
 }
@@ -84,8 +84,8 @@ const step = () => STEPS[KF.step - 1];
 function publish(){
   const n = KF.step, r = state.role;
   window.KF = Object.assign({}, KF, {
-    show: {review: n === N.review, book: n >= N.review && n <= N.approve, cost: n >= N.review, shop: n >= N.shop},
-    costEdit: n >= N.review && n <= N.award && r !== 'contractor', canBid: n === N.bidsend && r !== 'contractor'});
+    show: {review: false, book: n >= N.review && n <= N.approve, cost: n >= N.review, shop: n >= N.shop},
+    costEdit: n >= N.review && n <= N.award && r !== 'contractor', canBid: n === N.bidsend && r !== 'contractor', canAward: n === N.award && r !== 'contractor'});
 }
 
 /* ── Applying a step ──────────────────────────────────────────────── */
@@ -167,6 +167,10 @@ window.kfAct = function(kind, a, b, c){
   else if(kind === 'modal'){ KF.modal = a; }
   else if(kind === 'cost'){ KF.cost[a] = Object.assign({}, KF.cost[a], {[b]: c}); KF.ovr = Object.assign({}, KF.ovr, {[a]: 1}); }
   else if(kind === 'shopped'){ KF.shopped = true; toast('Products picked for the job'); }
+  else if(kind === 'counter'){ KF.bid = 'countered'; toast('Counter sent to Stone Bros · $3,600.00'); }
+  else if(kind === 'uncounter'){ KF.bid = 'received'; toast('Counter withdrawn'); }
+  else if(kind === 'bidno'){ KF.bid = 'declined'; toast('Bid declined'); }
+  else if(kind === 'rebid'){ KF.cost['KIT-F362'] = Object.assign({}, KF.cost['KIT-F362'], {gc:'Coastal Stone Works'}); KF.bid = 'sent'; toast('Bid request sent to Coastal Stone Works'); }
   else if(kind === 'award'){ KF.bid = 'awarded'; Object.assign(KF.cost['KIT-F362'], {amt:'$3,950', start:'Dec 16', end:'Dec 17'}); toast('Awarded to Stone Bros · price and dates filled'); }
   saveKF(); publish(); paintModal();
   const w = panel(); if(w && w.kfDecorate) w.kfDecorate();
@@ -255,27 +259,38 @@ function pageHtml(){
     <p>${n >= N.savebook ? 'The scope is approved. You’ll see your tasks and their terms once Main St Renovation sends them.' : 'Contractors see a job once tasks are sent to them, or when a bid request comes in.'}</p></div></div>`;
   return '';
 }
+/* Who asked, what it is, the walk's media, and labor + material: the org
+   doesn't pick the product on a bid, the contractor prices what they'd use. */
+const BID_FILE = 'StoneBros_Bid_3484SMain.pdf';
+const PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+const PLAN = '<svg viewBox="0 0 48 48"><path d="M6 8h36v32H6zM6 24h16M22 8v20M30 24h12M30 24v16"/></svg>';
 function bidPageHtml(){
   const done = KF.bid !== 'sent';
   return `<div class="kf-pg is-web"><div class="kf-web">
     <div class="kf-web-hd">${KAI_MARK}<span>Bid request</span></div>
     <div class="kf-web-b">
-      <h1>Kitchen · Replace · Quartz countertop</h1>
-      <div class="kf-web-sub">3484 South Main Street, Wilmington · 42 sqft · respond by Nov 24 · from Main St Renovation</div>
-      <div class="kf-ph"><span>Photo</span><span>Photo</span><span>Floor plan</span></div>
-      <div class="kf-web-note">Selected by Org: Silestone Ethereal Haze, polished, 3 cm. Purchased and performed by you.</div>
-      ${done ? `<div class="kf-web-done"><b>Bid sent</b><span>$3,950.00 blended · 2 days on site · earliest start Dec 16. Main St Renovation will let you know.</span></div>`
+      <h1>Kitchen · Replace · Countertop</h1>
+      <div class="kf-web-sub">3484 South Main Street, Wilmington, NC · 42 sqft · respond by Nov 24</div>
+      <div class="kf-req"><span class="kf-av">JE</span><span><b>Jordan Ellis</b> · Project manager, Main St Renovation · jordan@mainstreno.com · (910) 555-0142</span></div>
+      <div class="kf-ph"><span class="is-vid">${PLAY}<i>Walkthrough · 0:42</i></span><span></span><span class="is-plan">${PLAN}</span></div>
+      <div class="kf-web-note">Remove the existing laminate tops and install new countertops, about 42 sqft with one sink cutout. You choose the material and price it in your bid; you purchase and install it.</div>
+      ${done ? `<div class="kf-web-done"><b>Bid sent</b><span>Labor $1,450.00 · material $2,500.00 · 2 days on site · earliest start Dec 16. ${BID_FILE} attached. Jordan will let you know.</span></div>`
       : `<div class="kf-m-k">Your bid</div>
       <div class="kf-form">
-        <label><span>Blended price</span><input value="$3,950.00"></label>
+        <label><span>Labor</span><input value="$1,450.00"></label>
+        <label><span>Material</span><input value="$2,500.00"></label>
         <label><span>Days on site</span><input value="2"></label>
-        <label><span>Lead time</span><input value="5 business days"></label>
         <label><span>Earliest start</span><input value="Dec 16"></label>
+        <label><span>Lead time</span><input value="5 business days"></label>
       </div>
+      <div class="kf-up${KF.bidFile ? ' is-on' : ''}">${KF.bidFile
+        ? `<span class="kf-file"><i>PDF</i>${BID_FILE}</span><button class="kf-b" onclick="kfBidFile(false)">Remove</button>`
+        : `<span>Attach your bid · PDF, Word or a photo</span><button class="kf-b" onclick="kfBidFile(true)">Upload bid</button>`}</div>
       <div class="kf-m-ft"><button class="kf-b">Decline</button><button class="kf-b kf-primary" onclick="kfBidSubmit()">Submit bid</button></div>`}
     </div></div></div>`;
 }
-window.kfBidSubmit = () => { KF.bid = 'received'; saveKF(); publish(); paintPage(); toast('Bid submitted'); };
+window.kfBidFile = on => { KF.bidFile = on; saveKF(); paintPage(); };
+window.kfBidSubmit = () => { KF.bid = 'received'; KF.bidFile = true; saveKF(); publish(); paintPage(); toast('Bid submitted'); };
 function portalHtml(n){
   const tabs = `<div class="kf-pt-tabs"><span class="${n === N.accept ? 'on' : ''}">Tasks &amp; terms</span><span class="${n >= N.cshop ? 'on' : ''}">Shop</span></div>`;
   const hd = `<div class="kf-pt-hd"><div><span class="kf-m-eb">Stone Bros · invited by Main St Renovation</span><h2>3484 South Main Street</h2><span class="kf-web-sub">Wilmington, NC 28401</span></div>${tabs}</div>`;

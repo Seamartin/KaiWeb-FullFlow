@@ -44,7 +44,8 @@ function stepDone(){
     return kfSub >= F.length - 1;
   }
   if(n === N.capture){ if(!KF.book) return false; const w = panel(); try{ return w && w.eval('CRAWL.synced.size') >= 7; }catch(e){ return false; } }
-  if(n === N.review) return ['jt','nm','rm','qt'].every(k => KF.review[k]);
+  /* Review & edit: the scope review now happens in step 2's suggestions; here the manager edits freely. */
+  if(n === N.review) return true;
   /* Shop is Quinn's file: shown as a step, nothing to do here. */
   if(n === N.shop) return true;
   if(n === N.bidsend) return KF.bid !== 'none';
@@ -78,10 +79,10 @@ function nextTarget(){
     const H = PBH[n === N.setup ? 'C' : 'H'][kfSub + 1]; if(!H) return null;
     try{ return [d, H(d, st)]; }catch(e){ return null; }
   }
+  if(n === N.bid && !KF.bidFile) return [P, '#kfPage .kf-up .kf-b'];
   if(n === N.bid || (n >= N.accept && n <= N.overage)) return [P, '#kfPage .kf-primary'];
   if(!pd) return null;
   if(n === N.capture){ return [pd, '.grp-new-row.has-ai > :last-child']; }
-  if(n === N.review) return [pd, '.kf-review .kf-row:not(.is-done) .kf-btn-primary'];
   if(n === N.bidsend || n === N.award) return [pd, '.kf-bid .kf-btn-primary'];
   if(n === N.approve || n === N.checkout || n === N.send) return [P, '#appApproveBtn'];
   return null;

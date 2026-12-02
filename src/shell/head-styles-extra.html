@@ -103,7 +103,7 @@ header.tb{z-index:900}
 /* pages: the contractor's bid link (outside the app) and their own view */
 .kf-page{position:absolute;inset:0;z-index:500;background:var(--app-bg,#FFFDF8);overflow:auto;font-family:var(--body);color:var(--ink,#1A1A1A)}
 .kf-pg{min-height:100%;display:flex;justify-content:center;padding:40px 24px}
-.kf-pg.is-web{background:#EEE9DD}
+.kf-pg.is-web{background-color:var(--app-bg,#FFFDF8);background-image:linear-gradient(rgba(26,26,26,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(26,26,26,.04) 1px,transparent 1px);background-size:24px 24px}
 .kf-pg.is-empty{align-items:center}
 .kf-empty{max-width:420px;text-align:center}
 .kf-web{width:640px;max-width:100%;background:var(--white,#fff);border:1px solid var(--stroke,#DDD6C8);align-self:flex-start}
@@ -114,7 +114,22 @@ header.tb{z-index:900}
 .kf-web-b h1{margin:0 0 6px;font-family:var(--display);font-size:22px;font-weight:700}
 .kf-web-sub{display:block;font-size:13px;color:var(--t2,#5C5750)}
 .kf-ph{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0 12px}
-.kf-ph span{height:96px;display:flex;align-items:center;justify-content:center;background:repeating-linear-gradient(45deg,#F4F0E6 0 8px,#ECE6D8 8px 16px);font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--t3,#8A8470)}
+.kf-ph span{position:relative;height:96px;display:flex;align-items:center;justify-content:center;background:#ECE6D8}
+.kf-ph .is-vid{background:#2B2A27}
+.kf-ph .is-vid svg{width:26px;height:26px;fill:#fff;opacity:.9}
+.kf-ph .is-vid i{position:absolute;left:8px;bottom:6px;font-style:normal;font-family:var(--mono);font-size:9.5px;color:#fff;opacity:.85}
+.kf-ph .is-plan svg{width:44px;height:44px;fill:none;stroke:#B8B0A0;stroke-width:1.4}
+.kf-req{display:flex;align-items:center;gap:10px;margin:16px 0 0;padding:12px 14px;border:1px solid var(--stroke,#DDD6C8);background:var(--app-bg,#FFFDF8);font-size:13px;color:var(--t2,#5C5750)}
+.kf-req .kf-av{width:30px;height:30px;border-radius:50%;background:var(--ink,#1A1A1A);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:10px;font-weight:700;flex:0 0 auto}
+.kf-req b{color:var(--ink,#1A1A1A);font-weight:500}
+.kf-up{display:flex;align-items:center;gap:12px;margin-top:14px;padding:14px;border:1px dashed var(--stroke-hi,#C9C1B0);font-size:13px;color:var(--t2,#5C5750)}
+.kf-up.is-on{border-style:solid;background:var(--app-bg,#FFFDF8)}
+.kf-up .kf-file{display:inline-flex;align-items:center;gap:8px;color:var(--ink,#1A1A1A)}
+.kf-up .kf-file i{font-style:normal;font-family:var(--mono);font-size:9.5px;font-weight:700;padding:2px 5px;background:#C0443A;color:#fff}
+.kf-up .kf-b{margin-left:auto}
+.kf-bid-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.kf-att{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:13px;color:var(--ink,#1A1A1A);text-decoration:underline;text-underline-offset:2px;cursor:pointer;background:none;border:0;padding:0;font-family:inherit}
+.kf-att i{font-style:normal;font-family:var(--mono);font-size:9px;font-weight:700;padding:1px 4px;background:#C0443A;color:#fff;text-decoration:none}
 .kf-web-note{font-size:13px;color:var(--t2,#5C5750)}
 .kf-form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .kf-form label{display:flex;flex-direction:column;gap:5px}

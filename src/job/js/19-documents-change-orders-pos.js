@@ -120,6 +120,7 @@ function _renderArtifactIndex(){
   return `<div class="art-index is-rec">
     ${_renderDocsCurrent()}
     ${_renderDocsChangeOrders()}
+    ${typeof kfBidsSection === 'function' ? kfBidsSection() : ''}
     ${_renderHistoricalSection()}
     ${_renderCopiesSection()}
     ${_renderDocsGroups()}

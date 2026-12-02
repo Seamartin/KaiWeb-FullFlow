@@ -9,6 +9,16 @@
   window.kfA = act;
   const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const CSS = `
+.kf-bids-r{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--stroke);background:var(--white,#fff)}
+.kf-file-ic{font-family:var(--mono);font-size:9.5px;font-weight:700;padding:3px 6px;background:#C0443A;color:#fff}
+.kf-bids-m{flex:1;display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--t2)}
+.kf-bids-m b{font-weight:500;color:var(--ink);font-size:14px}
+.kf-bids-amt{font-weight:500;font-size:15px}
+.kf-ok.is-no{color:var(--error,#C0443A)}
+.kf-bid-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.kf-att{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:13px;color:var(--ink);text-decoration:underline;text-underline-offset:2px;cursor:pointer;background:none;border:0;padding:0;font-family:inherit;align-self:flex-start}
+.kf-att i{font-style:normal;font-family:var(--mono);font-size:9px;font-weight:700;padding:1px 4px;background:#C0443A;color:#fff}
+
 #workHdr{display:none!important}
 /* The page title row reads like JOB at the top of the left panel. */
 .work-nav .pgd-crumb{font-family:var(--display);font-size:13px;font-weight:700;letter-spacing:0;text-transform:uppercase}
@@ -94,7 +104,8 @@
   ];
   function reviewHtml(k){
     const R = k.review || {}, left = REVIEW.filter(r => !R[r.k]).length;
-    return `<div class="kf-card kf-review">
+    return `
+<div class="kf-card kf-review">
       <div class="kf-hd"><span class="kf-t">Needs review · ${left}</span>${left ? '<span class="kf-k">Before you send it</span>' : '<span class="kf-done">Review done</span>'}</div>
       <div class="kf-rows">${REVIEW.map(r => {
         const done = R[r.k];
@@ -152,9 +163,14 @@
     if(b === 'none') return `<div class="kf-bid"><span class="kf-main"><b>Not sent</b><span>${E(c.gc)} prices it from photos, measurements and notes. No site visit.</span></span>
       ${k.canBid ? `<button class="kf-btn kf-btn-primary" onclick="kfA('modal','bidsend')">Send for bid</button>` : ''}</div>`;
     if(b === 'sent') return `<div class="kf-bid"><span class="kf-main"><b>Bid sent to ${E(c.gc)}</b><span>Respond by Nov 24. Waiting on their price.</span></span></div>`;
-    if(b === 'received') return `<div class="kf-bid"><span class="kf-main"><b>${E(c.gc)} bid $3,950.00 · blended</b><span>2 days on site · 5 business days lead time · earliest start Dec 16</span></span>
-      <button class="kf-btn kf-btn-primary" onclick="kfA('award')">Award</button></div>`;
-    return `<div class="kf-bid"><span class="kf-main"><b>Awarded to ${E(c.gc)} · $3,950.00</b><span>Price and dates filled from the bid: Dec 16 – Dec 17.</span></span><span class="kf-done">Awarded</span></div>`;
+    const att = `<button class="kf-att" onclick="kfDocs()"><i>PDF</i>StoneBros_Bid_3484SMain.pdf</button>`;
+    if(b === 'received') return `<div class="kf-bid"><span class="kf-main"><b>${E(c.gc)} bid $3,950.00</b><span>Labor $1,450.00 · material $2,500.00 · 2 days on site · earliest start Dec 16</span>${att}</span>
+      <span class="kf-bid-acts">${k.canAward ? `<button class="kf-btn" onclick="kfA('bidno')">Decline</button><button class="kf-btn" onclick="kfA('counter')">Counter</button><button class="kf-btn kf-btn-primary" onclick="kfA('award')">Award</button>` : ''}</span></div>`;
+    if(b === 'countered') return `<div class="kf-bid"><span class="kf-main"><b>Counter sent to ${E(c.gc)} · $3,600.00</b><span>You asked for $3,600.00 against their $3,950.00. Waiting on their answer.</span>${att}</span>
+      <span class="kf-bid-acts"><button class="kf-btn" onclick="kfA('uncounter')">Withdraw</button></span></div>`;
+    if(b === 'declined') return `<div class="kf-bid"><span class="kf-main"><b>You declined ${E(c.gc)}’s bid</b><span>Send the request to another countertop contractor, or price the task yourself.</span>${att}</span>
+      <span class="kf-bid-acts"><button class="kf-btn kf-btn-primary" onclick="kfA('rebid')">Send to Coastal Stone Works</button></span></div>`;
+    return `<div class="kf-bid"><span class="kf-main"><b>Awarded to ${E(c.gc)} · $3,950.00</b><span>Price and dates filled from the bid: Dec 16 – Dec 17.</span>${att}</span><span class="kf-done">Awarded</span></div>`;
   }
   /* ── Shop ───────────────────────────────────────────────── */
   function shopHtml(k){
@@ -186,13 +202,25 @@
       /* The task's own Contractor field follows Cost setup. */
       const c = t && k.cost && k.cost[t.code];
       if(c && c.gc && t.gc !== c.gc){ t.gc = c.gc; if(typeof renderAll === 'function'){ renderAll(); return; } }
-      if(t) html += costHtml(k, t);
+      /* Costs come from the cost book and live on the task itself. The only
+         thing this adds is the bid, on a task the book prices by bid. */
+      if(t && c && c.src === 'Bid') html += `<div class="kf-card"><div class="kf-hd"><span class="kf-t">Bid</span><span class="kf-k">${E(c.gc)} · from ${E(k.book || 'the cost book')}</span></div>${bidHtml(k, t, c)}</div>`;
     }
     if(!html) return;
     const d = document.createElement('div'); d.className = 'kf-mod'; d.innerHTML = html;
     const after = onScope ? pgd.querySelector(':scope > .pgd-hdr-box') : (pgd.querySelector(':scope > .sec-taskhdr') || pgd.querySelector(':scope > .pgd-hdr-box'));
     if(after) after.after(d); else pgd.prepend(d);
   }
+  /* Bids land in Documents, under their own heading. */
+  window.kfBidsSection = function(){
+    const k = K(); if(!k || ['none','sent'].includes(k.bid)) return '';
+    const st = {received:['Received','is-wait'], countered:['Countered','is-wait'], declined:['Declined','is-no'], awarded:['Awarded','']}[k.bid] || ['',''];
+    return `<section class="art-sec kf-bids"><header class="art-sec-hdr"><div class="art-sec-hdr-l"><h2 class="art-sec-title">Bids</h2>
+      <p class="art-sec-desc">What contractors sent back on bid requests, with their files.</p></div></header>
+      <div class="kf-bids-r"><span class="kf-file-ic">PDF</span><span class="kf-bids-m"><b>StoneBros_Bid_3484SMain.pdf</b><span>Stone Bros · Kitchen · Replace countertop · received Nov 23</span></span>
+        <span class="kf-ok ${st[1]}">${st[0]}</span><b class="kf-bids-amt">$3,950.00</b></div></section>`;
+  };
+  window.kfDocs = function(){ if(typeof pickWorkMode === 'function') pickWorkMode('artifact'); setTimeout(() => { const el = document.querySelector('.kf-bids'); if(el) el.scrollIntoView({block:'start', behavior:'smooth'}); }, 300); };
   const _rw = renderWork;
   renderWork = function(){ const r = _rw.apply(this, arguments); try{ decorate(); }catch(e){} return r; };
   window.kfDecorate = decorate;
