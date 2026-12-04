@@ -3,6 +3,8 @@ Kai Web Flow (Cost books, VS review, Scope edit & review, and Markets).
 
 Shareable copy: https://claude.ai/artifact/EJFBTAvcDLxq71YrC2YJLo (republish it from `dist/` after changes).
 
+Screen gallery: `dist/screens/index.html` — every screen of the flow, grouped by phase and step, with the words on each screen and a wording index. Regenerate with `python3 -I tools/screens.py` after every build.
+
 ## Kai · Shop with Kai full-flow prototype — source
 
 The prototype you open is still one file: `dist/KaiWeb_FullFlow_Prototype.html`.
@@ -39,5 +41,6 @@ They open in their default demo state; the full flow only runs in the main file.
 
 ## Rules
 
-- `tools/qa/autowalk.py` must reach step 17 with no errors before a build goes to Christine.
+- `tools/qa/autowalk.py` must reach the last step with no errors before a build goes to Christine.
+- **Update both.** Every change: `tools/build.py` → `tools/qa/autowalk.py` → `tools/screens.py`, then republish the prototype and the screen gallery.
 - Inside `job/`, `costbooks/` and `markets/` pages, a closing script tag is written `<\/script>` (they live inside a template).

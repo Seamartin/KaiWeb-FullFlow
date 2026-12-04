@@ -97,7 +97,8 @@ The ring-following test runs through to step 13 (Do the work). In code, steps ar
 
 ## Working agreements
 
-- **The deliverable** is the single built file, `dist/KaiWeb_FullFlow_Prototype.html`. Edit `src/`, run `tools/build.py`, then run `tools/qa/autowalk.py` (no errors, reaches step 17) before sending.
+- **The deliverable** is the single built file, `dist/KaiWeb_FullFlow_Prototype.html`. Edit `src/`, run `tools/build.py`, then run `tools/qa/autowalk.py` (no errors, reaches the last step) before sending.
+- **Two deliverables, always in step.** Christine also uses the screen gallery (`dist/screens/`, made by `tools/screens.py`) to compare wording and consistency. After any change, regenerate it and republish both artifacts.
 - **Change only what was asked.** If Christine says revert, revert exactly.
 - **The three source prototypes** were never edited. This repo is the only copy of the combined work.
 - **The old patch scripts** that built the file before it was split into `src/` live in `archive/` locally. They aren't needed.

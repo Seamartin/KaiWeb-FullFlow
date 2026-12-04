@@ -1,0 +1,2128 @@
+{
+ "steps": [
+  {
+   "n": 1,
+   "id": "setup",
+   "name": "Make the Kai cost book yours",
+   "who": "Admin"
+  },
+  {
+   "n": 2,
+   "id": "capture",
+   "name": "Walkthrough comes in",
+   "who": "Manager"
+  },
+  {
+   "n": 3,
+   "id": "review",
+   "name": "Edit the draft scope",
+   "who": "Manager"
+  },
+  {
+   "n": 4,
+   "id": "shop",
+   "name": "Shop",
+   "who": "Manager"
+  },
+  {
+   "n": 5,
+   "id": "bidsend",
+   "name": "Send bid request",
+   "who": "Manager"
+  },
+  {
+   "n": 6,
+   "id": "bid",
+   "name": "Respond to the bid",
+   "who": "Contractor"
+  },
+  {
+   "n": 7,
+   "id": "award",
+   "name": "Approve the bid",
+   "who": "Manager"
+  },
+  {
+   "n": 8,
+   "id": "approve",
+   "name": "Approve the scope",
+   "who": "Manager"
+  },
+  {
+   "n": 9,
+   "id": "send",
+   "name": "Send to contractors",
+   "who": "Manager"
+  },
+  {
+   "n": 10,
+   "id": "savebook",
+   "name": "Update the cost book",
+   "who": "Manager"
+  },
+  {
+   "n": 11,
+   "id": "accept",
+   "name": "Accept the terms",
+   "who": "Contractor"
+  },
+  {
+   "n": 12,
+   "id": "cshop",
+   "name": "Shop the allowance & check out",
+   "who": "Contractor"
+  },
+  {
+   "n": 13,
+   "id": "work",
+   "name": "Do the work",
+   "who": "Contractor \u00b7 Manager"
+  },
+  {
+   "n": 14,
+   "id": "closeout",
+   "name": "Close out",
+   "who": "Manager"
+  }
+ ],
+ "shots": [
+  {
+   "file": "001.jpg",
+   "step": {
+    "n": 1,
+    "id": "setup",
+    "name": "Make the Kai cost book yours",
+    "who": "Admin"
+   },
+   "surface": "Cost books",
+   "heads": [
+    "Cost books"
+   ],
+   "btns": [
+    "Cost books",
+    "New cost book",
+    "All",
+    "Published",
+    "Unpublished changes",
+    "Not published"
+   ],
+   "next": "Kai cost book v1 \u2026",
+   "kind": "flow"
+  },
+  {
+   "file": "002.jpg",
+   "step": {
+    "n": 1,
+    "id": "setup",
+    "name": "Make the Kai cost book yours",
+    "who": "Admin"
+   },
+   "surface": "Cost books",
+   "heads": [
+    "Activity"
+   ],
+   "btns": [
+    "Cost books",
+    "Upload files",
+    "Overview",
+    "Trades & Departments",
+    "Pricing",
+    "Shop",
+    "Edit",
+    "Assign \u2192",
+    "Price \u2192",
+    "Open Shop \u2192",
+    "Upload files \u2192",
+    "Draft",
+    "In progress",
+    "Completed",
+    "Closed",
+    "Archived"
+   ],
+   "next": "Upload files",
+   "kind": "flow"
+  },
+  {
+   "file": "003.jpg",
+   "step": {
+    "n": 1,
+    "id": "setup",
+    "name": "Make the Kai cost book yours",
+    "who": "Admin"
+   },
+   "surface": "Cost books",
+   "heads": [],
+   "btns": [
+    "Single-family",
+    "Multifamily",
+    "Home Depot",
+    "Cancel",
+    "Create cost book"
+   ],
+   "next": "Type into the highlighted field",
+   "kind": "flow"
+  },
+  {
+   "file": "004.jpg",
+   "step": {
+    "n": 1,
+    "id": "setup",
+    "name": "Make the Kai cost book yours",
+    "who": "Admin"
+   },
+   "surface": "Cost books",
+   "heads": [
+    "2 of 14 trades need a default contractor",
+    "Plumbing"
+   ],
+   "btns": [
+    "Cost books",
+    "Finish review",
+    "Review",
+    "Overview",
+    "Trades & Departments",
+    "Pricing",
+    "Shop",
+    "Delta Plumbing",
+    "AquaPro",
+    "Skip for now",
+    "Next \u203a"
+   ],
+   "next": "Delta Plumbing",
+   "kind": "flow"
+  },
+  {
+   "file": "005.jpg",
+   "step": {
+    "n": 1,
+    "id": "setup",
+    "name": "Make the Kai cost book yours",
+    "who": "Admin"
+   },
+   "surface": "Cost books",
+   "heads": [
+    "2 of 14 trades need a default contractor",
+    "Flooring"
+   ],
+   "btns": [
+    "Cost books",
+    "Finish review",
+    "Review",
+    "Overview",
+    "Trades & Departments",
+    "Pricing",
+    "Shop",
+    "FloorCo",
+    "Summit",
+    "Skip for now",
+    "Next \u203a"
+   ],
+   "next": "FloorCo",
+   "kind": "flow"
+  },
+  {
+   "file": "006.jpg",
+   "step": {
+    "n": 1,
+    "id": "setup",
+    "name": "Make the Kai cost book yours",
+    "who": "Admin"
+   },
+   "surface": "Cost books",
+   "heads": [
+    "1 task is priced per job",
+    "Replace countertop"
+   ],
+   "btns": [
+    "Cost books",
+    "Finish review",
+    "Review",
+    "Overview",
+    "Trades & Departments",
+    "Pricing",
+    "Shop",
+    "Fixed price",
+    "Skip for now",
+    "Next \u203a"
+   ],
+   "next": "Bid \u00b7 Stone Bros",
+   "kind": "flow"
+  },
+  {
+   "file": "007.jpg",
+   "step": {
+    "n": 1,
+    "id": "setup",
+    "name": "Make the Kai cost book yours",
+    "who": "Admin"
+   },
+   "surface": "Cost books",
+   "heads": [
+    "4 tasks need a budget",
+    "Remove range hood"
+   ],
+   "btns": [
+    "Cost books",
+    "Finish review",
+    "Review",
+    "Overview",
+    "Trades & Departments",
+    "Pricing",
+    "Shop",
+    "Set allowance",
+    "Price on each job",
+    "Skip for now",
+    "Next \u203a"
+   ],
+   "next": "Type into the highlighted field",
+   "kind": "flow"
+  },
+  {
+   "file": "008.jpg",
+   "step": {
+    "n": 1,
+    "id": "setup",
+    "name": "Make the Kai cost book yours",
+    "who": "Admin"
+   },
+   "surface": "Cost books",
+   "heads": [
+    "4 tasks need a budget",
+    "Remove range hood"
+   ],
+   "btns": [
+    "Cost books",
+    "Finish review",
+    "Review",
+    "Overview",
+    "Trades & Departments",
+    "Pricing",
+    "Shop",
+    "Set allowance",
+    "Price on each job",
+    "Skip for now",
+    "Next \u203a"
+   ],
+   "next": "Set allowance",
+   "kind": "flow"
+  },
+  {
+   "file": "009.jpg",
+   "step": {
+    "n": 1,
+    "id": "setup",
+    "name": "Make the Kai cost book yours",
+    "who": "Admin"
+   },
+   "surface": "Cost books",
+   "heads": [
+    "4 tasks need a budget",
+    "Repair backsplash"
+   ],
+   "btns": [
+    "Cost books",
+    "Finish review",
+    "Review",
+    "Overview",
+    "Trades & Departments",
+    "Pricing",
+    "Shop",
+    "Set allowance",
+    "Price on each job",
+    "Skip for now",
+    "Next \u203a"
+   ],
+   "next": "Type into the highlighted field",
+   "kind": "flow"
+  },
+  {
+   "file": "010.jpg",
+   "step": {
+    "n": 1,
+    "id": "setup",
+    "name": "Make the Kai cost book yours",
+    "who": "Admin"
+   },
+   "surface": "Cost books",
+   "heads": [
+    "4 tasks need a budget",
+    "Repair backsplash"
+   ],
+   "btns": [
+    "Cost books",
+    "Finish review",
+    "Review",
+    "Overview",
+    "Trades & Departments",
+    "Pricing",
+    "Shop",
+    "Set allowance",
+    "Price on each job",
+    "Skip for now",
+    "Next \u203a"
+   ],
+   "next": "Set allowance",
+   "kind": "flow"
+  },
+  {
+   "file": "011.jpg",
+   "step": {
+    "n": 1,
+    "id": "setup",
+    "name": "Make the Kai cost book yours",
+    "who": "Admin"
+   },
+   "surface": "Cost books",
+   "heads": [
+    "4 tasks need a budget",
+    "Replace smoke detector"
+   ],
+   "btns": [
+    "Cost books",
+    "Finish review",
+    "Review",
+    "Overview",
+    "Trades & Departments",
+    "Pricing",
+    "Shop",
+    "Set allowance",
+    "Price on each job",
+    "Skip for now",
+    "Next \u203a"
+   ],
+   "next": "Type into the highlighted field",
+   "kind": "flow"
+  },
+  {
+   "file": "012.jpg",
+   "step": {
+    "n": 1,
+    "id": "setup",
+    "name": "Make the Kai cost book yours",
+    "who": "Admin"
+   },
+   "surface": "Cost books",
+   "heads": [
+    "4 tasks need a budget",
+    "Replace smoke detector"
+   ],
+   "btns": [
+    "Cost books",
+    "Finish review",
+    "Review",
+    "Overview",
+    "Trades & Departments",
+    "Pricing",
+    "Shop",
+    "Set allowance",
+    "Price on each job",
+    "Skip for now",
+    "Next \u203a"
+   ],
+   "next": "Set allowance",
+   "kind": "flow"
+  },
+  {
+   "file": "013.jpg",
+   "step": {
+    "n": 1,
+    "id": "setup",
+    "name": "Make the Kai cost book yours",
+    "who": "Admin"
+   },
+   "surface": "Cost books",
+   "heads": [
+    "4 tasks need a budget",
+    "Repair blinds"
+   ],
+   "btns": [
+    "Cost books",
+    "Finish review",
+    "Review",
+    "Overview",
+    "Trades & Departments",
+    "Pricing",
+    "Shop",
+    "Set allowance",
+    "Price on each job",
+    "Skip for now",
+    "Next \u203a"
+   ],
+   "next": "Type into the highlighted field",
+   "kind": "flow"
+  },
+  {
+   "file": "014.jpg",
+   "step": {
+    "n": 1,
+    "id": "setup",
+    "name": "Make the Kai cost book yours",
+    "who": "Admin"
+   },
+   "surface": "Cost books",
+   "heads": [
+    "4 tasks need a budget",
+    "Repair blinds"
+   ],
+   "btns": [
+    "Cost books",
+    "Finish review",
+    "Review",
+    "Overview",
+    "Trades & Departments",
+    "Pricing",
+    "Shop",
+    "Set allowance",
+    "Price on each job",
+    "Skip for now",
+    "Next \u203a"
+   ],
+   "next": "Set allowance",
+   "kind": "flow"
+  },
+  {
+   "file": "015.jpg",
+   "step": {
+    "n": 1,
+    "id": "setup",
+    "name": "Make the Kai cost book yours",
+    "who": "Admin"
+   },
+   "surface": "Cost books",
+   "heads": [
+    "11 lines from your files need a task",
+    "\u201cR&R fridge, SS 25 cu ft\u201d"
+   ],
+   "btns": [
+    "Cost books",
+    "Finish review",
+    "Review",
+    "Overview",
+    "Trades & Departments",
+    "Pricing",
+    "Shop",
+    "Use Kai\u2019s 7 guesses",
+    "Search tasks",
+    "Install new refrigerator",
+    "Use this match",
+    "Non-standard",
+    "Leave out",
+    "Skip for now",
+    "Next \u203a"
+   ],
+   "next": "Use this match",
+   "kind": "flow"
+  },
+  {
+   "file": "016.jpg",
+   "step": {
+    "n": 1,
+    "id": "setup",
+    "name": "Make the Kai cost book yours",
+    "who": "Admin"
+   },
+   "surface": "Cost books",
+   "heads": [
+    "11 lines from your files need a task",
+    "\u201cLVP throughout \u2013 main level\u201d"
+   ],
+   "btns": [
+    "Cost books",
+    "Finish review",
+    "Review",
+    "Overview",
+    "Trades & Departments",
+    "Pricing",
+    "Shop",
+    "Use Kai\u2019s 6 guesses",
+    "Search tasks",
+    "Replace flooring",
+    "Install new tile floor",
+    "Use this match",
+    "Non-standard",
+    "Leave out",
+    "Skip for now",
+    "Next \u203a"
+   ],
+   "next": "Use this match",
+   "kind": "flow"
+  },
+  {
+   "file": "017.jpg",
+   "step": {
+    "n": 1,
+    "id": "setup",
+    "name": "Make the Kai cost book yours",
+    "who": "Admin"
+   },
+   "surface": "Cost books",
+   "heads": [
+    "11 lines from your files need a task",
+    "\u201cSwap vanity top\u201d"
+   ],
+   "btns": [
+    "Cost books",
+    "Finish review",
+    "Review",
+    "Overview",
+    "Trades & Departments",
+    "Pricing",
+    "Shop",
+    "Use Kai\u2019s 5 guesses",
+    "Search tasks",
+    "Replace vanity",
+    "Use this match",
+    "Non-standard",
+    "Leave out",
+    "Skip for now",
+    "Next \u203a"
+   ],
+   "next": "Use this match",
+   "kind": "flow"
+  },
+  {
+   "file": "018.jpg",
+   "step": {
+    "n": 1,
+    "id": "setup",
+    "name": "Make the Kai cost book yours",
+    "who": "Admin"
+   },
+   "surface": "Cost books",
+   "heads": [
+    "11 lines from your files need a task",
+    "\u201cFix running toilet\u201d"
+   ],
+   "btns": [
+    "Cost books",
+    "Finish review",
+    "Review",
+    "Overview",
+    "Trades & Departments",
+    "Pricing",
+    "Shop",
+    "Use Kai\u2019s 4 guesses",
+    "Search tasks",
+    "Replace toilet",
+    "Use this match",
+    "Non-standard",
+    "Leave out",
+    "Skip for now",
+    "Next \u203a"
+   ],
+   "next": "Use this match",
+   "kind": "flow"
+  },
+  {
+   "file": "019.jpg",
+   "step": {
+    "n": 1,
+    "id": "setup",
+    "name": "Make the Kai cost book yours",
+    "who": "Admin"
+   },
+   "surface": "Cost books",
+   "heads": [
+    "11 lines from your files need a task",
+    "\u201cKitchen lights\u201d"
+   ],
+   "btns": [
+    "Cost books",
+    "Finish review",
+    "Review",
+    "Overview",
+    "Trades & Departments",
+    "Pricing",
+    "Shop",
+    "Use Kai\u2019s 3 guesses",
+    "Search tasks",
+    "Replace ceiling light",
+    "Use this match",
+    "Non-standard",
+    "Leave out",
+    "Skip for now",
+    "Next \u203a"
+   ],
+   "next": "Use this match",
+   "kind": "flow"
+  },
+  {
+   "file": "020.jpg",
+   "step": {
+    "n": 1,
+    "id": "setup",
+    "name": "Make the Kai cost book yours",
+    "who": "Admin"
+   },
+   "surface": "Cost books",
+   "heads": [
+    "11 lines from your files need a task",
+    "\u201cPatch & paint walls\u201d"
+   ],
+   "btns": [
+    "Cost books",
+    "Finish review",
+    "Review",
+    "Overview",
+    "Trades & Departments",
+    "Pricing",
+    "Shop",
+    "Use Kai\u2019s 2 guesses",
+    "Search tasks",
+    "Repair drywall",
+    "Use this match",
+    "Non-standard",
+    "Leave out",
+    "Skip for now",
+    "Next \u203a"
+   ],
+   "next": "Use this match",
+   "kind": "flow"
+  },
+  {
+   "file": "021.jpg",
+   "step": {
+    "n": 1,
+    "id": "setup",
+    "name": "Make the Kai cost book yours",
+    "who": "Admin"
+   },
+   "surface": "Cost books",
+   "heads": [
+    "11 lines from your files need a task",
+    "\u201cCarpet \u2013 $2.10 / SF\u201d"
+   ],
+   "btns": [
+    "Cost books",
+    "Finish review",
+    "Review",
+    "Overview",
+    "Trades & Departments",
+    "Pricing",
+    "Shop",
+    "Convert and use",
+    "Leave out",
+    "Skip for now",
+    "Next \u203a"
+   ],
+   "next": "Convert and use",
+   "kind": "flow"
+  },
+  {
+   "file": "022.jpg",
+   "step": {
+    "n": 1,
+    "id": "setup",
+    "name": "Make the Kai cost book yours",
+    "who": "Admin"
+   },
+   "surface": "Cost books",
+   "heads": [
+    "11 lines from your files need a task",
+    "\u201cGutter cleaning\u201d"
+   ],
+   "btns": [
+    "Cost books",
+    "Finish review",
+    "Review",
+    "Overview",
+    "Trades & Departments",
+    "Pricing",
+    "Shop",
+    "Add as non-standard",
+    "Match to a task",
+    "Leave out",
+    "Skip for now",
+    "Next \u203a"
+   ],
+   "next": "Add as non-standard",
+   "kind": "flow"
+  },
+  {
+   "file": "023.jpg",
+   "step": {
+    "n": 1,
+    "id": "setup",
+    "name": "Make the Kai cost book yours",
+    "who": "Admin"
+   },
+   "surface": "Cost books",
+   "heads": [
+    "11 lines from your files need a task",
+    "\u201cPressure wash driveway\u201d"
+   ],
+   "btns": [
+    "Cost books",
+    "Finish review",
+    "Review",
+    "Overview",
+    "Trades & Departments",
+    "Pricing",
+    "Shop",
+    "Add as non-standard",
+    "Match to a task",
+    "Leave out",
+    "Skip for now",
+    "Next \u203a"
+   ],
+   "next": "Add as non-standard",
+   "kind": "flow"
+  },
+  {
+   "file": "024.jpg",
+   "step": {
+    "n": 1,
+    "id": "setup",
+    "name": "Make the Kai cost book yours",
+    "who": "Admin"
+   },
+   "surface": "Cost books",
+   "heads": [
+    "11 lines from your files need a task",
+    "\u201cDumpster \u2013 20 yd\u201d"
+   ],
+   "btns": [
+    "Cost books",
+    "Finish review",
+    "Review",
+    "Overview",
+    "Trades & Departments",
+    "Pricing",
+    "Shop",
+    "Add as non-standard",
+    "Match to a task",
+    "Leave out",
+    "Skip for now",
+    "Next \u203a"
+   ],
+   "next": "Add as non-standard",
+   "kind": "flow"
+  },
+  {
+   "file": "025.jpg",
+   "step": {
+    "n": 1,
+    "id": "setup",
+    "name": "Make the Kai cost book yours",
+    "who": "Admin"
+   },
+   "surface": "Cost books",
+   "heads": [
+    "11 lines from your files need a task",
+    "\u201cPest treatment \u2013 initial\u201d"
+   ],
+   "btns": [
+    "Cost books",
+    "Finish review",
+    "Review",
+    "Overview",
+    "Trades & Departments",
+    "Pricing",
+    "Shop",
+    "Add as non-standard",
+    "Match to a task",
+    "Leave out",
+    "Skip for now",
+    "Next \u203a"
+   ],
+   "next": "Add as non-standard",
+   "kind": "flow"
+  },
+  {
+   "file": "026.jpg",
+   "step": {
+    "n": 1,
+    "id": "setup",
+    "name": "Make the Kai cost book yours",
+    "who": "Admin"
+   },
+   "surface": "Cost books",
+   "heads": [
+    "Every decision is made"
+   ],
+   "btns": [
+    "Cost books",
+    "Finish review",
+    "Review",
+    "Overview",
+    "Trades & Departments",
+    "Pricing",
+    "Shop"
+   ],
+   "next": "Finish review",
+   "kind": "flow"
+  },
+  {
+   "file": "027.jpg",
+   "step": {
+    "n": 1,
+    "id": "setup",
+    "name": "Make the Kai cost book yours",
+    "who": "Admin"
+   },
+   "surface": "Cost books",
+   "heads": [
+    "Activity"
+   ],
+   "btns": [
+    "Cost books",
+    "Publish v1",
+    "Overview",
+    "Trades & Departments",
+    "Pricing",
+    "Shop",
+    "Edit",
+    "Price \u2192",
+    "Draft",
+    "In progress",
+    "Completed",
+    "Closed",
+    "Archived"
+   ],
+   "next": "Publish v1",
+   "kind": "flow"
+  },
+  {
+   "file": "028.jpg",
+   "step": {
+    "n": 1,
+    "id": "setup",
+    "name": "Make the Kai cost book yours",
+    "who": "Admin"
+   },
+   "surface": "Cost books",
+   "heads": [
+    "Activity"
+   ],
+   "btns": [
+    "Cost books",
+    "Start v2",
+    "Overview",
+    "Trades & Departments",
+    "Pricing",
+    "Shop",
+    "Edit",
+    "Price \u2192",
+    "Draft",
+    "In progress",
+    "Completed",
+    "Closed",
+    "Archived"
+   ],
+   "next": "Step done \u00b7 continue from the step menu",
+   "kind": "flow"
+  },
+  {
+   "file": "029.jpg",
+   "step": {
+    "n": 2,
+    "id": "capture",
+    "name": "Walkthrough comes in",
+    "who": "Manager"
+   },
+   "surface": "Modal",
+   "heads": [
+    "Price this scope with Wilmington \u00b7 Acquisition?"
+   ],
+   "btns": [],
+   "next": "Use Wilmington \u00b7 Acquisition",
+   "kind": "flow"
+  },
+  {
+   "file": "030.jpg",
+   "step": {
+    "n": 2,
+    "id": "capture",
+    "name": "Walkthrough comes in",
+    "who": "Manager"
+   },
+   "surface": "Job",
+   "heads": [],
+   "btns": [
+    "All",
+    "Labor",
+    "Materials",
+    "Filters",
+    "Search",
+    "New task",
+    "Overview",
+    "Scope",
+    "Shop",
+    "Media",
+    "Models",
+    "Documents",
+    "Your turn",
+    "Handoff"
+   ],
+   "next": "Step done \u00b7 continue from the step menu",
+   "kind": "flow"
+  },
+  {
+   "file": "031.jpg",
+   "step": {
+    "n": 3,
+    "id": "review",
+    "name": "Edit the draft scope",
+    "who": "Manager"
+   },
+   "surface": "Job",
+   "heads": [],
+   "btns": [
+    "All",
+    "Labor",
+    "Materials",
+    "Filters",
+    "Search",
+    "New task",
+    "Kitchen \u203a",
+    "Overview",
+    "Scope",
+    "Shop",
+    "Media",
+    "Models",
+    "Documents",
+    "Your turn",
+    "Handoff"
+   ],
+   "next": "Step done \u00b7 continue from the step menu",
+   "kind": "flow"
+  },
+  {
+   "file": "032.jpg",
+   "step": {
+    "n": 4,
+    "id": "shop",
+    "name": "Shop",
+    "who": "Manager"
+   },
+   "surface": "Job",
+   "heads": [
+    "Quinn\u2019s file"
+   ],
+   "btns": [
+    "All",
+    "Labor",
+    "Materials",
+    "Filters",
+    "Search",
+    "New task",
+    "Overview",
+    "Scope",
+    "Shop",
+    "Media",
+    "Models",
+    "Documents",
+    "Your turn",
+    "Handoff",
+    "Review order"
+   ],
+   "next": "Step done \u00b7 continue from the step menu",
+   "kind": "flow"
+  },
+  {
+   "file": "033.jpg",
+   "step": {
+    "n": 5,
+    "id": "bidsend",
+    "name": "Send bid request",
+    "who": "Manager"
+   },
+   "surface": "Job",
+   "heads": [
+    "Bid"
+   ],
+   "btns": [
+    "All",
+    "Labor",
+    "Materials",
+    "Filters",
+    "Search",
+    "New task",
+    "Scope",
+    "Kitchen",
+    "Previous task",
+    "Next task",
+    "Stone Bros",
+    "Send for bid",
+    "Remove",
+    "+ Add",
+    "Overview",
+    "Shop",
+    "Media",
+    "Models",
+    "Documents",
+    "Your turn",
+    "Handoff",
+    "Review order"
+   ],
+   "next": "Send for bid",
+   "kind": "flow"
+  },
+  {
+   "file": "034.jpg",
+   "step": {
+    "n": 5,
+    "id": "bidsend",
+    "name": "Send bid request",
+    "who": "Manager"
+   },
+   "surface": "Modal",
+   "heads": [
+    "Stone Bros"
+   ],
+   "btns": [
+    "Cancel",
+    "Send"
+   ],
+   "next": "Send",
+   "kind": "flow"
+  },
+  {
+   "file": "035.jpg",
+   "step": {
+    "n": 5,
+    "id": "bidsend",
+    "name": "Send bid request",
+    "who": "Manager"
+   },
+   "surface": "Job",
+   "heads": [
+    "Bid"
+   ],
+   "btns": [
+    "All",
+    "Labor",
+    "Materials",
+    "Filters",
+    "Search",
+    "New task",
+    "Scope",
+    "Kitchen",
+    "Previous task",
+    "Next task",
+    "Stone Bros",
+    "Remove",
+    "+ Add",
+    "Overview",
+    "Shop",
+    "Media",
+    "Models",
+    "Documents",
+    "Your turn",
+    "Handoff",
+    "Review order"
+   ],
+   "next": "Step done \u00b7 continue from the step menu",
+   "kind": "flow"
+  },
+  {
+   "file": "036.jpg",
+   "step": {
+    "n": 6,
+    "id": "bid",
+    "name": "Respond to the bid",
+    "who": "Contractor"
+   },
+   "surface": "Web page (no login)",
+   "heads": [
+    "Kitchen \u00b7 Replace \u00b7 Countertop"
+   ],
+   "btns": [
+    "Upload bid",
+    "Decline",
+    "Submit bid"
+   ],
+   "next": "Upload bid",
+   "kind": "flow"
+  },
+  {
+   "file": "037.jpg",
+   "step": {
+    "n": 6,
+    "id": "bid",
+    "name": "Respond to the bid",
+    "who": "Contractor"
+   },
+   "surface": "Web page (no login)",
+   "heads": [
+    "Kitchen \u00b7 Replace \u00b7 Countertop"
+   ],
+   "btns": [
+    "Remove",
+    "Decline",
+    "Submit bid"
+   ],
+   "next": "Submit bid",
+   "kind": "flow"
+  },
+  {
+   "file": "038.jpg",
+   "step": {
+    "n": 6,
+    "id": "bid",
+    "name": "Respond to the bid",
+    "who": "Contractor"
+   },
+   "surface": "Web page (no login)",
+   "heads": [
+    "Kitchen \u00b7 Replace \u00b7 Countertop"
+   ],
+   "btns": [],
+   "next": "Step done \u00b7 continue from the step menu",
+   "kind": "flow"
+  },
+  {
+   "file": "039.jpg",
+   "step": {
+    "n": 7,
+    "id": "award",
+    "name": "Approve the bid",
+    "who": "Manager"
+   },
+   "surface": "Job",
+   "heads": [
+    "Bid"
+   ],
+   "btns": [
+    "All",
+    "Labor",
+    "Materials",
+    "Filters",
+    "Search",
+    "New task",
+    "Scope",
+    "Kitchen",
+    "Previous task",
+    "Next task",
+    "Stone Bros",
+    "PDFStoneBros_Bid_3484SMain.pdf",
+    "Decline",
+    "Approve",
+    "Remove",
+    "+ Add",
+    "Overview",
+    "Shop",
+    "Media",
+    "Models",
+    "Documents",
+    "Your turn",
+    "Handoff",
+    "Review order"
+   ],
+   "next": "Approve",
+   "kind": "flow"
+  },
+  {
+   "file": "040.jpg",
+   "step": {
+    "n": 7,
+    "id": "award",
+    "name": "Approve the bid",
+    "who": "Manager"
+   },
+   "surface": "Job",
+   "heads": [
+    "Bid"
+   ],
+   "btns": [
+    "All",
+    "Labor",
+    "Materials",
+    "Filters",
+    "Search",
+    "New task",
+    "Scope",
+    "Kitchen",
+    "Previous task",
+    "Next task",
+    "Stone Bros",
+    "PDFStoneBros_Bid_3484SMain.pdf",
+    "Remove",
+    "+ Add",
+    "Overview",
+    "Shop",
+    "Media",
+    "Models",
+    "Documents",
+    "Your turn",
+    "Handoff",
+    "Review order"
+   ],
+   "next": "Step done \u00b7 continue from the step menu",
+   "kind": "flow"
+  },
+  {
+   "file": "041.jpg",
+   "step": {
+    "n": 8,
+    "id": "approve",
+    "name": "Approve the scope",
+    "who": "Manager"
+   },
+   "surface": "Job",
+   "heads": [],
+   "btns": [
+    "All",
+    "Labor",
+    "Materials",
+    "Filters",
+    "Search",
+    "Approve",
+    "New task",
+    "Kitchen \u203a",
+    "Overview",
+    "Scope",
+    "Shop",
+    "Media",
+    "Models",
+    "Documents",
+    "Your turn",
+    "Handoff"
+   ],
+   "next": "Approve",
+   "kind": "flow"
+  },
+  {
+   "file": "042.jpg",
+   "step": {
+    "n": 8,
+    "id": "approve",
+    "name": "Approve the scope",
+    "who": "Manager"
+   },
+   "surface": "Job",
+   "heads": [],
+   "btns": [
+    "All",
+    "Labor",
+    "Materials",
+    "Filters",
+    "Search",
+    "Approved",
+    "New task",
+    "Kitchen \u203a",
+    "Overview",
+    "Scope",
+    "Shop",
+    "Media",
+    "Models",
+    "Documents",
+    "Your turn",
+    "Handoff",
+    "Approve scope"
+   ],
+   "next": "Approve scope",
+   "kind": "flow"
+  },
+  {
+   "file": "043.jpg",
+   "step": {
+    "n": 8,
+    "id": "approve",
+    "name": "Approve the scope",
+    "who": "Manager"
+   },
+   "surface": "Modal",
+   "heads": [
+    "Main St Renovation Scope"
+   ],
+   "btns": [
+    "Cancel",
+    "Approve scope"
+   ],
+   "next": "Approve scope",
+   "kind": "flow"
+  },
+  {
+   "file": "044.jpg",
+   "step": {
+    "n": 9,
+    "id": "send",
+    "name": "Send to contractors",
+    "who": "Manager"
+   },
+   "surface": "Job",
+   "heads": [
+    "Register",
+    "Job details"
+   ],
+   "btns": [
+    "All",
+    "Labor",
+    "Materials",
+    "Filters",
+    "Search",
+    "New task",
+    "Not started",
+    "In progress",
+    "Edit",
+    "Wilmington",
+    "Change Order",
+    "Scope V1",
+    "Overview",
+    "Scope",
+    "Shop",
+    "Media",
+    "Models",
+    "Documents",
+    "Your turn",
+    "Handoff",
+    "Send"
+   ],
+   "next": "Send",
+   "kind": "flow"
+  },
+  {
+   "file": "045.jpg",
+   "step": {
+    "n": 9,
+    "id": "send",
+    "name": "Send to contractors",
+    "who": "Manager"
+   },
+   "surface": "Modal",
+   "heads": [
+    "Each contractor gets only their tasks"
+   ],
+   "btns": [
+    "Cancel",
+    "Send to 3 contractors"
+   ],
+   "next": "Send to 3 contractors",
+   "kind": "flow"
+  },
+  {
+   "file": "046.jpg",
+   "step": {
+    "n": 9,
+    "id": "send",
+    "name": "Send to contractors",
+    "who": "Manager"
+   },
+   "surface": "Job",
+   "heads": [],
+   "btns": [
+    "All",
+    "Labor",
+    "Materials",
+    "Filters",
+    "Search",
+    "New task",
+    "Not started",
+    "In progress",
+    "Kitchen \u203a",
+    "Overview",
+    "Scope",
+    "Shop",
+    "Media",
+    "Models",
+    "Documents",
+    "Your turn",
+    "Handoff",
+    "Send"
+   ],
+   "next": "Step done \u00b7 continue from the step menu",
+   "kind": "flow"
+  },
+  {
+   "file": "047.jpg",
+   "step": {
+    "n": 10,
+    "id": "savebook",
+    "name": "Update the cost book",
+    "who": "Manager"
+   },
+   "surface": "Modal",
+   "heads": [
+    "Save this job\u2019s prices to a cost book?"
+   ],
+   "btns": [
+    "Not now",
+    "Continue"
+   ],
+   "next": "Continue",
+   "kind": "flow"
+  },
+  {
+   "file": "048.jpg",
+   "step": {
+    "n": 10,
+    "id": "savebook",
+    "name": "Update the cost book",
+    "who": "Manager"
+   },
+   "surface": "Cost books",
+   "heads": [
+    "3484 South Main St"
+   ],
+   "btns": [
+    "Cost books",
+    "New cost book",
+    "Scopes",
+    "Hand off to contractor",
+    "Save as cost book"
+   ],
+   "next": "Save as cost book",
+   "kind": "flow"
+  },
+  {
+   "file": "049.jpg",
+   "step": {
+    "n": 10,
+    "id": "savebook",
+    "name": "Update the cost book",
+    "who": "Manager"
+   },
+   "surface": "Cost books",
+   "heads": [],
+   "btns": [
+    "Cost books",
+    "New cost book",
+    "Cancel",
+    "Save as new"
+   ],
+   "next": "Update Wilmington \u00b7 Acquisition",
+   "kind": "flow"
+  },
+  {
+   "file": "050.jpg",
+   "step": {
+    "n": 10,
+    "id": "savebook",
+    "name": "Update the cost book",
+    "who": "Manager"
+   },
+   "surface": "Cost books",
+   "heads": [
+    "3 new tasks from the scope",
+    "Install new bath faucet"
+   ],
+   "btns": [
+    "Cost books",
+    "Finish review",
+    "Review",
+    "Overview",
+    "Trades & Departments",
+    "Pricing",
+    "Shop",
+    "Add to book",
+    "Leave out",
+    "Skip for now",
+    "Next \u203a"
+   ],
+   "next": "Add to book",
+   "kind": "flow"
+  },
+  {
+   "file": "051.jpg",
+   "step": {
+    "n": 10,
+    "id": "savebook",
+    "name": "Update the cost book",
+    "who": "Manager"
+   },
+   "surface": "Cost books",
+   "heads": [
+    "3 new tasks from the scope",
+    "Install new water heater"
+   ],
+   "btns": [
+    "Cost books",
+    "Finish review",
+    "Review",
+    "Overview",
+    "Trades & Departments",
+    "Pricing",
+    "Shop",
+    "Add to book",
+    "Leave out",
+    "Skip for now",
+    "Next \u203a"
+   ],
+   "next": "Add to book",
+   "kind": "flow"
+  },
+  {
+   "file": "052.jpg",
+   "step": {
+    "n": 10,
+    "id": "savebook",
+    "name": "Update the cost book",
+    "who": "Manager"
+   },
+   "surface": "Cost books",
+   "heads": [
+    "3 new tasks from the scope",
+    "Install new fence"
+   ],
+   "btns": [
+    "Cost books",
+    "Finish review",
+    "Review",
+    "Overview",
+    "Trades & Departments",
+    "Pricing",
+    "Shop",
+    "Add to book",
+    "Leave out",
+    "Skip for now",
+    "Next \u203a"
+   ],
+   "next": "Add to book",
+   "kind": "flow"
+  },
+  {
+   "file": "053.jpg",
+   "step": {
+    "n": 10,
+    "id": "savebook",
+    "name": "Update the cost book",
+    "who": "Manager"
+   },
+   "surface": "Cost books",
+   "heads": [
+    "Every decision is made"
+   ],
+   "btns": [
+    "Cost books",
+    "Finish review",
+    "Review",
+    "Overview",
+    "Trades & Departments",
+    "Pricing",
+    "Shop"
+   ],
+   "next": "Finish review",
+   "kind": "flow"
+  },
+  {
+   "file": "054.jpg",
+   "step": {
+    "n": 10,
+    "id": "savebook",
+    "name": "Update the cost book",
+    "who": "Manager"
+   },
+   "surface": "Cost books",
+   "heads": [
+    "Activity"
+   ],
+   "btns": [
+    "Cost books",
+    "Publish v2",
+    "Overview",
+    "Trades & Departments",
+    "Pricing",
+    "Shop",
+    "Edit",
+    "Draft",
+    "In progress",
+    "Completed",
+    "Closed",
+    "Archived"
+   ],
+   "next": "Publish v2",
+   "kind": "flow"
+  },
+  {
+   "file": "055.jpg",
+   "step": {
+    "n": 10,
+    "id": "savebook",
+    "name": "Update the cost book",
+    "who": "Manager"
+   },
+   "surface": "Cost books",
+   "heads": [
+    "Activity"
+   ],
+   "btns": [
+    "Cost books",
+    "Start v3",
+    "Overview",
+    "Trades & Departments",
+    "Pricing",
+    "Shop",
+    "Edit",
+    "Draft",
+    "In progress",
+    "Completed",
+    "Closed",
+    "Archived"
+   ],
+   "next": "Step done \u00b7 continue from the step menu",
+   "kind": "flow"
+  },
+  {
+   "file": "056.jpg",
+   "step": {
+    "n": 11,
+    "id": "accept",
+    "name": "Accept the terms",
+    "who": "Contractor"
+   },
+   "surface": "Contractor app",
+   "heads": [
+    "3484 South Main Street"
+   ],
+   "btns": [
+    "Ask a question",
+    "Accept and confirm dates"
+   ],
+   "next": "Accept and confirm dates",
+   "kind": "flow"
+  },
+  {
+   "file": "057.jpg",
+   "step": {
+    "n": 11,
+    "id": "accept",
+    "name": "Accept the terms",
+    "who": "Contractor"
+   },
+   "surface": "Contractor app",
+   "heads": [
+    "3484 South Main Street"
+   ],
+   "btns": [],
+   "next": "Step done \u00b7 continue from the step menu",
+   "kind": "flow"
+  },
+  {
+   "file": "058.jpg",
+   "step": {
+    "n": 12,
+    "id": "cshop",
+    "name": "Shop the allowance & check out",
+    "who": "Contractor"
+   },
+   "surface": "Contractor app",
+   "heads": [
+    "3484 South Main Street"
+   ],
+   "btns": [
+    "Check out"
+   ],
+   "next": "Check out",
+   "kind": "flow"
+  },
+  {
+   "file": "059.jpg",
+   "step": {
+    "n": 12,
+    "id": "cshop",
+    "name": "Shop the allowance & check out",
+    "who": "Contractor"
+   },
+   "surface": "Contractor app",
+   "heads": [
+    "3484 South Main Street"
+   ],
+   "btns": [],
+   "next": "Step done \u00b7 continue from the step menu",
+   "kind": "flow"
+  },
+  {
+   "file": "060.jpg",
+   "step": {
+    "n": 3,
+    "id": "review",
+    "name": "Edit the draft scope",
+    "who": "Manager"
+   },
+   "surface": "Job",
+   "heads": [],
+   "btns": [
+    "All",
+    "Labor",
+    "Materials",
+    "Filters",
+    "Search",
+    "New task",
+    "Kitchen \u203a",
+    "Overview",
+    "Scope",
+    "Shop",
+    "Media",
+    "Models",
+    "Documents",
+    "Your turn",
+    "Handoff"
+   ],
+   "next": "",
+   "kind": "page",
+   "label": "Job \u00b7 the draft scope, priced from the cost book"
+  },
+  {
+   "file": "061.jpg",
+   "step": {
+    "n": 4,
+    "id": "shop",
+    "name": "Shop",
+    "who": "Manager"
+   },
+   "surface": "Job",
+   "heads": [
+    "Quinn\u2019s file"
+   ],
+   "btns": [
+    "All",
+    "Labor",
+    "Materials",
+    "Filters",
+    "Search",
+    "New task",
+    "Overview",
+    "Scope",
+    "Shop",
+    "Media",
+    "Models",
+    "Documents",
+    "Your turn",
+    "Handoff",
+    "Review order"
+   ],
+   "next": "",
+   "kind": "page",
+   "label": "Job \u00b7 Shop (Quinn\u2019s file)"
+  },
+  {
+   "file": "062.jpg",
+   "step": {
+    "n": 13,
+    "id": "work",
+    "name": "Do the work",
+    "who": "Contractor \u00b7 Manager"
+   },
+   "surface": "Job",
+   "heads": [
+    "Register",
+    "Job details"
+   ],
+   "btns": [
+    "All",
+    "Labor",
+    "Materials",
+    "Filters",
+    "Search",
+    "New task",
+    "Not started",
+    "In progress",
+    "Edit",
+    "Wilmington",
+    "Change Order",
+    "Scope V1",
+    "Overview",
+    "Scope",
+    "Shop",
+    "Media",
+    "Models",
+    "Documents",
+    "Your turn",
+    "Handoff",
+    "Review order"
+   ],
+   "next": "",
+   "kind": "page",
+   "label": "Job \u00b7 Scope while the work happens"
+  },
+  {
+   "file": "063.jpg",
+   "step": {
+    "n": 14,
+    "id": "closeout",
+    "name": "Close out",
+    "who": "Manager"
+   },
+   "surface": "Job",
+   "heads": [
+    "Register",
+    "Job details"
+   ],
+   "btns": [
+    "All",
+    "Labor",
+    "Materials",
+    "Filters",
+    "Search",
+    "Approve",
+    "New task",
+    "Draft",
+    "Edit",
+    "Wilmington",
+    "Change Order",
+    "Scope V1",
+    "Overview",
+    "Scope",
+    "Shop",
+    "Media",
+    "Models",
+    "Documents",
+    "Your turn",
+    "Handoff",
+    "Hand off"
+   ],
+   "next": "",
+   "kind": "page",
+   "label": "Job \u00b7 Close out"
+  },
+  {
+   "file": "064.jpg",
+   "step": {
+    "n": 10,
+    "id": "savebook",
+    "name": "Update the cost book",
+    "who": "Manager"
+   },
+   "surface": "Cost books",
+   "heads": [
+    "Activity"
+   ],
+   "btns": [
+    "Cost books",
+    "Start v3",
+    "Overview",
+    "Trades & Departments",
+    "Pricing",
+    "Shop",
+    "Edit",
+    "Draft",
+    "In progress",
+    "Completed",
+    "Closed",
+    "Archived"
+   ],
+   "next": "",
+   "kind": "page",
+   "label": "Cost book \u00b7 Overview tab",
+   "step_override": "book"
+  },
+  {
+   "file": "065.jpg",
+   "step": {
+    "n": 10,
+    "id": "savebook",
+    "name": "Update the cost book",
+    "who": "Manager"
+   },
+   "surface": "Cost books",
+   "heads": [
+    "Trades & Departments"
+   ],
+   "btns": [
+    "Cost books",
+    "Start v3",
+    "Overview",
+    "Trades & Departments",
+    "Pricing",
+    "Shop",
+    "By trade",
+    "By Department"
+   ],
+   "next": "",
+   "kind": "page",
+   "label": "Cost book \u00b7 Trades & Departments tab",
+   "step_override": "book"
+  },
+  {
+   "file": "066.jpg",
+   "step": {
+    "n": 10,
+    "id": "savebook",
+    "name": "Update the cost book",
+    "who": "Manager"
+   },
+   "surface": "Cost books",
+   "heads": [
+    "Pricing"
+   ],
+   "btns": [
+    "Cost books",
+    "Start v3",
+    "Overview",
+    "Trades & Departments",
+    "Pricing",
+    "Shop"
+   ],
+   "next": "",
+   "kind": "page",
+   "label": "Cost book \u00b7 Pricing tab",
+   "step_override": "book"
+  },
+  {
+   "file": "067.jpg",
+   "step": {
+    "n": 10,
+    "id": "savebook",
+    "name": "Update the cost book",
+    "who": "Manager"
+   },
+   "surface": "Cost books",
+   "heads": [
+    "Replace \u00b7 Tub"
+   ],
+   "btns": [
+    "Cost books",
+    "Start v3",
+    "Overview",
+    "Trades & Departments",
+    "Pricing",
+    "Shop",
+    "Groups",
+    "Departments",
+    "Contractors",
+    "Show all",
+    "Other groups (11)\u25be",
+    "Set as default",
+    "Apply to",
+    "Measurements",
+    "Mood board"
+   ],
+   "next": "",
+   "kind": "page",
+   "label": "Cost book \u00b7 Shop tab",
+   "step_override": "book"
+  },
+  {
+   "file": "068.jpg",
+   "step": {
+    "n": 7,
+    "id": "award",
+    "name": "Approve the bid",
+    "who": "Manager"
+   },
+   "surface": "Job",
+   "heads": [
+    "Register",
+    "Job details"
+   ],
+   "btns": [
+    "All",
+    "Labor",
+    "Materials",
+    "Filters",
+    "Search",
+    "New task",
+    "Edit",
+    "Wilmington",
+    "Change Order",
+    "Scope V1",
+    "Overview",
+    "Scope",
+    "Shop",
+    "Media",
+    "Models",
+    "Documents",
+    "Your turn",
+    "Handoff",
+    "Review order"
+   ],
+   "next": "",
+   "kind": "page",
+   "label": "Job \u00b7 Overview tab"
+  },
+  {
+   "file": "069.jpg",
+   "step": {
+    "n": 7,
+    "id": "award",
+    "name": "Approve the bid",
+    "who": "Manager"
+   },
+   "surface": "Job",
+   "heads": [],
+   "btns": [
+    "All",
+    "Labor",
+    "Materials",
+    "Filters",
+    "Search",
+    "New task",
+    "Overview",
+    "Scope",
+    "Shop",
+    "Media",
+    "Models",
+    "Documents",
+    "Your turn",
+    "Handoff",
+    "Review order"
+   ],
+   "next": "",
+   "kind": "page",
+   "label": "Job \u00b7 Media tab"
+  },
+  {
+   "file": "070.jpg",
+   "step": {
+    "n": 7,
+    "id": "award",
+    "name": "Approve the bid",
+    "who": "Manager"
+   },
+   "surface": "Job",
+   "heads": [],
+   "btns": [
+    "All",
+    "Labor",
+    "Materials",
+    "Filters",
+    "Search",
+    "New task",
+    "Table",
+    "Overview",
+    "Scope",
+    "Shop",
+    "Media",
+    "Models",
+    "Documents",
+    "Your turn",
+    "Handoff",
+    "Review order"
+   ],
+   "next": "",
+   "kind": "page",
+   "label": "Job \u00b7 Models tab"
+  },
+  {
+   "file": "071.jpg",
+   "step": {
+    "n": 7,
+    "id": "award",
+    "name": "Approve the bid",
+    "who": "Manager"
+   },
+   "surface": "Job",
+   "heads": [
+    "Bids",
+    "Shared copies",
+    "Outdated scopes"
+   ],
+   "btns": [
+    "All",
+    "Labor",
+    "Materials",
+    "Filters",
+    "Search",
+    "New task",
+    "Create a new copy",
+    "Scope V3",
+    "Scope V2",
+    "Download all",
+    "Overview",
+    "Scope",
+    "Shop",
+    "Media",
+    "Models",
+    "Documents",
+    "Your turn",
+    "Handoff",
+    "Review order"
+   ],
+   "next": "",
+   "kind": "page",
+   "label": "Job \u00b7 Documents \u203a Bids"
+  }
+ ],
+ "errors": []
+}
