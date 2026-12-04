@@ -3,7 +3,7 @@ Kai Web Flow (Cost books, VS review, Scope edit & review, and Markets).
 
 Shareable copy: https://claude.ai/artifact/EJFBTAvcDLxq71YrC2YJLo (republish it from `dist/` after changes).
 
-Screen gallery: `dist/screens/index.html` — every screen of the flow, grouped by phase and step, with the words on each screen and a wording index. Regenerate with `python3 -I tools/screens.py` after every build.
+Screen gallery: https://claude.ai/artifact/6dXkwQdhvSgEactGN7TZu2 (slug 2d976c8d-93f4-4e2a-84fe-2465fcb49b19, from `dist/screens/`) — every screen of the flow, grouped by phase and step, with the words on each screen and a wording index. Regenerate with `python3 -I tools/screens.py` after every build.
 
 ## Kai · Shop with Kai full-flow prototype — source
 
